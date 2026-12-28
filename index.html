@@ -1164,11 +1164,16 @@
     function renderEquipe() {
       const instructors = (STATE.instructors||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
       const specialists = instructors.filter(i=>i.type==='Especialista DECAM' && i.status!=='Inativo');
+      const today = todayStr();
+      const dayMap = {};
+      (STATE.teamDays||[]).forEach(d=>{ dayMap[d.instructor+'|'+d.date]=d; });
+      const todayCards = specialists.map(ins=>{
+        const rec = dayMap[ins.name+'|'+today];
+        return '<div class="card" style="padding:14px"><div style="font-weight:700">'+esc(ins.name.split(' ')[0])+'</div><div class="small muted" style="margin-top:4px">'+(rec?esc(rec.activity)+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):'Sem lançamento hoje')+'</div></div>';
+      }).join('');
       const [y,m] = equipeMonth.split('-').map(Number);
       const days = new Date(y,m,0).getDate();
       const monthName = new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
-      const dayMap = {};
-      (STATE.teamDays||[]).forEach(d=>{ dayMap[d.instructor+'|'+d.date]=d; });
       let grid = '<div style="overflow-x:auto"><table><thead><tr><th>Instrutor</th>';
       for(let d=1;d<=days;d++) grid += '<th>'+d+'</th>';
       grid += '</tr></thead><tbody>';
@@ -1178,13 +1183,21 @@
           const iso = equipeMonth+'-'+String(d).padStart(2,'0');
           const rec = dayMap[ins.name+'|'+iso];
           const wk = [0,6].includes(new Date(y,m-1,d).getDay());
-          grid += '<td style="cursor:pointer;'+(wk?'background:#f1f5f9;':'')+'" onclick="editEquipe(\'teamDays\',\''+(rec?rec.id:'')+'\')">'+(rec?esc(String(rec.activity).slice(0,10))+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):'')+'</td>';
+          grid += '<td style="cursor:pointer;min-width:34px;'+(wk?'background:#f1f5f9;':'')+(iso===today?'outline:2px solid #009bd8;':'')+'" onclick="editEquipe(\'teamDays\',\''+(rec?rec.id:'')+'\')">'+(rec?esc(String(rec.activity).slice(0,10))+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):'')+'</td>';
         }
         grid += '</tr>';
       });
       grid += '</tbody></table></div>';
-      const cards = instructors.map(i=>'<div class="card"><h3>'+esc(i.name)+'</h3><div class="small muted">'+esc(i.type||'')+' · '+esc(i.status||'Ativo')+'</div><div class="small">'+esc([i.city,i.uf].filter(Boolean).join('/'))+(i.branch?' · '+esc(i.branch):'')+'</div>'+(i.segments?'<div class="small muted">'+esc(i.segments)+'</div>':'')+'<div style="margin-top:8px"><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">Editar</button></div></div>').join('');
-      return '<div class="space-y"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3>Agenda da equipe — '+esc(monthName)+'</h3><div><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,-1);render()">‹ Mês anterior</button> <button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,1);render()">Próximo mês ›</button> <button class="btn sm primary" onclick="openModal(\'teamDays\', null)">+ Atividade</button></div></div><p class="small muted">Clique numa célula para lançar/editar. 🚗 carro agendado · 📍 Paytrack.</p>'+grid+'</div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Instrutores ('+instructors.length+')</h3><button class="btn sm primary" onclick="openModal(\'instructors\', null)">+ Novo instrutor</button></div></div><div class="grid-3" style="display:grid;gap:12px">'+cards+'</div></div>';
+      const rows = instructors.map(i=>'<tr><td><b>'+esc(i.name)+'</b></td><td>'+esc(i.type||'')+'</td><td>'+esc([i.city,i.uf].filter(Boolean).join('/'))+'</td><td>'+esc(i.branch||'')+'</td><td>'+esc(i.status||'Ativo')+'</td><td><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">Editar</button></td></tr>').join('');
+      return '<div class="space-y">'
+        + '<div class="card"><div class="card-head"><h3>Hoje — '+fmtDate(today)+'</h3><button class="btn primary sm" onclick="editEquipe(\'teamDays\',\'\')">+ Atividade</button></div>'
+        + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+todayCards+'</div></div>'
+        + '<details class="card"><summary style="cursor:pointer;font-weight:700;font-size:16px">Agenda do mês — '+monthName+'</summary>'
+        + '<div style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0"><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,-1);render()">‹ Mês anterior</button><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,1);render()">Próximo mês ›</button></div>'
+        + '<div class="small muted" style="margin-bottom:8px">Clique numa célula para lançar/editar. 🚗 carro agendado · 📍 Paytrack.</div>'+grid+'</details>'
+        + '<div class="card"><div class="card-head"><h3>Instrutores ('+instructors.length+')</h3><button class="btn primary sm" onclick="editEquipe(\'instructors\',\'\')">+ Novo instrutor</button></div>'
+        + '<div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Cidade/UF</th><th>Filial</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'
+        + '</div>';
     }
     function editEquipe(col,id){ openModal(col, id ? (STATE[col]||[]).find(x=>x.id===id) : null); }
     function shiftMonth(ym,delta){ const [y,m]=ym.split('-').map(Number); const d=new Date(y,m-1+delta,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
