@@ -1207,15 +1207,15 @@
         grid += '</tr>';
       });
       grid += '</tbody></table></div>';
-      const rows = instructors.map(i=>'<tr><td><b>'+esc(i.name)+'</b></td><td>'+esc(i.type||'')+'</td><td>'+esc([i.city,i.uf].filter(Boolean).join('/'))+'</td><td>'+esc(i.branch||'')+'</td><td>'+esc(i.status||'Ativo')+'</td><td><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">Editar</button></td></tr>').join('');
+      const rows = instructors.map(i=>'<tr><td><b>'+esc(i.name)+'</b></td><td>'+esc(i.type||'')+'</td><td>'+esc([i.city,i.uf].filter(Boolean).join('/'))+'</td><td>'+esc(i.branch||'')+'</td><td>'+esc(Array.isArray(i.segments)?i.segments.join(', '):(i.segments||''))+'</td><td>'+esc(i.status||'Ativo')+'</td><td><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">Editar</button></td></tr>').join('');
       return '<div class="space-y">'
         + '<div class="card"><div class="card-head"><h3>Hoje — '+fmtDate(today)+'</h3><button class="btn primary sm" onclick="editEquipe(\'teamDays\',\'\')">+ Atividade</button></div>'
         + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+todayCards+'</div></div>'
         + '<details class="card" '+(equipeAgendaOpen?'open ':'')+'ontoggle="equipeAgendaOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">Agenda do mês — '+monthName+'</summary>'
         + '<div style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0"><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,-1);render()">‹ Mês anterior</button><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,1);render()">Próximo mês ›</button></div>'
         + '<div class="small muted" style="margin-bottom:8px">Clique numa célula para lançar/editar. 🚗 carro agendado · 📍 Paytrack · 🎉 feriado (passe o mouse para ver qual) · DSR sábado/domingo.</div>'+grid+'</details>'
-        + '<div class="card"><div class="card-head"><h3>Instrutores ('+instructors.length+')</h3><button class="btn primary sm" onclick="editEquipe(\'instructors\',\'\')">+ Novo instrutor</button></div>'
-        + '<div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Cidade/UF</th><th>Filial</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'
+        + '<details class="card"><summary style="cursor:pointer;font-weight:700;font-size:16px">📁 Cadastro de instrutores — consulta ('+instructors.length+')</summary><div class="card-head" style="margin-top:10px"><h3>Todos os instrutores</h3><button class="btn primary sm" onclick="editEquipe(\'instructors\',\'\')">+ Novo instrutor</button></div>'
+        + '<div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Cidade/UF</th><th>Filial</th><th>Segmentos</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'
         + '</div>';
     }
     function editEquipe(col,id,instructor,date){ openModal(col, id ? (STATE[col]||[]).find(x=>x.id===id) : (instructor?{instructor:instructor,date:date,activity:'',car:'Não',paytrack:'Não'}:null)); }
