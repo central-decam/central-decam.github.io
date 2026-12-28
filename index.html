@@ -1173,7 +1173,7 @@
       '2027-11-20':'Consciência Negra (nacional)',
       '2027-12-25':'Natal (nacional)'
     };
-    let equipeMonth = new Date().toISOString().slice(0,7); let equipeAgendaOpen = false;
+    let equipeMonth = new Date().toISOString().slice(0,7); let equipeAgendaOpen = false; let cadFilter={q:'',type:'',branch:'',segment:''};
     function renderEquipe() {
       const instructors = (STATE.instructors||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
       const specialists = instructors.filter(i=>i.type==='Especialista DECAM' && i.status!=='Inativo');
@@ -1207,7 +1207,20 @@
         grid += '</tr>';
       });
       grid += '</tbody></table></div>';
-      const rows = instructors.map(i=>'<tr><td><b>'+esc(i.name)+'</b></td><td>'+esc(i.type||'')+'</td><td>'+esc([i.city,i.uf].filter(Boolean).join('/'))+'</td><td>'+esc(i.branch||'')+'</td><td>'+esc(Array.isArray(i.segments)?i.segments.join(', '):(i.segments||''))+'</td><td>'+esc(i.status||'Ativo')+'</td><td><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">Editar</button></td></tr>').join('');
+      const branches=[...new Set(instructors.map(i=>i.branch).filter(Boolean))].sort();
+      const segments=[...new Set(instructors.flatMap(i=>Array.isArray(i.segments)?i.segments:[i.segments]).filter(Boolean))].sort();
+      const types=[...new Set(instructors.map(i=>i.type).filter(Boolean))].sort();
+      const filtered=instructors.filter(i=>{
+        const q=cadFilter.q.toLowerCase();
+        return (!q || i.name.toLowerCase().includes(q)) && (!cadFilter.type || i.type===cadFilter.type) && (!cadFilter.branch || i.branch===cadFilter.branch) && (!cadFilter.segment || (Array.isArray(i.segments)?i.segments:[i.segments]).includes(cadFilter.segment));
+      });
+      const filterBar='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'
+        +'<input class="input" style="flex:2;min-width:180px" placeholder="Buscar por nome..." value="'+esc(cadFilter.q)+'" oninput="cadFilter.q=this.value;render();const el=document.querySelector(\'[data-cadq]\');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}" data-cadq>'
+        +'<select class="select" style="flex:1;min-width:140px" onchange="cadFilter.type=this.value;render()"><option value="">Todos os tipos</option>'+types.map(x=>'<option '+(cadFilter.type===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'
+        +'<select class="select" style="flex:1;min-width:140px" onchange="cadFilter.branch=this.value;render()"><option value="">Todas as filiais</option>'+branches.map(x=>'<option '+(cadFilter.branch===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'
+        +'<select class="select" style="flex:1;min-width:140px" onchange="cadFilter.segment=this.value;render()"><option value="">Todos os segmentos</option>'+segments.map(x=>'<option '+(cadFilter.segment===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'
+        +'<span class="small muted" style="align-self:center">'+filtered.length+' de '+instructors.length+'</span></div>';
+      const rows = filtered.map(i=>'<tr><td><b>'+esc(i.name)+'</b></td><td>'+esc(i.type||'')+'</td><td>'+esc([i.city,i.uf].filter(Boolean).join('/'))+'</td><td>'+esc(i.branch||'')+'</td><td>'+esc(Array.isArray(i.segments)?i.segments.join(', '):(i.segments||''))+'</td><td>'+esc(i.status||'Ativo')+'</td><td><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">Editar</button></td></tr>').join('');
       return '<div class="space-y">'
         + '<div class="card"><div class="card-head"><h3>Hoje — '+fmtDate(today)+'</h3><button class="btn primary sm" onclick="editEquipe(\'teamDays\',\'\')">+ Atividade</button></div>'
         + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+todayCards+'</div></div>'
@@ -1215,7 +1228,7 @@
         + '<div style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0"><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,-1);render()">‹ Mês anterior</button><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,1);render()">Próximo mês ›</button></div>'
         + '<div class="small muted" style="margin-bottom:8px">Clique numa célula para lançar/editar. 🚗 carro agendado · 📍 Paytrack · 🎉 feriado (passe o mouse para ver qual) · DSR sábado/domingo.</div>'+grid+'</details>'
         + '<details class="card"><summary style="cursor:pointer;font-weight:700;font-size:16px">📁 Cadastro de instrutores — consulta ('+instructors.length+')</summary><div class="card-head" style="margin-top:10px"><h3>Todos os instrutores</h3><button class="btn primary sm" onclick="editEquipe(\'instructors\',\'\')">+ Novo instrutor</button></div>'
-        + '<div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Cidade/UF</th><th>Filial</th><th>Segmentos</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'
+        + filterBar+'<div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Cidade/UF</th><th>Filial</th><th>Segmentos</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'
         + '</div>';
     }
     function editEquipe(col,id,instructor,date){ openModal(col, id ? (STATE[col]||[]).find(x=>x.id===id) : (instructor?{instructor:instructor,date:date,activity:'',car:'Não',paytrack:'Não'}:null)); }
