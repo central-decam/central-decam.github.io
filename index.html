@@ -1160,6 +1160,25 @@
     }
 
 
+
+    const HOLIDAYS_2027 = {
+      '2027-01-01':'Confraternização Universal (nacional)',
+      '2027-02-08':'Carnaval (ponto facultativo)',
+      '2027-02-09':'Carnaval (ponto facultativo)',
+      '2027-02-10':'Quarta-feira de Cinzas (ponto facultativo)',
+      '2027-03-26':'Sexta-feira Santa (nacional)',
+      '2027-04-21':'Tiradentes (nacional)',
+      '2027-05-01':'Dia do Trabalho (nacional)',
+      '2027-05-27':'Corpus Christi (Lavras/MG)',
+      '2027-07-26':"Sant'Ana, padroeira de Lavras (municipal)",
+      '2027-09-07':'Independência do Brasil (nacional)',
+      '2027-10-12':'Nossa Senhora Aparecida (nacional)',
+      '2027-10-13':'Aniversário de Lavras (municipal)',
+      '2027-11-02':'Finados (nacional)',
+      '2027-11-15':'Proclamação da República (nacional)',
+      '2027-11-20':'Consciência Negra (nacional)',
+      '2027-12-25':'Natal (nacional)'
+    };
     let equipeMonth = new Date().toISOString().slice(0,7);
     function renderEquipe() {
       const instructors = (STATE.instructors||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
@@ -1169,21 +1188,21 @@
       (STATE.teamDays||[]).forEach(d=>{ dayMap[d.instructor+'|'+d.date]=d; });
       const todayCards = specialists.map(ins=>{
         const rec = dayMap[ins.name+'|'+today];
-        return '<div class="card" style="padding:14px"><div style="font-weight:700">'+esc(ins.name.split(' ')[0])+'</div><div class="small muted" style="margin-top:4px">'+(rec?esc(rec.activity)+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):'Sem lançamento hoje')+'</div></div>';
+        return '<div class="card" style="padding:14px"><div style="font-weight:700">'+esc(ins.name.split(' ')[0])+'</div><div class="small muted" style="margin-top:4px">'+(rec?esc(rec.activity)+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):(HOLIDAYS_2027[today]?'🎉 '+esc(HOLIDAYS_2027[today]):([0,6].includes(new Date().getDay())?'DSR':'Sem lançamento hoje')))+'</div></div>';
       }).join('');
       const [y,m] = equipeMonth.split('-').map(Number);
       const days = new Date(y,m,0).getDate();
       const monthName = new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
       let grid = '<div style="overflow-x:auto"><table><thead><tr><th>Instrutor</th>';
-      for(let d=1;d<=days;d++) grid += '<th>'+d+'</th>';
+      for(let d=1;d<=days;d++){ const isoH=equipeMonth+'-'+String(d).padStart(2,'0'); const hol=HOLIDAYS_2027[isoH]; const wkH=[0,6].includes(new Date(y,m-1,d).getDay()); grid += '<th title="'+(hol?esc(hol):(wkH?'DSR':''))+'" style="'+(hol?'background:#fef3c7;color:#92400e;':(wkH?'background:#e2e8f0;color:#475569;':''))+'">'+d+(hol?' 🎉':'')+'</th>'; }
       grid += '</tr></thead><tbody>';
       specialists.forEach(ins=>{
         grid += '<tr><td style="white-space:nowrap"><b>'+esc(ins.name.split(' ')[0])+'</b></td>';
         for(let d=1;d<=days;d++){
           const iso = equipeMonth+'-'+String(d).padStart(2,'0');
           const rec = dayMap[ins.name+'|'+iso];
-          const wk = [0,6].includes(new Date(y,m-1,d).getDay());
-          grid += '<td style="cursor:pointer;min-width:34px;'+(wk?'background:#f1f5f9;':'')+(iso===today?'outline:2px solid #009bd8;':'')+'" onclick="editEquipe(\'teamDays\',\''+(rec?rec.id:'')+'\')">'+(rec?esc(String(rec.activity).slice(0,10))+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):'')+'</td>';
+          const wk = [0,6].includes(new Date(y,m-1,d).getDay()); const hol = HOLIDAYS_2027[iso];
+          grid += '<td title="'+(hol?esc(hol):(wk?'DSR':''))+'" style="cursor:pointer;min-width:34px;'+(hol?'background:#fef3c7;':(wk?'background:#f1f5f9;':''))+(iso===today?'outline:2px solid #009bd8;':'')+'" onclick="editEquipe(\'teamDays\',\''+(rec?rec.id:'')+'\')">'+(rec?esc(String(rec.activity).slice(0,10))+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):(hol?'<span class="small" style="color:#92400e;font-weight:600">Feriado</span>':(wk?'<span class="small muted">DSR</span>':'')))+'</td>';
         }
         grid += '</tr>';
       });
@@ -1194,7 +1213,7 @@
         + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+todayCards+'</div></div>'
         + '<details class="card"><summary style="cursor:pointer;font-weight:700;font-size:16px">Agenda do mês — '+monthName+'</summary>'
         + '<div style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0"><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,-1);render()">‹ Mês anterior</button><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,1);render()">Próximo mês ›</button></div>'
-        + '<div class="small muted" style="margin-bottom:8px">Clique numa célula para lançar/editar. 🚗 carro agendado · 📍 Paytrack.</div>'+grid+'</details>'
+        + '<div class="small muted" style="margin-bottom:8px">Clique numa célula para lançar/editar. 🚗 carro agendado · 📍 Paytrack · 🎉 feriado (passe o mouse para ver qual) · DSR sábado/domingo.</div>'+grid+'</details>'
         + '<div class="card"><div class="card-head"><h3>Instrutores ('+instructors.length+')</h3><button class="btn primary sm" onclick="editEquipe(\'instructors\',\'\')">+ Novo instrutor</button></div>'
         + '<div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Cidade/UF</th><th>Filial</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'
         + '</div>';
