@@ -953,7 +953,7 @@
           </div>
           <div class="grid-2">
             <div class="card"><div class="card-head"><div><h3>Próximos prazos</h3><p>Demandas abertas em ordem de vencimento</p></div><button type="button" class="btn sm" data-goto="demands">Abrir fila →</button></div>
-              ${upcoming.length ? upcoming.map((d)=>`<div class="ritual-item" style="justify-content:space-between;align-items:center;margin-top:8px;"><div style="min-width:0;"><div style="font-size:13.5px;font-weight:600;color:#17194d;">${esc(d.subject)}</div><div class="small muted">${esc(d.owner)} · ${esc(d.status)}</div></div><div style="white-space:nowrap;"><span class="pill ${isOverdue(d)?'rose':prioTone(d.priority)}">${fmtDate(d.dueDate)}</span></div></div>`).join('') : '<div class="empty">Nenhum prazo aberto.</div>'}
+              ${upcoming.length ? upcoming.map((d)=>`<div class="ritual-item" style="justify-content:space-between;align-items:center;margin-top:8px;"><div style="min-width:0;"><div style="font-size:13.5px;font-weight:600;color:#17194d;">${esc(d.subject||d.title||'')}</div><div class="small muted">${esc(d.owner)} · ${esc(d.status)}</div></div><div style="white-space:nowrap;"><span class="pill ${isOverdue(d)?'rose':prioTone(d.priority)}">${fmtDate(d.dueDate)}</span></div></div>`).join('') : '<div class="empty">Nenhum prazo aberto.</div>'}
             </div>
             <div class="card"><div class="card-head"><div><h3>Ações rápidas</h3><p>Os caminhos que você mais usa</p></div></div>
               <div class="space-y" style="gap:8px;">
@@ -979,7 +979,7 @@
                   <span class="pill ${prioTone(d.priority)}">${esc(d.priority)}</span>
                   <span class="pill ${statusTone(d.status)}">${esc(d.status)}</span>
                 </div>
-                <div style="font-size:13px;font-weight:600;color:#17194d;">${esc(d.subject)}</div>
+                <div style="font-size:13px;font-weight:600;color:#17194d;">${esc(d.subject||d.title||'')}</div>
                 <div class="small muted">${esc(d.owner)} · prazo ${fmtDate(d.dueDate)} · Próx.: ${esc(d.nextAction)}</div>
               </div>
               <div class="row-actions">
@@ -1055,7 +1055,7 @@
 
     function renderDemands() {
       const owners = [...new Set(STATE.demands.map((d) => d.owner).filter(Boolean))].sort();
-      const rows = filteredDemands();
+      const allRows = filteredDemands(); const rows = filters.status==='Concluído' ? allRows : allRows.filter(d=>d.status!=='Concluído'); const doneRows = allRows.filter(d=>d.status==='Concluído');
 
       const toolbar = `
         <div class="toolbar">
@@ -1088,7 +1088,7 @@
                           <button type="button" class="icon-btn ${d.top3?'active':''}" data-top3="${d.id}" title="Top 3">★</button>
                         </div>
                       </div>
-                      <div class="k-title">${esc(d.subject)}</div>
+                      <div class="k-title">${esc(d.subject||d.title||'')}</div>
                       <div class="k-next">Próx.: ${esc(d.nextAction)}</div>
                       <div class="small dim">${esc(d.owner)} · ${esc(d.segment)} · Rev. ${fmtDate(d.reviewDate)}</div>
                       <select class="select" style="padding:4px 7px;font-size:11px;" data-status="${d.id}">
@@ -1120,7 +1120,7 @@
                       </div>
                     </td>
                     <td>
-                      <div style="font-weight:600;color:#17194d;">${esc(d.subject)}</div>
+                      <div style="font-weight:600;color:#17194d;">${esc(d.subject||d.title||'')}</div>
                       <div class="small dim">${esc(d.origin)} · <span class="pill ${prioTone(d.priority)}" style="padding:0 6px;font-size:10px;">${esc(d.priority)}</span></div>
                     </td>
                     <td><div>${esc(d.unit)}</div><div class="small dim">${esc(d.segment)}</div></td>
@@ -1149,7 +1149,8 @@
             </table>
           </div>`;
 
-      return `<div class="space-y">${demoBanner()}${toolbar}${body}<div class="small dim">Fluxo oficial: Novo → Em análise → Programado → Em execução → Aguardando operação / Aguardando outra área → Em verificação → Concluído / Cancelado. Nenhum item pode ser salvo sem próxima ação e data de revisão.</div></div>`;
+      const doneSection = (demandView==='table' && filters.status!=='Concluído' && doneRows.length) ? `<details class="card"><summary style="cursor:pointer;font-weight:700">✅ Concluídas (${doneRows.length})</summary><div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>ID</th><th>Assunto</th><th>Responsável</th><th>Status</th><th>Ações</th></tr></thead><tbody>${doneRows.map(d=>`<tr><td class="mono">${esc(d.id)}</td><td><b>${esc(d.subject||d.title||'')}</b><div class="small dim">${esc(d.origin||'')}</div></td><td>${esc(d.owner)}</td><td><select class="select" style="padding:4px 7px;font-size:11.5px" data-status="${d.id}">${STATUSES.map(s=>`<option ${d.status===s?'selected':''}>${esc(s)}</option>`).join('')}</select></td><td><button type="button" class="btn sm" data-edit="demands" data-id="${d.id}">Editar</button></td></tr>`).join('')}</tbody></table></div></details>` : '';
+      return `<div class="space-y">${demoBanner()}${toolbar}${body}${doneSection}<div class="small dim">Fluxo oficial: Novo → Em análise → Programado → Em execução → Aguardando operação / Aguardando outra área → Em verificação → Concluído / Cancelado. Nenhum item pode ser salvo sem próxima ação e data de revisão.</div></div>`;
     }
 
 
