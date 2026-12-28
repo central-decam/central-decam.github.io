@@ -1619,7 +1619,8 @@
         title: 'Atividade do dia',
         fields: [
           { k: 'instructor', l: 'Instrutor', req: true },
-          { k: 'date', l: 'Data', type: 'date', req: true },
+          { k: 'date', l: 'Data início', type: 'date', req: true },
+          { k: 'endDate', l: 'Data fim (pula fim de semana e feriado)', type: 'date' },
           { k: 'activity', l: 'Atividade (ex.: BRACELL, DECAM, DSR, FOLGA, FÉRIAS)', req: true, full: true },
           { k: 'car', l: 'Carro agendado', opts: ['Não','Sim'] },
           { k: 'paytrack', l: 'Paytrack', opts: ['Não','Sim'] },
@@ -1716,7 +1717,7 @@
       $('modalErr').textContent = '';
 
       const fieldsHtml = schema.fields.map((f) => {
-        const val = item ? (item[f.k] ?? '') : (f.k === 'reviewDate' || f.k === 'date' ? todayStr() : '');
+        const val = item ? (item[f.k] ?? (f.k==='endDate' ? (item.date||'') : '')) : (f.k === 'reviewDate' || f.k === 'date' || f.k==='endDate' ? todayStr() : '');
         const req = f.req ? ' <span class="req">*</span>' : '';
         if (f.opts) {
           return `<div class="field ${f.full?'full':''}"><label>${esc(f.l)}${req}</label><select class="select" name="${f.k}">${f.opts.map((o) => `<option value="${esc(o)}" ${val===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
@@ -1742,6 +1743,23 @@
       const payload = {};
       for (const [k, v] of fd.entries()) payload[k] = v;
       try {
+        if (modalCtx.col==='teamDays' && payload.endDate && payload.endDate>payload.date) {
+          const start=new Date(payload.date+'T12:00:00'), end=new Date(payload.endDate+'T12:00:00');
+          let count=0;
+          for(let d=new Date(start); d<=end; d.setDate(d.getDate()+1)){
+            const wd=d.getDay(); if(wd===0||wd===6) continue;
+            const iso=d.toISOString().slice(0,10);
+            if(HOLIDAYS_2027[iso]) continue;
+            const existing=(STATE.teamDays||[]).find(x=>x.instructor===payload.instructor && x.date===iso);
+            const rec={instructor:payload.instructor,date:iso,activity:payload.activity,car:payload.car,paytrack:payload.paytrack};
+            if(existing) await api('api/teamDays/'+existing.id,{method:'PATCH',body:JSON.stringify(rec)});
+            else await api('api/teamDays',{method:'POST',body:JSON.stringify(rec)});
+            count++;
+          }
+          toast(count+' dia(s) lançado(s) — fim de semana e feriado preservados!');
+          closeModal(); await loadState(); return;
+        }
+        delete payload.endDate;
         if (modalCtx.id) {
           await api(`api/${modalCtx.col}/${modalCtx.id}`, { method: 'PATCH', body: JSON.stringify(payload) });
           toast(`${modalCtx.id} atualizado!`);
