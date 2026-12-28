@@ -652,7 +652,10 @@
 
   <div class="toast" id="toast"></div>
 
-  <script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
     'use strict';
 
     const STATUSES = [
@@ -757,31 +760,67 @@
     };
 
 
-    // Versão independente (GitHub Pages): dados no navegador até conectar o Firebase.
-    const LS_KEY='central-decam-state-v1';
+    // Central DECAM independente: Firebase Auth + Firestore
+    firebase.initializeApp({apiKey:"AIzaSyB_LKK8KLuHcgojJGLbRfumAQSK3t19C74",authDomain:"central-decam.firebaseapp.com",projectId:"central-decam",storageBucket:"central-decam.firebasestorage.app",messagingSenderId:"1097626929667",appId:"1:1097626929667:web:546106a352c94057e79c36"});
+    const fbAuth=firebase.auth(), fbDb=firebase.firestore();
+    const stateDoc=fbDb.collection('central').doc('state');
     function seedLocal(){return {meta:{updatedAt:new Date().toISOString(),isDemoSeed:false},demands:[],agenda:[],book:[],efficiency:[],rdi:[],projects:[],meetings:[],decisions:[],phases:[],rituals:[],instructors:[
       {id:'ESP-IZAIAS',name:'Izaias de Sene',type:'Especialista DECAM',status:'Ativo'},
       {id:'ESP-LINDOMAR',name:'Lindomar Fernando Pedroso',type:'Especialista DECAM',status:'Ativo'},
       {id:'ESP-MARCOS',name:'Marcos Batista Freire',type:'Especialista DECAM',status:'Ativo'},
       {id:'ESP-SIDNEY',name:'Sidney Andrade',type:'Especialista DECAM',status:'Ativo'},
       {id:'ESP-WALLISON',name:'Wallison Teixeira',type:'Especialista DECAM',status:'Ativo'}],teamDays:[]};}
-    function readLocal(){try{return JSON.parse(localStorage.getItem(LS_KEY))||seedLocal()}catch(e){return seedLocal()}}
-    function writeLocal(s){s.meta=s.meta||{};s.meta.updatedAt=new Date().toISOString();localStorage.setItem(LS_KEY,JSON.stringify(s));return s}
+    async function ensureUser(){
+      if(fbAuth.currentUser) return fbAuth.currentUser;
+      return new Promise((resolve)=>{
+        const unsub=fbAuth.onAuthStateChanged(u=>{if(u){unsub();resolve(u)}else showLogin(resolve)});
+      });
+    }
+    function showLogin(resolve){
+      if(document.getElementById('loginOverlay')) return;
+      const o=document.createElement('div');o.id='loginOverlay';
+      o.style.cssText='position:fixed;inset:0;background:#17194d;display:grid;place-items:center;z-index:9999;padding:16px';
+      o.innerHTML=`<form id="loginForm" style="background:#fff;border-radius:16px;padding:28px;max-width:360px;width:100%;display:grid;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.35)">
+        <div style="font-size:22px;font-weight:800;color:#17194d">Central DECAM</div>
+        <div style="color:#64748b;font-size:14px">Acesso restrito à equipe autorizada.</div>
+        <label style="display:grid;gap:6px;font-size:14px">E-mail<input id="loginEmail" type="email" required autocomplete="username" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label>
+        <label style="display:grid;gap:6px;font-size:14px">Senha<input id="loginPass" type="password" required autocomplete="current-password" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label>
+        <div id="loginMsg" style="display:none;background:#fff1f2;color:#881337;padding:8px;border-radius:8px;font-size:14px"></div>
+        <button class="btn primary" type="submit">Entrar</button>
+        <button class="btn" type="button" id="loginReset">Esqueci minha senha</button>
+      </form>`;
+      document.body.appendChild(o);
+      o.querySelector('#loginForm').onsubmit=async(e)=>{e.preventDefault();
+        const email=o.querySelector('#loginEmail').value.trim(),pass=o.querySelector('#loginPass').value,msg=o.querySelector('#loginMsg');
+        try{const cred=await fbAuth.signInWithEmailAndPassword(email,pass);o.remove();resolve(cred.user)}
+        catch(err){msg.style.display='block';msg.textContent='E-mail ou senha incorretos. Confira e tente de novo.'}
+      };
+      o.querySelector('#loginReset').onclick=async()=>{
+        const email=o.querySelector('#loginEmail').value.trim(),msg=o.querySelector('#loginMsg');
+        if(!email){msg.style.display='block';msg.textContent='Digite seu e-mail primeiro.';return}
+        try{await fbAuth.sendPasswordResetEmail(email);msg.style.display='block';msg.style.background='#ecfdf5';msg.style.color='#065f46';msg.textContent='Enviamos o link de redefinição para seu e-mail.'}
+        catch(err){msg.style.display='block';msg.textContent='Não foi possível enviar. Confira o e-mail.'}
+      };
+    }
+    async function readState(){const snap=await stateDoc.get();if(snap.exists)return snap.data();const s=seedLocal();await stateDoc.set(s);return s}
+    async function writeState(s){s.meta=s.meta||{};s.meta.updatedAt=new Date().toISOString();await stateDoc.set(s);return s}
     async function api(path, opts={}) {
       const method=(opts.method||'GET').toUpperCase();
       const body=opts.body?JSON.parse(opts.body):{};
-      if(path==='api/auth/me') return {user:{username:'pablofidelis',name:'Pablo Fidelis',role:'admin',tabs:['*']}};
-      if(path.startsWith('api/auth/')) return {ok:true};
-      let state=readLocal();
-      if(path==='api/state') return writeLocal(state);
-      if(path==='api/clear-demo'||path==='api/reset-demo'){state=seedLocal();return writeLocal(state)}
+      if(path==='api/auth/me'){const u=await ensureUser();return {user:{username:u.email,name:u.displayName||u.email,role:'admin',tabs:['*']}}}
+      if(path==='api/auth/logout'){await fbAuth.signOut();return {ok:true}}
+      if(path==='api/auth/change-password'){const u=fbAuth.currentUser;const cred=firebase.auth.EmailAuthProvider.credential(u.email,body.currentPassword);await u.reauthenticateWithCredential(cred);await u.updatePassword(body.newPassword);return {ok:true}}
+      await ensureUser();
+      let state=await readState();
+      if(path==='api/state') return state;
+      if(path==='api/clear-demo'||path==='api/reset-demo'){state=seedLocal();return writeState(state)}
       const m=path.match(/^api\/(\w+)(?:\/(.+))?$/);
       if(!m) throw new Error('Rota não encontrada');
       const col=m[1], id=m[2]&&decodeURIComponent(m[2]);
       state[col]=Array.isArray(state[col])?state[col]:[];
-      if(method==='POST'){const item={id:col.slice(0,3).toUpperCase()+'-'+Date.now().toString(36).toUpperCase(),createdAt:new Date().toISOString(),...body};state[col].push(item);writeLocal(state);return item}
-      if(method==='PATCH'){const item=state[col].find(x=>x.id===id);if(!item)throw new Error('Registro não encontrado');Object.assign(item,body);writeLocal(state);return item}
-      if(method==='DELETE'){state[col]=state[col].filter(x=>x.id!==id);writeLocal(state);return {ok:true}}
+      if(method==='POST'){const item={id:col.slice(0,3).toUpperCase()+'-'+Date.now().toString(36).toUpperCase(),createdAt:new Date().toISOString(),...body};state[col].push(item);await writeState(state);return item}
+      if(method==='PATCH'){const item=state[col].find(x=>x.id===id);if(!item)throw new Error('Registro não encontrado');Object.assign(item,body);await writeState(state);return item}
+      if(method==='DELETE'){state[col]=state[col].filter(x=>x.id!==id);await writeState(state);return {ok:true}}
       return state[col];
     }
 
