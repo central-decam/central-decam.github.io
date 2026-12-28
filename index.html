@@ -1186,22 +1186,24 @@
       const [y,m] = equipeMonth.split('-').map(Number);
       const days = new Date(y,m,0).getDate();
       const monthName = new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
-      let grid = '<div style="overflow-x:auto"><table><thead><tr><th>Instrutor</th>';
-      for(let d=1;d<=days;d++){ const isoH=equipeMonth+'-'+String(d).padStart(2,'0'); const hol=HOLIDAYS_2027[isoH]; const wkH=[0,6].includes(new Date(y,m-1,d).getDay()); grid += '<th title="'+(hol?esc(hol):(wkH?'DSR':''))+'" style="'+(hol?'background:#fef3c7;color:#92400e;':(wkH?'background:#e2e8f0;color:#475569;':''))+'">'+d+(hol?' 🎉':'')+'</th>'; }
-      grid += '</tr><tr><th></th>';
       const wdNames=['dom','seg','ter','qua','qui','sex','sáb'];
-      for(let d=1;d<=days;d++){ const wd=new Date(y,m-1,d).getDay(); const isoW=equipeMonth+'-'+String(d).padStart(2,'0'); const holW=HOLIDAYS_2027[isoW]; grid += '<th style="font-weight:500;font-size:11px;'+(holW?'background:#fef3c7;color:#92400e;':([0,6].includes(wd)?'background:#e2e8f0;color:#475569;':'color:#64748b;'))+'">'+wdNames[wd]+'</th>'; }
+      let grid = '<div style="overflow-x:auto"><table><thead><tr><th style="background:#17194d;color:#fff">Dia</th><th style="background:#17194d;color:#fff">Semana</th>';
+      specialists.forEach(ins=>{ grid += '<th style="background:#17194d;color:#fff">'+esc(ins.name.split(' ')[0])+'</th>'; });
       grid += '</tr></thead><tbody>';
-      specialists.forEach(ins=>{
-        grid += '<tr><td style="white-space:nowrap"><b>'+esc(ins.name.split(' ')[0])+'</b></td>';
-        for(let d=1;d<=days;d++){
-          const iso = equipeMonth+'-'+String(d).padStart(2,'0');
+      for(let d=1;d<=days;d++){
+        const iso = equipeMonth+'-'+String(d).padStart(2,'0');
+        const wd = new Date(y,m-1,d).getDay();
+        const wk = [0,6].includes(wd);
+        const hol = HOLIDAYS_2027[iso];
+        const rowBg = hol ? '#fef3c7' : (wk ? '#e8edf5' : (d%2 ? '#ffffff' : '#f7f9fc'));
+        grid += '<tr><td title="'+(hol?esc(hol):'')+'" style="background:'+rowBg+';font-weight:700;'+(hol?'color:#92400e;':'')+(iso===today?'box-shadow:inset 0 0 0 2px #009bd8;':'')+'">'+d+(hol?' 🎉':'')+'</td>';
+        grid += '<td style="background:'+rowBg+';text-transform:uppercase;font-size:11px;font-weight:600;'+(hol?'color:#92400e;':(wk?'color:#475569;':'color:#64748b;'))+'">'+wdNames[wd]+'</td>';
+        specialists.forEach(ins=>{
           const rec = dayMap[ins.name+'|'+iso];
-          const wk = [0,6].includes(new Date(y,m-1,d).getDay()); const hol = HOLIDAYS_2027[iso];
-          grid += '<td title="'+(hol?esc(hol):(wk?'DSR':''))+'" style="cursor:pointer;min-width:34px;'+(hol?'background:#fef3c7;':(wk?'background:#f1f5f9;':''))+(iso===today?'box-shadow:inset 0 0 0 2px #009bd8;':'')+'" onclick="editEquipe(\'teamDays\',\''+(rec?rec.id:'')+'\')">'+(rec?esc(String(rec.activity).slice(0,10))+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):(hol?'<span class="small" style="color:#92400e;font-weight:600">Feriado</span>':(wk?'<span class="small muted">DSR</span>':'')))+'</td>';
-        }
+          grid += '<td title="'+(hol?esc(hol):(wk?'DSR':''))+'" style="cursor:pointer;min-width:110px;background:'+rowBg+';'+(iso===today?'box-shadow:inset 0 0 0 2px #009bd8;':'')+'" onclick="editEquipe(\'teamDays\',\''+(rec?rec.id:'')+'\')">'+(rec?'<b>'+esc(rec.activity)+'</b>'+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):(hol?'<span class="small" style="color:#92400e;font-weight:600">Feriado</span>':(wk?'<span class="small" style="color:#64748b;font-weight:600">DSR</span>':'')))+'</td>';
+        });
         grid += '</tr>';
-      });
+      }
       grid += '</tbody></table></div>';
       const rows = instructors.map(i=>'<tr><td><b>'+esc(i.name)+'</b></td><td>'+esc(i.type||'')+'</td><td>'+esc([i.city,i.uf].filter(Boolean).join('/'))+'</td><td>'+esc(i.branch||'')+'</td><td>'+esc(i.status||'Ativo')+'</td><td><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">Editar</button></td></tr>').join('');
       return '<div class="space-y">'
