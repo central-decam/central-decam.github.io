@@ -1202,7 +1202,7 @@
           const wd = new Date(y,m-1,d).getDay(); const wk=[0,6].includes(wd); const hol=HOLIDAYS_2027[iso];
           const rec = dayMap[ins.name+'|'+iso];
           const bg = hol ? '#fef3c7' : (wk ? '#e8edf5' : (idx%2 ? '#f7f9fc' : '#ffffff'));
-          grid += '<td title="'+(hol?esc(hol):(wk?'DSR':''))+'" style="cursor:pointer;min-width:64px;background:'+bg+';'+(iso===today?'box-shadow:inset 0 0 0 2px #009bd8;':'')+'" onclick="editEquipe(\'teamDays\',\''+(rec?rec.id:'')+'\')">'+(rec?'<b>'+esc(rec.activity)+'</b>'+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):(hol?'<span class="small" style="color:#92400e;font-weight:600">Feriado</span>':(wk?'<span class="small" style="color:#64748b;font-weight:600">DSR</span>':'')))+'</td>';
+          grid += '<td title="'+(hol?esc(hol):(wk?'DSR':''))+'" style="cursor:pointer;min-width:64px;background:'+bg+';'+(iso===today?'box-shadow:inset 0 0 0 2px #009bd8;':'')+'" onclick="editEquipe(\'teamDays\',\''+(rec?rec.id:'')+'\',\''+esc(ins.name)+'\',\''+iso+'\')">'+(rec?'<b>'+esc(rec.activity)+'</b>'+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):(hol?'<span class="small" style="color:#92400e;font-weight:600">Feriado</span>':(wk?'<span class="small" style="color:#64748b;font-weight:600">DSR</span>':'')))+'</td>';
         }
         grid += '</tr>';
       });
@@ -1218,7 +1218,7 @@
         + '<div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Cidade/UF</th><th>Filial</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'
         + '</div>';
     }
-    function editEquipe(col,id){ openModal(col, id ? (STATE[col]||[]).find(x=>x.id===id) : null); }
+    function editEquipe(col,id,instructor,date){ openModal(col, id ? (STATE[col]||[]).find(x=>x.id===id) : (instructor?{instructor:instructor,date:date,activity:'',car:'Não',paytrack:'Não'}:null)); }
     function shiftMonth(ym,delta){ const [y,m]=ym.split('-').map(Number); const d=new Date(y,m-1+delta,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
     function renderAgenda() {
       const impCount = STATE.agenda.filter((a) => a.status === 'Impedida' || a.opConfirmation === 'Impedida').length;
