@@ -629,7 +629,7 @@
         <div class="form-grid" id="modalFields"></div>
         <div class="form-err" id="modalErr"></div>
         <div class="modal-foot">
-          <button type="button" class="btn" id="modalCancel">Cancelar</button>
+          <button type="button" class="btn" id="modalDelete" style="display:none;color:#be123c;border-color:#fecdd3;margin-right:auto">Excluir</button><button type="button" class="btn" id="modalCancel">Cancelar</button>
           <button type="submit" class="btn primary" id="modalSave">Salvar</button>
         </div>
       </form>
@@ -1220,7 +1220,7 @@
         +'<select class="select" style="flex:1;min-width:140px" onchange="cadFilter.branch=this.value;render()"><option value="">Todas as filiais</option>'+branches.map(x=>'<option '+(cadFilter.branch===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'
         +'<select class="select" style="flex:1;min-width:140px" onchange="cadFilter.segment=this.value;render()"><option value="">Todos os segmentos</option>'+segments.map(x=>'<option '+(cadFilter.segment===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'
         +'<span class="small muted" style="align-self:center">'+filtered.length+' de '+instructors.length+'</span></div>';
-      const rows = filtered.map(i=>'<tr><td><b>'+esc(i.name)+'</b></td><td>'+esc(i.type||'')+'</td><td>'+esc([i.city,i.uf].filter(Boolean).join('/'))+'</td><td>'+esc(i.branch||'')+'</td><td>'+esc(Array.isArray(i.segments)?i.segments.join(', '):(i.segments||''))+'</td><td>'+esc(i.status||'Ativo')+'</td><td><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">Editar</button></td></tr>').join('');
+      const rows = filtered.map(i=>'<tr><td><b>'+esc(i.name)+'</b></td><td>'+esc(i.type||'')+'</td><td>'+esc([i.city,i.uf].filter(Boolean).join('/'))+'</td><td>'+esc(i.branch||'')+'</td><td>'+esc(Array.isArray(i.segments)?i.segments.join(', '):(i.segments||''))+'</td><td>'+esc(i.phone||'')+'</td><td>'+esc(i.email||'')+'</td><td>'+esc(i.status||'Ativo')+'</td><td><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">Editar</button></td></tr>').join('');
       return '<div class="space-y">'
         + '<div class="card"><div class="card-head"><h3>Hoje — '+fmtDate(today)+'</h3><button class="btn primary sm" onclick="editEquipe(\'teamDays\',\'\')">+ Atividade</button></div>'
         + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+todayCards+'</div></div>'
@@ -1228,7 +1228,7 @@
         + '<div style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0"><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,-1);render()">‹ Mês anterior</button><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,1);render()">Próximo mês ›</button></div>'
         + '<div class="small muted" style="margin-bottom:8px">Clique numa célula para lançar/editar. 🚗 carro agendado · 📍 Paytrack · 🎉 feriado (passe o mouse para ver qual) · DSR sábado/domingo.</div>'+grid+'</details>'
         + '<details class="card"><summary style="cursor:pointer;font-weight:700;font-size:16px">📁 Cadastro de instrutores — consulta ('+instructors.length+')</summary><div class="card-head" style="margin-top:10px"><h3>Todos os instrutores</h3><button class="btn primary sm" onclick="editEquipe(\'instructors\',\'\')">+ Novo instrutor</button></div>'
-        + filterBar+'<div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Cidade/UF</th><th>Filial</th><th>Segmentos</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'
+        + filterBar+'<div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Cidade/UF</th><th>Filial</th><th>Segmentos</th><th>Celular</th><th>E-mail</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'
         + '</div>';
     }
     function editEquipe(col,id,instructor,date){ openModal(col, id ? (STATE[col]||[]).find(x=>x.id===id) : (instructor?{instructor:instructor,date:date,activity:'',car:'Não',paytrack:'Não'}:null)); }
@@ -1625,6 +1625,7 @@
           { k: 'city', l: 'Cidade' }, { k: 'uf', l: 'UF' },
           { k: 'branch', l: 'Filial' },
           { k: 'admission', l: 'Admissão', type: 'date' },
+          { k: 'phone', l: 'Celular / WhatsApp' }, { k: 'email', l: 'E-mail' },
           { k: 'segments', l: 'Segmentos (separados por vírgula)', full: true },
         ],
       },
@@ -1741,12 +1742,19 @@
         return `<div class="field ${f.full?'full':''}"><label>${esc(f.l)}${req}</label><input class="input" type="${f.type||'text'}" ${f.step?`step="${f.step}"`:''} name="${f.k}" value="${esc(val)}" /></div>`;
       }).join('');
       $('modalFields').innerHTML = fieldsHtml;
+      $('modalDelete').style.display = modalCtx.id ? '' : 'none';
       $('modalBg').classList.add('open');
     }
 
     function closeModal() { $('modalBg').classList.remove('open'); modalCtx = null; }
     $('modalClose').onclick = closeModal;
     $('modalCancel').onclick = closeModal;
+    $('modalDelete').onclick = async () => {
+      if(!modalCtx || !modalCtx.id) return;
+      if(!confirm('Excluir este registro definitivamente?')) return;
+      try { await api('api/'+modalCtx.col+'/'+modalCtx.id, { method:'DELETE' }); toast('Registro excluído!'); closeModal(); await loadState(); }
+      catch(err){ $('modalErr').textContent = err.message; $('modalErr').classList.add('show'); }
+    };
     $('modalBg').onclick = (e) => { if (e.target === $('modalBg')) closeModal(); };
 
     $('modalForm').onsubmit = async (e) => {
