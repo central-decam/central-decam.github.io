@@ -1188,23 +1188,24 @@
       const days = new Date(y,m,0).getDate();
       const monthName = new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
       const wdNames=['dom','seg','ter','qua','qui','sex','sáb'];
-      let grid = '<div style="overflow-x:auto"><table><thead><tr><th style="background:#17194d;color:#fff">Dia</th><th style="background:#17194d;color:#fff">Semana</th>';
-      specialists.forEach(ins=>{ grid += '<th style="background:#17194d;color:#fff">'+esc(ins.name.split(' ')[0])+'</th>'; });
+      let grid = '<div style="overflow-x:auto"><table><thead><tr><th style="background:#17194d;color:#fff">Instrutor</th>';
+      for(let d=1;d<=days;d++){ const iso=equipeMonth+'-'+String(d).padStart(2,'0'); const wd=new Date(y,m-1,d).getDay(); const hol=HOLIDAYS_2027[iso];
+        grid += '<th title="'+(hol?esc(hol):'')+'" style="background:'+(hol?'#f59e0b':([0,6].includes(wd)?'#475569':'#17194d'))+';color:#fff;'+(iso===today?'box-shadow:inset 0 0 0 2px #009bd8;':'')+'">'+d+(hol?' 🎉':'')+'</th>'; }
+      grid += '</tr><tr><th style="background:#23266e;color:#fff;font-size:11px">dia da semana</th>';
+      for(let d=1;d<=days;d++){ const iso=equipeMonth+'-'+String(d).padStart(2,'0'); const wd=new Date(y,m-1,d).getDay(); const hol=HOLIDAYS_2027[iso];
+        grid += '<th style="background:'+(hol?'#fef3c7':([0,6].includes(wd)?'#e2e8f0':'#eef2ff'))+';color:'+(hol?'#92400e':'#334155')+';font-size:11px;text-transform:uppercase">'+wdNames[wd]+'</th>'; }
       grid += '</tr></thead><tbody>';
-      for(let d=1;d<=days;d++){
-        const iso = equipeMonth+'-'+String(d).padStart(2,'0');
-        const wd = new Date(y,m-1,d).getDay();
-        const wk = [0,6].includes(wd);
-        const hol = HOLIDAYS_2027[iso];
-        const rowBg = hol ? '#fef3c7' : (wk ? '#e8edf5' : (d%2 ? '#ffffff' : '#f7f9fc'));
-        grid += '<tr><td title="'+(hol?esc(hol):'')+'" style="background:'+rowBg+';font-weight:700;'+(hol?'color:#92400e;':'')+(iso===today?'box-shadow:inset 0 0 0 2px #009bd8;':'')+'">'+d+(hol?' 🎉':'')+'</td>';
-        grid += '<td style="background:'+rowBg+';text-transform:uppercase;font-size:11px;font-weight:600;'+(hol?'color:#92400e;':(wk?'color:#475569;':'color:#64748b;'))+'">'+wdNames[wd]+'</td>';
-        specialists.forEach(ins=>{
+      specialists.forEach((ins,idx)=>{
+        grid += '<tr><td style="font-weight:700;background:'+(idx%2?'#eef2ff':'#ffffff')+'">'+esc(ins.name.split(' ')[0])+'</td>';
+        for(let d=1;d<=days;d++){
+          const iso = equipeMonth+'-'+String(d).padStart(2,'0');
+          const wd = new Date(y,m-1,d).getDay(); const wk=[0,6].includes(wd); const hol=HOLIDAYS_2027[iso];
           const rec = dayMap[ins.name+'|'+iso];
-          grid += '<td title="'+(hol?esc(hol):(wk?'DSR':''))+'" style="cursor:pointer;min-width:110px;background:'+rowBg+';'+(iso===today?'box-shadow:inset 0 0 0 2px #009bd8;':'')+'" onclick="editEquipe(\'teamDays\',\''+(rec?rec.id:'')+'\')">'+(rec?'<b>'+esc(rec.activity)+'</b>'+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):(hol?'<span class="small" style="color:#92400e;font-weight:600">Feriado</span>':(wk?'<span class="small" style="color:#64748b;font-weight:600">DSR</span>':'')))+'</td>';
-        });
+          const bg = hol ? '#fef3c7' : (wk ? '#e8edf5' : (idx%2 ? '#f7f9fc' : '#ffffff'));
+          grid += '<td title="'+(hol?esc(hol):(wk?'DSR':''))+'" style="cursor:pointer;min-width:64px;background:'+bg+';'+(iso===today?'box-shadow:inset 0 0 0 2px #009bd8;':'')+'" onclick="editEquipe(\'teamDays\',\''+(rec?rec.id:'')+'\')">'+(rec?'<b>'+esc(rec.activity)+'</b>'+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):(hol?'<span class="small" style="color:#92400e;font-weight:600">Feriado</span>':(wk?'<span class="small" style="color:#64748b;font-weight:600">DSR</span>':'')))+'</td>';
+        }
         grid += '</tr>';
-      }
+      });
       grid += '</tbody></table></div>';
       const rows = instructors.map(i=>'<tr><td><b>'+esc(i.name)+'</b></td><td>'+esc(i.type||'')+'</td><td>'+esc([i.city,i.uf].filter(Boolean).join('/'))+'</td><td>'+esc(i.branch||'')+'</td><td>'+esc(i.status||'Ativo')+'</td><td><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">Editar</button></td></tr>').join('');
       return '<div class="space-y">'
