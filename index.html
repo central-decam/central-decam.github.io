@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central DECAM — Plano Integrado de Gestão 2027</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#17194d">
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Central DECAM">
+  <meta name="description" content="Central DECAM standalone: gestão de demandas, agenda de instrutores, eficiência de condução, Book O2P, RDI, atas e portfólio 2027." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f8fbff;
+      --border: rgba(23, 25, 77, 0.12);
+      --border-strong: rgba(23, 25, 77, 0.22);
+      --text: #17194d;
+      --text-soft: #2f3566;
+      --muted: #52607a;
+      --dim: #6b7690;
+      --blue: #009bd8;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --sky: #00a9ce;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.13);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.13);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.13);
+      --orange: #f26522;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius: 12px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+    a { color: inherit; }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+    .mono { font-family: var(--mono); }
+
+    /* Shell */
+    .shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+    .sidebar {
+      width: 274px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+    }
+    .sb-head {
+      padding: 18px 18px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 13px; color: #fff;
+      flex-shrink: 0;
+      letter-spacing: -0.02em;
+    }
+    .brand-text b { display: block; font-size: 14px; font-weight: 700; letter-spacing: -0.015em; color: #fff; line-height: 1.2; }
+    .brand-text span { display: block; font-size: 11px; color: var(--muted); }
+    .sb-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-group {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--dim);
+      padding: 12px 10px 4px;
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: left;
+      transition: all 160ms var(--ease);
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .nav-btn.active {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.28);
+      color: #fff;
+      font-weight: 600;
+    }
+    .nav-btn-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .nav-btn-l svg { flex-shrink: 0; }
+    .nav-btn-l span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav-badge.warn { background: var(--rose-soft); color: #fda4af; }
+    .sb-foot {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sb-logos {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sb-logos img { height: 22px; width: auto; object-fit: contain; }
+    .sb-logo-pill { background: #fff; border-radius: 6px; padding: 3px 6px; display: inline-flex; align-items: center; }
+    .sb-logo-pill img { height: 18px; }
+    .sb-meta { font-size: 10.5px; color: var(--dim); font-family: var(--mono); }
+
+    /* Main */
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(9, 9, 11, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tb-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .tb-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: #fff; }
+    .tb-sub { font-size: 12px; color: var(--muted); }
+    .tb-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .menu-toggle {
+      display: none;
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      align-items: center; justify-content: center;
+    }
+    .content {
+      padding: 22px 24px 48px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 150ms var(--ease);
+    }
+    .btn:hover { background: var(--card-hover); border-color: rgba(255,255,255,0.22); }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    .btn.primary:hover { background: #1d4ed8; }
+    .btn.danger { background: var(--rose-soft); border-color: rgba(244,63,94,0.35); color: #fda4af; }
+    .btn.danger:hover { background: rgba(244,63,94,0.22); }
+    .btn.sm { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; }
+    .icon-btn {
+      width: 28px; height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      display: inline-grid; place-items: center;
+      transition: all 140ms var(--ease);
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .icon-btn.active { color: #fbbf24; border-color: rgba(245,158,11,0.4); background: var(--amber-soft); }
+    .icon-btn.del:hover { color: #fda4af; background: var(--rose-soft); border-color: rgba(244,63,94,0.3); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      min-width: 0;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .card-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+    .card-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .kpi-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { margin-top: 8px; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; color: #fff; line-height: 1.1; }
+    .kpi-sub { margin-top: 6px; font-size: 11.5px; color: var(--dim); line-height: 1.35; }
+    .kpi-line { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--blue); opacity: 0.9; }
+    .kpi-line.green { background: var(--green); }
+    .kpi-line.amber { background: var(--amber); }
+    .kpi-line.rose { background: var(--rose); }
+    .kpi-line.violet { background: var(--violet); }
+
+    /* Banners */
+    .banner {
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 16px;
+    }
+    .banner.amber { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.28); color: #fde68a; }
+    .banner.blue { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.26); color: #bfdbfe; }
+    .banner.green { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.26); color: #a7f3d0; }
+    .banner.rose { background: rgba(244,63,94,0.08); border-color: rgba(244,63,94,0.26); color: #fecdd3; }
+    .banner strong { color: #fff; }
+
+    /* Badges */
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pill.gray { background: rgba(255,255,255,0.06); color: var(--text-soft); border-color: rgba(255,255,255,0.08); }
+    .pill.blue { background: var(--blue-soft); color: #93c5fd; border-color: rgba(59,130,246,0.26); }
+    .pill.green { background: var(--green-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.26); }
+    .pill.amber { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245,158,11,0.26); }
+    .pill.rose { background: var(--rose-soft); color: #fda4af; border-color: rgba(244,63,94,0.28); }
+    .pill.violet { background: var(--violet-soft); color: #ddd6fe; border-color: rgba(167,139,250,0.28); }
+
+    /* Toolbars & Filters */
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 0; }
+    .input, .select, .textarea {
+      background: #0c0c0f;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      color: var(--text);
+      font-size: 12.5px;
+      padding: 7px 11px;
+      outline: none;
+      transition: border-color 140ms ease;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--blue); }
+    .textarea { width: 100%; min-height: 76px; resize: vertical; }
+    .seg-sw {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      background: #0c0c0f;
+      border-radius: 9px;
+      padding: 2px;
+    }
+    .seg-sw button {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 7px;
+    }
+    .seg-sw button.active { background: #27272a; color: #fff; }
+
+    /* Tables */
+    .tbl-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      max-width: 100%;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 760px; }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      vertical-align: top;
+      color: var(--text-soft);
+    }
+    table.compact { font-size: 12px; min-width: 0; }
+    table.compact th { padding: 9px 9px; }
+    table.compact td { padding: 10px 9px; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.025); }
+
+    /* Kanban */
+    .kanban {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      align-items: flex-start;
+    }
+    .k-col {
+      min-width: 268px;
+      max-width: 268px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .k-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 2px 4px 6px; font-size: 12px; font-weight: 700; color: #fff;
+    }
+    .k-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 140ms ease;
+    }
+    .k-card:hover { border-color: rgba(59,130,246,0.4); }
+    .k-card.overdue { border-color: rgba(244,63,94,0.42); }
+    .k-title { font-size: 12.5px; font-weight: 600; color: #fff; line-height: 1.35; }
+    .k-next { font-size: 11px; color: var(--muted); line-height: 1.35; }
+    .k-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+
+    /* Pipeline Banner (Seção 4) */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .pipe-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      position: relative;
+      min-width: 0;
+    }
+    .pipe-num { font-family: var(--mono); font-size: 10px; color: var(--sky); font-weight: 600; }
+    .pipe-name { font-size: 13px; font-weight: 700; color: #fff; margin: 2px 0; }
+    .pipe-owner { font-size: 11px; color: var(--muted); line-height: 1.35; }
+    .pipe-count { position: absolute; top: 10px; right: 10px; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; background: rgba(255,255,255,0.08); padding: 1px 7px; border-radius: 99px; }
+
+    /* Mini Bar List */
+    .bar-list { display: flex; flex-direction: column; gap: 9px; }
+    .bar-row { display: flex; flex-direction: column; gap: 4px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 12px; }
+    .bar-track { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.06); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--blue); transition: width 300ms var(--ease); }
+
+    /* Ritual & Phase cards */
+    .ritual-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0e0e11;
+    }
+    .ritual-item.done { border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.06); }
+    .chk {
+      width: 18px; height: 18px; accent-color: var(--green); margin-top: 2px; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center; padding: 36px 18px; color: var(--muted); font-size: 13px;
+      border: 1px dashed var(--border-strong); border-radius: var(--radius); background: rgba(255,255,255,0.015);
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: min(620px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #141418;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 28px 80px rgba(0,0,0,0.65);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: #fff; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .field .req { color: #fb7185; }
+    .form-err { font-size: 12px; color: #fda4af; background: var(--rose-soft); border: 1px solid rgba(244,63,94,0.3); padding: 8px 11px; border-radius: 8px; margin-top: 10px; display: none; }
+    .form-err.show { display: block; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px);
+      background: #18181b; border: 1px solid var(--border-strong); color: #fff;
+      padding: 9px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 500;
+      opacity: 0; pointer-events: none; transition: all 200ms var(--ease); z-index: 120;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Mobile backdrop */
+    .sb-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 35; }
+    .sb-bg.open { display: block; }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .pipeline { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed; left: 0; top: 0; bottom: 0;
+        transform: translateX(-100%);
+        transition: transform 220ms var(--ease);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-toggle { display: inline-flex; }
+      .grid-4, .grid-3, .grid-2, .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar { padding: 12px 16px; }
+      .content { padding: 16px 14px 40px; }
+    }
+    @media (max-width: 560px) {
+      .grid-4, .grid-3, .grid-2, .grid-5, .pipeline, .form-grid { grid-template-columns: 1fr; }
+      .tb-title { font-size: 16px; }
+    }
+    .space-y > * + * { margin-top: 16px; }
+    .link-ext { color: var(--sky); text-decoration: none; font-size: 12px; font-weight: 500; }
+    .link-ext:hover { text-decoration: underline; }
+    .muted { color: var(--muted); }
+    .dim { color: var(--dim); }
+    .small { font-size: 11.5px; }
+    .stack-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .row-actions { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+    /* Identidade Expresso Nepomuceno */
+    .sidebar { background: linear-gradient(180deg,#17194d 0%,#10123a 100%); border-right:0; color:#fff; }
+    .sb-head { border-bottom-color:rgba(255,255,255,.14); }
+    .brand-mark { background:#009bd8; }
+    .brand-text b { color:#fff; } .brand-text span { color:#bcd9ea; }
+    .nav-group { color:#8fd8f2; }
+    .nav-btn { color:#e6eef7; } .nav-btn:hover { background:rgba(0,155,216,.18); color:#fff; }
+    .nav-btn.active { background:#009bd8; color:#fff; }
+    .nav-badge { background:rgba(255,255,255,.16); color:#fff; } .nav-badge.warn { background:#f26522; color:#fff; }
+    .sb-foot { border-top-color:rgba(255,255,255,.14); } .sb-meta { color:#bcd9ea; }
+    .topbar { background:#fff; border-bottom:1px solid var(--border); }
+    .tb-title { color:#17194d; } .tb-sub { color:var(--muted); }
+    .card,.kpi { background:#fff; border-color:var(--border); box-shadow:0 8px 24px rgba(23,25,77,.06); }
+    .btn { background:#fff; color:#17194d; border-color:var(--border-strong); }
+    .btn:hover { border-color:#009bd8; color:#0077a8; }
+    .btn.primary { background:#009bd8; border-color:#009bd8; color:#fff; }
+    .btn.primary:hover { background:#007fb3; color:#fff; }
+    .banner.amber { background:#fff3eb; border-color:#f5b38d; color:#7a2e0d; }
+    .banner.blue { background:#e8f6fc; border-color:#9fd8f0; color:#173a5e; }
+    .banner.rose { background:#fff1f2; border-color:#fecdd3; color:#881337; }
+    .input,.select,.textarea { background:#fff; color:#17194d; border-color:var(--border-strong); }
+    .modal { background:#fff; color:#17194d; }
+    table th { color:#52607a; } table td { color:#23265c; }
+    .banner strong { color:inherit; }
+    .banner.green { background:#ecfdf5; border-color:#a7f3d0; color:#065f46; }
+    .pill { color:#23265c; }
+    .empty { color:#52607a; }
+    .card h3,.kpi-val { color:#17194d; }
+  </style>
+</head>
+<body>
+  <div class="sb-bg" id="sbBg"></div>
+  <div class="shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-head">
+        <div class="brand">
+          <img src="icon.svg" alt="Central DECAM" style="width:42px;height:42px;border-radius:10px;background:#fff">
+          <div class="brand-text">
+            <b>Central DECAM</b>
+            <span>Plano Integrado 2027</span>
+          </div>
+        </div>
+      </div>
+      <nav class="sb-nav" id="sbNav"></nav>
+      <div class="sb-foot">
+        <div class="sb-logos">
+          <img src="logo-en-white.png" alt="Expresso Nepomuceno" />
+          <span class="sb-logo-pill"><img src="cci-logo.png" alt="CCI" /></span>
+        </div>
+        <div class="sb-meta" id="sbUpdated">Carregando...</div>
+        <div class="sb-meta" id="sbUser"></div>
+        <button type="button" class="btn sm" id="changePwBtn" style="margin-top:8px;">Trocar senha</button> <button type="button" class="btn sm" id="logoutBtn" style="margin-top:8px;">Sair</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+      <header class="topbar">
+        <div class="tb-left">
+          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div>
+            <h1 class="tb-title" id="pageTitle">Visão Geral</h1>
+            <div class="tb-sub" id="pageSub">Norte 2027: segurança, eficiência, produtividade e custos</div>
+          </div>
+        </div>
+        <div class="tb-actions" id="topActions"></div>
+      </header>
+      <main class="content" id="app"></main>
+    </div>
+  </div>
+
+  <!-- CRUD Modal -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="modalTitle">Novo registro</h3>
+        <button type="button" class="icon-btn" id="modalClose" aria-label="Fechar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="modalForm">
+        <div class="form-grid" id="modalFields"></div>
+        <div class="form-err" id="modalErr"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn" id="modalCancel">Cancelar</button>
+          <button type="submit" class="btn primary" id="modalSave">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-bg" id="confirmBg">
+    <div class="modal" style="width:min(420px,100%);" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="confirmTitle">Confirmar ação</h3>
+      </div>
+      <p id="confirmMsg" style="margin:0;font-size:13px;color:var(--text-soft);line-height:1.55;"></p>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="confirmCancel">Cancelar</button>
+        <button type="button" class="btn danger" id="confirmOk">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    'use strict';
+
+    const STATUSES = [
+      'Novo', 'Em análise', 'Programado', 'Em execução',
+      'Aguardando operação', 'Aguardando outra área', 'Em verificação',
+      'Concluído', 'Cancelado'
+    ];
+    const SEGMENTS = ['Florestal', 'Sucro', 'Rodoviário', 'Mineração', 'E-commerce'];
+    const PRIORITIES = ['Crítica', 'Alta', 'Média', 'Baixa'];
+    const EFF_STAGES = ['Diagnóstico', 'Planejamento', 'Intervenção', 'Reavaliação', 'Tratativa'];
+
+    const NAV = [
+      { group: 'Principal', id: 'overview', label: 'Visão Geral', sub: 'Indicadores mínimos e saúde do plano 2027' },
+      { group: 'Mais', id: 'routine', label: 'Rotina do Pablo', sub: 'Triagem diária, 3 prioridades e rituais que protegem a agenda' },
+      { group: 'Principal', id: 'demands', label: 'Demandas e Chamados', sub: 'Fila única — nenhum item sem próxima ação e data de revisão' },
+      { group: 'Principal', id: 'equipe', label: 'Equipe e Agenda', sub: 'Instrutores, atividade do dia, carro e Paytrack' },
+      { group: 'Mais', id: 'agenda', label: 'Programação', sub: 'Programação compartilhada e impedimentos visíveis' },
+      { group: 'Mais', id: 'book', label: 'Book dos Motoristas', sub: 'Referências seguras ao O2P — sem duplicar documentos sensíveis' },
+      { group: 'Principal', id: 'efficiency', label: 'Eficiência e Combustível', sub: 'Fluxo Diagnóstico → Planejamento → Intervenção → 15/30d → Tratativa' },
+      { group: 'Principal', id: 'rdi', label: 'Indicadores', sub: 'Aderência e desvios por período, unidade e segmento' },
+      { group: 'Principal', id: 'projects', label: 'Projetos e Portfólio', sub: '11 frentes consolidadas para 2027 e links Fluig' },
+      { group: 'Mais', id: 'governance', label: 'Implantação, Atas e Decisões', navLabel: 'Implantação e Atas', sub: 'Etapas dez–mar, atas por segmento e decisões a validar' },
+    ];
+
+    const ICONS = {
+      overview: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+      routine: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      demands: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+      equipe: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c3 .3 5 2.2 5 5"/>',
+      agenda: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+      book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+      efficiency: '<path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/>',
+      rdi: '<path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/>',
+      projects: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+      governance: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    };
+
+    const $ = (id) => document.getElementById(id);
+    let STATE = null;
+    let CURRENT_USER = null;
+    let TAB = 'overview';
+    let demandView = 'table'; // 'table' | 'kanban'
+    let filters = { q: '', status: 'ALL', segment: 'ALL', owner: 'ALL', priority: 'ALL' };
+    let confirmCb = null;
+    let modalCtx = null;
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function safeHref(u) {
+      const s = String(u || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '';
+    }
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      const p = String(iso).slice(0, 10).split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : esc(iso);
+    }
+    function isOverdue(d) {
+      if (!d.dueDate || d.status === 'Concluído' || d.status === 'Cancelado') return false;
+      return d.dueDate < todayStr();
+    }
+    function isDueToday(d) {
+      if (!d.dueDate || d.status === 'Concluído' || d.status === 'Cancelado') return false;
+      return d.dueDate === todayStr();
+    }
+    function statusTone(st) {
+      if (st === 'Concluído' || st === 'Realizada' || st === 'Válido' || st === 'Evoluiu' || st === 'Encerrada' || st === 'Definido') return 'green';
+      if (st === 'Em execução' || st === 'Programado' || st === 'Programada' || st === 'Confirmada') return 'blue';
+      if (st === 'Em análise' || st === 'Em verificação' || st === 'Reprogramada' || st === 'Em revisão') return 'violet';
+      if (st === 'Aguardando operação' || st === 'Aguardando outra área' || st === 'Pendente' || st === 'Vencendo' || st === 'Aguardando' || st === 'Aguardando prazo' || st === 'Aberta' || st === 'Em aberto') return 'amber';
+      if (st === 'Impedida' || st === 'Crítica' || st === 'Sem evolução' || st === 'Bloqueada') return 'rose';
+      return 'gray';
+    }
+    function prioTone(p) {
+      if (p === 'Crítica') return 'rose';
+      if (p === 'Alta') return 'amber';
+      if (p === 'Média') return 'blue';
+      return 'gray';
+    }
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+    function askConfirm(title, msg, cb) {
+      $('confirmTitle').textContent = title;
+      $('confirmMsg').textContent = msg;
+      confirmCb = cb;
+      $('confirmBg').classList.add('open');
+    }
+    $('confirmCancel').onclick = () => { $('confirmBg').classList.remove('open'); confirmCb = null; };
+    $('confirmOk').onclick = async () => {
+      $('confirmBg').classList.remove('open');
+      if (confirmCb) { const fn = confirmCb; confirmCb = null; await fn(); }
+    };
+
+
+    // Versão independente (GitHub Pages): dados no navegador até conectar o Firebase.
+    const LS_KEY='central-decam-state-v1';
+    function seedLocal(){return {meta:{updatedAt:new Date().toISOString(),isDemoSeed:false},demands:[],agenda:[],book:[],efficiency:[],rdi:[],projects:[],meetings:[],decisions:[],phases:[],rituals:[],instructors:[
+      {id:'ESP-IZAIAS',name:'Izaias de Sene',type:'Especialista DECAM',status:'Ativo'},
+      {id:'ESP-LINDOMAR',name:'Lindomar Fernando Pedroso',type:'Especialista DECAM',status:'Ativo'},
+      {id:'ESP-MARCOS',name:'Marcos Batista Freire',type:'Especialista DECAM',status:'Ativo'},
+      {id:'ESP-SIDNEY',name:'Sidney Andrade',type:'Especialista DECAM',status:'Ativo'},
+      {id:'ESP-WALLISON',name:'Wallison Teixeira',type:'Especialista DECAM',status:'Ativo'}],teamDays:[]};}
+    function readLocal(){try{return JSON.parse(localStorage.getItem(LS_KEY))||seedLocal()}catch(e){return seedLocal()}}
+    function writeLocal(s){s.meta=s.meta||{};s.meta.updatedAt=new Date().toISOString();localStorage.setItem(LS_KEY,JSON.stringify(s));return s}
+    async function api(path, opts={}) {
+      const method=(opts.method||'GET').toUpperCase();
+      const body=opts.body?JSON.parse(opts.body):{};
+      if(path==='api/auth/me') return {user:{username:'pablofidelis',name:'Pablo Fidelis',role:'admin',tabs:['*']}};
+      if(path.startsWith('api/auth/')) return {ok:true};
+      let state=readLocal();
+      if(path==='api/state') return writeLocal(state);
+      if(path==='api/clear-demo'||path==='api/reset-demo'){state=seedLocal();return writeLocal(state)}
+      const m=path.match(/^api\/(\w+)(?:\/(.+))?$/);
+      if(!m) throw new Error('Rota não encontrada');
+      const col=m[1], id=m[2]&&decodeURIComponent(m[2]);
+      state[col]=Array.isArray(state[col])?state[col]:[];
+      if(method==='POST'){const item={id:col.slice(0,3).toUpperCase()+'-'+Date.now().toString(36).toUpperCase(),createdAt:new Date().toISOString(),...body};state[col].push(item);writeLocal(state);return item}
+      if(method==='PATCH'){const item=state[col].find(x=>x.id===id);if(!item)throw new Error('Registro não encontrado');Object.assign(item,body);writeLocal(state);return item}
+      if(method==='DELETE'){state[col]=state[col].filter(x=>x.id!==id);writeLocal(state);return {ok:true}}
+      return state[col];
+    }
+
+    async function loadState() {
+      if (!CURRENT_USER) {
+        const me = await api('api/auth/me');
+        CURRENT_USER = me.user;
+        $('sbUser').textContent = `${CURRENT_USER.name} · ${CURRENT_USER.role === 'admin' ? 'acesso total' : 'acesso restrito'}`;
+        const allowed = CURRENT_USER.tabs || [];
+        if (!allowed.includes('*') && !allowed.includes(TAB)) TAB = allowed[0] || 'overview';
+      }
+      STATE = await api('api/state');
+      const dt = STATE.meta?.updatedAt ? new Date(STATE.meta.updatedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+      $('sbUpdated').textContent = `Salvo em ${dt}`;
+      render();
+    }
+
+    function computeMetrics() {
+      const today = todayStr();
+      const dm = STATE.demands;
+      const openD = dm.filter((d) => d.status !== 'Concluído' && d.status !== 'Cancelado');
+      const overdueD = dm.filter(isOverdue);
+      const waitingD = dm.filter((d) => d.status === 'Aguardando operação' || d.status === 'Aguardando outra área');
+      const closedD = dm.filter((d) => d.status === 'Concluído');
+      const closedWithEv = closedD.filter((d) => Boolean(d.evidenceUrl)).length;
+      const avgDays = closedD.length
+        ? Math.round(closedD.reduce((acc, d) => acc + Math.max(0, (new Date(d.closedAt || Date.now()) - new Date(d.createdAt)) / 86400000), 0) / closedD.length * 10) / 10
+        : null;
+
+      const ag = STATE.agenda;
+      const agProg = ag.filter((a) => a.status === 'Programada').length;
+      const agReal = ag.filter((a) => a.status === 'Realizada').length;
+      const agRepr = ag.filter((a) => a.status === 'Reprogramada').length;
+      const agImp = ag.filter((a) => a.status === 'Impedida' || a.opConfirmation === 'Impedida').length;
+
+      const ef = STATE.efficiency;
+      const efBase = ef.filter((e) => Boolean(e.baseline)).length;
+      const efReav = ef.filter((e) => e.stage === 'Reavaliação' || e.stage === 'Tratativa' || e.outcome !== 'Aguardando prazo').length;
+      const efImp = ef.filter((e) => e.outcome === 'Evoluiu').length;
+      const efInc = ef.filter((e) => e.outcome === 'Inconclusivo').length;
+
+      const rdiAvg = STATE.rdi.length ? Math.round((STATE.rdi.reduce((a, r) => a + Number(r.adherence || 0), 0) / STATE.rdi.length) * 10) / 10 : null;
+      const decDone = STATE.decisions.filter((x) => x.status === 'Definido').length;
+      const phasesDone = STATE.phases.filter((x) => x.done).length;
+      const dueTodayD = dm.filter(isDueToday);
+      const mtOpen = STATE.meetings.filter((m) => m.status !== 'Encerrada').length;
+
+      return { openD, overdueD, waitingD, closedD, closedWithEv, avgDays, agProg, agReal, agRepr, agImp, efBase, efReav, efImp, efInc, rdiAvg, decDone, phasesDone, dueTodayD, mtOpen, today };
+    }
+
+    function renderNav(m) {
+      let html = '';
+      let lastG = '';
+      for (const n of NAV.filter((item) => !CURRENT_USER || CURRENT_USER.tabs.includes('*') || CURRENT_USER.tabs.includes(item.id)).sort((a,b)=>(a.group===b.group?0:a.group==='Principal'?-1:1))) {
+        if (n.group !== lastG) {
+          html += `<div class="nav-group">${esc(n.group)}</div>`;
+          lastG = n.group;
+        }
+        let badge = '';
+        if (n.id === 'demands') badge = `<span class="nav-badge ${m.overdueD.length ? 'warn' : ''}">${m.overdueD.length ? `${m.overdueD.length} atras.` : m.openD.length}</span>`;
+        if (n.id === 'routine' && (m.overdueD.length || m.dueTodayD.length)) badge = `<span class="nav-badge warn">${m.overdueD.length + m.dueTodayD.length}</span>`;
+        if (n.id === 'agenda' && m.agImp) badge = `<span class="nav-badge warn">${m.agImp} imp.</span>`;
+        if (n.id === 'projects') badge = `<span class="nav-badge">${STATE.projects.length}</span>`;
+        if (n.id === 'governance') badge = `<span class="nav-badge">${m.decDone}/${STATE.decisions.length}</span>`;
+        html += `
+          <button type="button" class="nav-btn ${TAB === n.id ? 'active' : ''}" data-tab="${n.id}">
+            <span class="nav-btn-l">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n.id]}</svg>
+              <span>${esc(n.navLabel || n.label)}</span>
+            </span>
+            ${badge}
+          </button>`;
+      }
+      $('sbNav').innerHTML = html;
+      $('sbNav').querySelectorAll('[data-tab]').forEach((b) => {
+        b.onclick = () => {
+          TAB = b.dataset.tab;
+          $('sidebar').classList.remove('open');
+          $('sbBg').classList.remove('open');
+          render();
+        };
+      });
+    }
+
+    function renderTopbar() {
+      const cur = NAV.find((n) => n.id === TAB) || NAV[0];
+      $('pageTitle').textContent = cur.label;
+      $('pageSub').textContent = cur.sub;
+      let acts = '';
+      if (TAB === 'demands') acts += `<button type="button" class="btn primary" data-add="demands">+ Nova demanda</button><a class="btn" href="api/export/demands.csv">CSV</a>`;
+      else if (TAB === 'agenda') acts += `<button type="button" class="btn primary" data-add="agenda">+ Agendar</button><a class="btn" href="api/export/agenda.csv">CSV</a>`;
+      else if (TAB === 'book') acts += `<button type="button" class="btn primary" data-add="book">+ Novo vínculo O2P</button><a class="btn" href="api/export/book.csv">CSV</a>`;
+      else if (TAB === 'efficiency') acts += `<button type="button" class="btn primary" data-add="efficiency">+ Novo caso</button><a class="btn" href="api/export/efficiency.csv">CSV</a>`;
+      else if (TAB === 'rdi') acts += `<button type="button" class="btn primary" data-add="rdi">+ Lançar RDI</button><a class="btn" href="api/export/rdi.csv">CSV</a>`;
+      else if (TAB === 'projects') acts += `<button type="button" class="btn primary" data-add="projects">+ Nova frente</button><a class="btn" href="api/export/projects.csv">CSV</a>`;
+      else if (TAB === 'governance') acts += `<button type="button" class="btn primary" data-add="meetings">+ Nova ata</button><a class="btn" href="api/export/meetings.csv">CSV</a>`;
+      else acts += `<button type="button" class="btn primary" data-add="demands">+ Nova demanda</button>`;
+      acts += `<a class="btn" href="api/export.json" title="Baixar backup completo JSON">Backup</a>`;
+      if (CURRENT_USER?.role === 'admin') acts += `<button type="button" class="btn" id="clearTestBtn">Limpar testes</button>`;
+      $('topActions').innerHTML = acts;
+      $('topActions').querySelectorAll('[data-add]').forEach((b) => { b.onclick = () => openModal(b.dataset.add, null); });
+      const clearBtn = $('clearTestBtn');
+      if (clearBtn) clearBtn.onclick = () => askConfirm('Limpar informações de teste', 'Isso apaga demandas, agenda, Book, eficiência, RDI, projetos, atas, decisões, etapas e rituais de exemplo/teste. Continuar?', async () => { await api('api/clear-demo', { method:'POST', body:'{}' }); await loadState(); toast('Informações de teste limpas.'); });
+    }
+
+    function demoBanner() {
+      if (!STATE.meta?.isDemoSeed) return '';
+      return `
+        <div class="banner blue">
+          <div><strong>Base inicial de exemplo:</strong> os registros operacionais (demandas, agenda, Book, eficiência e RDI) são exemplos ilustrativos alinhados ao PDF de 22/12/2026. As 11 frentes do portfólio, 6 rituais, 4 etapas e 6 decisões já refletem o documento original.</div>
+          <button type="button" class="btn sm" id="clearDemoBtn">Limpar exemplos</button>
+        </div>`;
+    }
+
+    function renderOverview(m) {
+      const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+      const decisionsOpen = STATE.decisions.filter((x) => x.status !== 'Definido').length;
+      const attention = [];
+      if (m.overdueD.length) attention.push(plural(m.overdueD.length, 'demanda vencida', 'demandas vencidas'));
+      if (m.dueTodayD.length) attention.push(plural(m.dueTodayD.length, 'vencendo hoje', 'vencendo hoje'));
+      if (decisionsOpen) attention.push(plural(decisionsOpen, 'decisão aguardando validação', 'decisões aguardando validação'));
+      const upcoming = STATE.demands
+        .filter((d) => d.dueDate && d.status !== 'Concluído' && d.status !== 'Cancelado')
+        .sort((a,b) => a.dueDate.localeCompare(b.dueDate)).slice(0,5);
+      return `
+        <div class="space-y">
+          ${demoBanner()}
+          <div class="banner ${attention.length ? 'amber' : 'blue'}">
+            <div><strong>${attention.length ? 'Precisa de você hoje:' : 'Tudo sob controle hoje.'}</strong> ${attention.length ? esc(attention.join(', ')) + '.' : 'Nenhuma demanda vencida ou decisão pendente.'}</div>
+            <button type="button" class="btn sm" data-goto="demands">Ver demandas →</button>
+          </div>
+          <div class="grid-4">
+            <div class="kpi"><div class="kpi-line ${m.overdueD.length ? 'rose' : 'blue'}"></div><div class="kpi-label">Demandas abertas</div><div class="kpi-val">${m.openD.length}</div><div class="kpi-sub">${plural(m.overdueD.length,'vencida','vencidas')} · ${m.waitingD.length} aguardando terceiros</div></div>
+            <div class="kpi"><div class="kpi-line ${m.agImp ? 'amber' : 'blue'}"></div><div class="kpi-label">Agenda de instrutores</div><div class="kpi-val">${m.agProg}</div><div class="kpi-sub">${plural(m.agProg,'programada','programadas')} · ${plural(m.agImp,'impedida','impedidas')}</div></div>
+            <div class="kpi"><div class="kpi-line green"></div><div class="kpi-label">Eficiência</div><div class="kpi-val">${STATE.efficiency.length}</div><div class="kpi-sub">${plural(STATE.efficiency.length,'caso','casos')} em acompanhamento 15/30d</div></div>
+            <div class="kpi"><div class="kpi-line violet"></div><div class="kpi-label">RDI médio</div><div class="kpi-val">${m.rdiAvg !== null ? `${String(m.rdiAvg).replace('.', ',')}%` : '—'}</div><div class="kpi-sub">adesão das unidades no período</div></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div class="card-head"><div><h3>Próximos prazos</h3><p>Demandas abertas em ordem de vencimento</p></div><button type="button" class="btn sm" data-goto="demands">Abrir fila →</button></div>
+              ${upcoming.length ? upcoming.map((d)=>`<div class="ritual-item" style="justify-content:space-between;align-items:center;margin-top:8px;"><div style="min-width:0;"><div style="font-size:13.5px;font-weight:600;color:#17194d;">${esc(d.subject)}</div><div class="small muted">${esc(d.owner)} · ${esc(d.status)}</div></div><div style="white-space:nowrap;"><span class="pill ${isOverdue(d)?'rose':prioTone(d.priority)}">${fmtDate(d.dueDate)}</span></div></div>`).join('') : '<div class="empty">Nenhum prazo aberto.</div>'}
+            </div>
+            <div class="card"><div class="card-head"><div><h3>Ações rápidas</h3><p>Os caminhos que você mais usa</p></div></div>
+              <div class="space-y" style="gap:8px;">
+                <button type="button" class="btn" data-add="demands" style="justify-content:flex-start;">+ Nova demanda</button>
+                <button type="button" class="btn" data-goto="agenda" style="justify-content:flex-start;">Ver agenda dos instrutores</button>
+                <button type="button" class="btn" data-goto="projects" style="justify-content:flex-start;">Abrir projetos 2027</button>
+                <button type="button" class="btn" data-goto="governance" style="justify-content:flex-start;">Decisões e atas</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderRoutine(m) {
+      const top3 = STATE.demands.filter((d) => d.top3 && d.status !== 'Concluído' && d.status !== 'Cancelado');
+      const miniList = (items, emptyMsg) => items.length ? `
+        <div class="space-y" style="gap:8px;">
+          ${items.map((d) => `
+            <div class="ritual-item" style="justify-content:space-between;align-items:center;margin-top:8px;">
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+                  <span class="mono small muted">${esc(d.id)}</span>
+                  <span class="pill ${prioTone(d.priority)}">${esc(d.priority)}</span>
+                  <span class="pill ${statusTone(d.status)}">${esc(d.status)}</span>
+                </div>
+                <div style="font-size:13px;font-weight:600;color:#17194d;">${esc(d.subject)}</div>
+                <div class="small muted">${esc(d.owner)} · prazo ${fmtDate(d.dueDate)} · Próx.: ${esc(d.nextAction)}</div>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="icon-btn ${d.top3 ? 'active' : ''}" data-top3="${d.id}" title="Prioridade Top 3">★</button>
+                <button type="button" class="btn sm" data-edit="demands" data-id="${d.id}">Editar</button>
+              </div>
+            </div>`).join('')}
+        </div>` : `<div class="empty">${emptyMsg}</div>`;
+
+      return `
+        <div class="space-y">
+          <div class="banner blue">
+            <div><strong>Divisão de papéis (Seção 5):</strong> <strong>Dhiogo</strong> apoia cadastro, atualização, cobranças administrativas e consolidação. <strong>Pablo</strong> concentra-se em priorização, decisões, desbloqueios e qualidade das intervenções.</div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card"><div class="kpi-label">Atrasadas</div><div class="kpi-val" style="color:var(--rose);">${m.overdueD.length}</div><div class="kpi-sub">Resolver ou repactuar hoje</div></div>
+            <div class="card"><div class="kpi-label">Vencendo hoje</div><div class="kpi-val" style="color:var(--amber);">${m.dueTodayD.length}</div><div class="kpi-sub">Priorizar antes do fim do dia</div></div>
+            <div class="card"><div class="kpi-label">Top 3 do dia</div><div class="kpi-val" style="color:var(--green);">${top3.length} / 3</div><div class="kpi-sub">Marque ★ nas demandas para fixar foco</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><div><h3>Top 3 Prioridades do Dia</h3><p>Foco diário do Pablo</p></div></div>
+              ${miniList(top3, 'Nenhuma prioridade fixada. Clique na estrela ★ em uma demanda.')}
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Atrasadas &amp; Vencendo Hoje</h3><p>Checar no ritual da manhã (10 min)</p></div></div>
+              ${miniList([...m.overdueD, ...m.dueTodayD], 'Nenhuma demanda atrasada ou vencendo hoje.')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Aguardando Retorno (Operação / Outra Área)</h3><p>Itens prontos para cobrança administrativa (Dhiogo)</p></div></div>
+            ${miniList(m.waitingD, 'Nenhum item aguardando terceiros.')}
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Rituais Semanais e Mensais</h3><p>Marque cada ritual conforme concluir (salvo no servidor)</p></div></div>
+            <div class="grid-2">
+              ${STATE.rituals.map((r) => {
+                const doneToday = r.lastDone && r.lastDone.slice(0, 10) === m.today;
+                return `
+                  <label class="ritual-item ${doneToday ? 'done' : ''}" style="cursor:pointer;">
+                    <input type="checkbox" class="chk" data-ritual="${r.id}" ${doneToday ? 'checked' : ''} />
+                    <div>
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <b style="color:#fff;font-size:13px;">${esc(r.freq)}</b>
+                        <span class="pill blue">${esc(r.duration)}</span>
+                        <span class="pill gray">${esc(r.owner)}</span>
+                      </div>
+                      <div class="small muted" style="margin-top:4px;">${esc(r.practice)}</div>
+                      ${r.lastDone ? `<div class="mono" style="font-size:10px;color:var(--green);margin-top:4px;">Última execução: ${new Date(r.lastDone).toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' })}</div>` : ''}
+                    </div>
+                  </label>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function filteredDemands() {
+      const q = filters.q.toLowerCase();
+      return STATE.demands.filter((d) => {
+        if (filters.status !== 'ALL' && d.status !== filters.status) return false;
+        if (filters.segment !== 'ALL' && d.segment !== filters.segment) return false;
+        if (filters.owner !== 'ALL' && d.owner !== filters.owner) return false;
+        if (filters.priority !== 'ALL' && d.priority !== filters.priority) return false;
+        if (q && !`${d.id} ${d.subject} ${d.unit} ${d.owner} ${d.nextAction} ${d.origin}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderDemands() {
+      const owners = [...new Set(STATE.demands.map((d) => d.owner).filter(Boolean))].sort();
+      const rows = filteredDemands();
+
+      const toolbar = `
+        <div class="toolbar">
+          <div class="filters">
+            <input class="input" id="fQ" placeholder="Buscar ID, assunto, unidade, responsável..." value="${esc(filters.q)}" style="min-width:220px;" />
+            <select class="select" id="fStatus"><option value="ALL">Todos os status</option>${STATUSES.map((s) => `<option ${filters.status===s?'selected':''}>${esc(s)}</option>`).join('')}</select>
+            <select class="select" id="fSeg"><option value="ALL">Todos segmentos</option>${SEGMENTS.map((s) => `<option ${filters.segment===s?'selected':''}>${esc(s)}</option>`).join('')}</select>
+            <select class="select" id="fOwner"><option value="ALL">Todos responsáveis</option>${owners.map((o) => `<option ${filters.owner===o?'selected':''}>${esc(o)}</option>`).join('')}</select>
+            <select class="select" id="fPrio"><option value="ALL">Todas prioridades</option>${PRIORITIES.map((p) => `<option ${filters.priority===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
+          </div>
+          <div class="seg-sw">
+            <button type="button" class="${demandView==='table'?'active':''}" data-dview="table">Lista</button>
+            <button type="button" class="${demandView==='kanban'?'active':''}" data-dview="kanban">Kanban (9 status)</button>
+          </div>
+        </div>`;
+
+      const body = demandView === 'kanban'
+        ? `<div class="kanban">
+            ${STATUSES.map((st) => {
+              const items = rows.filter((d) => d.status === st);
+              return `
+                <div class="k-col">
+                  <div class="k-head"><span>${esc(st)}</span><span class="pill gray">${items.length}</span></div>
+                  ${items.map((d) => `
+                    <div class="k-card ${isOverdue(d)?'overdue':''}">
+                      <div class="k-foot">
+                        <span class="mono small muted">${esc(d.id)}</span>
+                        <div class="row-actions">
+                          <span class="pill ${prioTone(d.priority)}">${esc(d.priority)}</span>
+                          <button type="button" class="icon-btn ${d.top3?'active':''}" data-top3="${d.id}" title="Top 3">★</button>
+                        </div>
+                      </div>
+                      <div class="k-title">${esc(d.subject)}</div>
+                      <div class="k-next">Próx.: ${esc(d.nextAction)}</div>
+                      <div class="small dim">${esc(d.owner)} · ${esc(d.segment)} · Rev. ${fmtDate(d.reviewDate)}</div>
+                      <select class="select" style="padding:4px 7px;font-size:11px;" data-status="${d.id}">
+                        ${STATUSES.map((s) => `<option ${d.status===s?'selected':''}>${esc(s)}</option>`).join('')}
+                      </select>
+                      <div class="k-foot">
+                        <span class="small ${isOverdue(d)?'': 'dim'}" style="${isOverdue(d)?'color:#fda4af;font-weight:600;':''}">${isOverdue(d)?'Vencida: ':''}${fmtDate(d.dueDate)}</span>
+                        <div class="row-actions">
+                          <button type="button" class="btn sm" data-edit="demands" data-id="${d.id}">Editar</button>
+                          <button type="button" class="icon-btn del" data-del="demands" data-id="${d.id}" title="Excluir">×</button>
+                        </div>
+                      </div>
+                    </div>`).join('') || '<div class="small dim" style="padding:10px 4px;">Vazio</div>'}
+                </div>`;
+            }).join('')}
+          </div>`
+        : `<div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Assunto / Origem</th><th>Unidade / Seg.</th><th>Responsável</th><th>Status</th><th>Prazo / Revisão</th><th>Próxima Ação</th><th>Ações</th></tr>
+              </thead>
+              <tbody>
+                ${rows.length ? rows.map((d) => `
+                  <tr>
+                    <td class="mono" style="white-space:nowrap;">
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <button type="button" class="icon-btn ${d.top3?'active':''}" data-top3="${d.id}" title="Top 3">★</button>
+                        <span>${esc(d.id)}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div style="font-weight:600;color:#17194d;">${esc(d.subject)}</div>
+                      <div class="small dim">${esc(d.origin)} · <span class="pill ${prioTone(d.priority)}" style="padding:0 6px;font-size:10px;">${esc(d.priority)}</span></div>
+                    </td>
+                    <td><div>${esc(d.unit)}</div><div class="small dim">${esc(d.segment)}</div></td>
+                    <td>${esc(d.owner)}</td>
+                    <td>
+                      <select class="select" style="padding:4px 7px;font-size:11.5px;" data-status="${d.id}">
+                        ${STATUSES.map((s) => `<option ${d.status===s?'selected':''}>${esc(s)}</option>`).join('')}
+                      </select>
+                    </td>
+                    <td style="white-space:nowrap;">
+                      <div style="${isOverdue(d)?'color:#fda4af;font-weight:600;':''}">${fmtDate(d.dueDate)}${isOverdue(d)?' (atras.)':''}</div>
+                      <div class="small dim">Rev. ${fmtDate(d.reviewDate)}</div>
+                    </td>
+                    <td style="max-width:240px;">
+                      <div>${esc(d.nextAction)}</div>
+                      ${safeHref(d.evidenceUrl) ? `<a class="link-ext" href="${esc(safeHref(d.evidenceUrl))}" target="_blank" rel="noopener">Evidência ↗</a>` : ''}
+                    </td>
+                    <td>
+                      <div class="row-actions">
+                        <button type="button" class="btn sm" data-edit="demands" data-id="${d.id}">Editar</button>
+                        <button type="button" class="icon-btn del" data-del="demands" data-id="${d.id}" title="Excluir">×</button>
+                      </div>
+                    </td>
+                  </tr>`).join('') : '<tr><td colspan="8"><div class="empty">Nenhuma demanda encontrada para esse filtro.</div></td></tr>'}
+              </tbody>
+            </table>
+          </div>`;
+
+      return `<div class="space-y">${demoBanner()}${toolbar}${body}<div class="small dim">Fluxo oficial: Novo → Em análise → Programado → Em execução → Aguardando operação / Aguardando outra área → Em verificação → Concluído / Cancelado. Nenhum item pode ser salvo sem próxima ação e data de revisão.</div></div>`;
+    }
+
+
+    let equipeMonth = new Date().toISOString().slice(0,7);
+    function renderEquipe() {
+      const instructors = (STATE.instructors||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+      const specialists = instructors.filter(i=>i.type==='Especialista DECAM' && i.status!=='Inativo');
+      const [y,m] = equipeMonth.split('-').map(Number);
+      const days = new Date(y,m,0).getDate();
+      const monthName = new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+      const dayMap = {};
+      (STATE.teamDays||[]).forEach(d=>{ dayMap[d.instructor+'|'+d.date]=d; });
+      let grid = '<div style="overflow-x:auto"><table><thead><tr><th>Instrutor</th>';
+      for(let d=1;d<=days;d++) grid += '<th>'+d+'</th>';
+      grid += '</tr></thead><tbody>';
+      specialists.forEach(ins=>{
+        grid += '<tr><td style="white-space:nowrap"><b>'+esc(ins.name.split(' ')[0])+'</b></td>';
+        for(let d=1;d<=days;d++){
+          const iso = equipeMonth+'-'+String(d).padStart(2,'0');
+          const rec = dayMap[ins.name+'|'+iso];
+          const wk = [0,6].includes(new Date(y,m-1,d).getDay());
+          grid += '<td style="cursor:pointer;'+(wk?'background:#f1f5f9;':'')+'" onclick="editEquipe(\'teamDays\',\''+(rec?rec.id:'')+'\')">'+(rec?esc(String(rec.activity).slice(0,10))+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):'')+'</td>';
+        }
+        grid += '</tr>';
+      });
+      grid += '</tbody></table></div>';
+      const cards = instructors.map(i=>'<div class="card"><h3>'+esc(i.name)+'</h3><div class="small muted">'+esc(i.type||'')+' · '+esc(i.status||'Ativo')+'</div><div class="small">'+esc([i.city,i.uf].filter(Boolean).join('/'))+(i.branch?' · '+esc(i.branch):'')+'</div>'+(i.segments?'<div class="small muted">'+esc(i.segments)+'</div>':'')+'<div style="margin-top:8px"><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">Editar</button></div></div>').join('');
+      return '<div class="space-y"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3>Agenda da equipe — '+esc(monthName)+'</h3><div><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,-1);render()">‹ Mês anterior</button> <button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,1);render()">Próximo mês ›</button> <button class="btn sm primary" onclick="openModal(\'teamDays\', null)">+ Atividade</button></div></div><p class="small muted">Clique numa célula para lançar/editar. 🚗 carro agendado · 📍 Paytrack.</p>'+grid+'</div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Instrutores ('+instructors.length+')</h3><button class="btn sm primary" onclick="openModal(\'instructors\', null)">+ Novo instrutor</button></div></div><div class="grid-3" style="display:grid;gap:12px">'+cards+'</div></div>';
+    }
+    function editEquipe(col,id){ openModal(col, id ? (STATE[col]||[]).find(x=>x.id===id) : null); }
+    function shiftMonth(ym,delta){ const [y,m]=ym.split('-').map(Number); const d=new Date(y,m-1+delta,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+    function renderAgenda() {
+      const impCount = STATE.agenda.filter((a) => a.status === 'Impedida' || a.opConfirmation === 'Impedida').length;
+      return `
+        <div class="space-y">
+          ${demoBanner()}
+          ${impCount ? `<div class="banner rose"><div><strong>${impCount} impedimento(s) na agenda:</strong> verifique confirmação da operação e logística antes da data programada.</div></div>` : ''}
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Data</th><th>Unidade / Seg.</th><th>Instrutor</th><th>Atividade / Motorista</th><th>Confirmação Op.</th><th>Logística</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody>
+                ${STATE.agenda.length ? STATE.agenda.map((a) => `
+                  <tr>
+                    <td class="mono">${esc(a.id)}</td>
+                    <td class="mono" style="white-space:nowrap;">${fmtDate(a.date)}</td>
+                    <td><div>${esc(a.unit)}</div><div class="small dim">${esc(a.segment)}</div></td>
+                    <td>${esc(a.instructor || '—')}</td>
+                    <td><div style="font-weight:600;color:#fff;">${esc(a.activity)}</div><div class="small dim">${esc(a.driverRef || '—')}${a.notes ? ` · ${esc(a.notes)}` : ''}</div></td>
+                    <td><span class="pill ${statusTone(a.opConfirmation)}">${esc(a.opConfirmation)}</span></td>
+                    <td><span class="pill ${statusTone(a.logistics)}">${esc(a.logistics)}</span></td>
+                    <td><span class="pill ${statusTone(a.status)}">${esc(a.status)}</span></td>
+                    <td><div class="row-actions"><button type="button" class="btn sm" data-edit="agenda" data-id="${a.id}">Editar</button><button type="button" class="icon-btn del" data-del="agenda" data-id="${a.id}">×</button></div></td>
+                  </tr>`).join('') : '<tr><td colspan="9"><div class="empty">Nenhum agendamento cadastrado.</div></td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderBook() {
+      return `
+        <div class="space-y">
+          ${demoBanner()}
+          <div class="banner green">
+            <div><strong>Conformidade O2P (Seção 2):</strong> o O2P continua como fonte oficial de documentos e processos. Esta tela guarda <strong>apenas ponteiros, status e link seguro</strong> — nunca duplique arquivos sensíveis nem CPF/RG aqui.</div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Identificador</th><th>Unidade / Seg.</th><th>Tipo de Documento</th><th>Data</th><th>Status</th><th>Link O2P</th><th>Ações</th></tr></thead>
+              <tbody>
+                ${STATE.book.length ? STATE.book.map((b) => `
+                  <tr>
+                    <td class="mono">${esc(b.id)}</td>
+                    <td class="mono" style="color:#fff;font-weight:600;">${esc(b.identifier)}</td>
+                    <td><div>${esc(b.unit)}</div><div class="small dim">${esc(b.segment)}</div></td>
+                    <td><div>${esc(b.docType)}</div><div class="small dim">${esc(b.notes)}</div></td>
+                    <td class="mono">${fmtDate(b.date)}</td>
+                    <td><span class="pill ${statusTone(b.status)}">${esc(b.status)}</span></td>
+                    <td>${safeHref(b.o2pUrl) ? `<a class="link-ext" href="${esc(safeHref(b.o2pUrl))}" target="_blank" rel="noopener">Abrir O2P ↗</a>` : '<span class="dim small">Pendente</span>'}</td>
+                    <td><div class="row-actions"><button type="button" class="btn sm" data-edit="book" data-id="${b.id}">Editar</button><button type="button" class="icon-btn del" data-del="book" data-id="${b.id}">×</button></div></td>
+                  </tr>`).join('') : '<tr><td colspan="8"><div class="empty">Nenhum registro no Book.</div></td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderEfficiency() {
+      const stages = [
+        { k: 'Diagnóstico', n: '01', o: 'Combustível (Jhonatan) · GCI (Alexandre) · Telemetria (Lucas)' },
+        { k: 'Planejamento', n: '02', o: 'Pablo/DECAM com operações e instrutores' },
+        { k: 'Intervenção', n: '03', o: 'Instrutor designado com apoio da filial' },
+        { k: 'Reavaliação', n: '04', o: 'Combustível + GCI + DECAM (15/30 dias)' },
+        { k: 'Tratativa', n: '05', o: 'Lideranças: evoluiu / sem evolução / inconclusivo' },
+      ];
+      return `
+        <div class="space-y">
+          ${demoBanner()}
+          <div class="pipeline">
+            ${stages.map((s) => {
+              const cnt = STATE.efficiency.filter((e) => e.stage === s.k).length;
+              return `<div class="pipe-step"><span class="pipe-count">${cnt}</span><div class="pipe-num">${s.n}</div><div class="pipe-name">${esc(s.k)}</div><div class="pipe-owner">${esc(s.o)}</div></div>`;
+            }).join('')}
+          </div>
+          <div class="banner amber">
+            <div><strong>Diretriz obrigatória (Seção 4):</strong> evitar atribuir toda variação de consumo ao treinamento — sempre considerar <strong>mudança de rota, carga, veículo, manutenção, clima e exposição ao trabalho</strong>. Segurança é condição obrigatória, não indicador negociável.</div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Motorista / Rota</th><th>Unidade</th><th>Etapa</th><th>Desvio &amp; Linha de Base</th><th>Contexto</th><th>Ação / Revisão</th><th>Resultado</th><th>Ações</th></tr></thead>
+              <tbody>
+                ${STATE.efficiency.length ? STATE.efficiency.map((e) => `
+                  <tr>
+                    <td class="mono">${esc(e.id)}</td>
+                    <td><div class="mono" style="color:#fff;font-weight:600;">${esc(e.driverRef)}</div><div class="small dim">${esc(e.vehicleRoute)}</div></td>
+                    <td><div>${esc(e.unit)}</div><div class="small dim">${esc(e.segment)}</div></td>
+                    <td><span class="pill blue">${esc(e.stage)}</span></td>
+                    <td style="max-width:210px;"><div style="color:#fff;">${esc(e.deviation)}</div><div class="small dim">${esc(e.baseline)}</div></td>
+                    <td style="max-width:200px;"><div class="small muted">${esc(e.context || '—')}</div><div class="small" style="color:var(--green);margin-top:2px;">${esc(e.safetyCheck)}</div></td>
+                    <td style="max-width:200px;"><div>${esc(e.action || '—')}</div><div class="small dim">${fmtDate(e.actionDate)} · Rev. ${fmtDate(e.reviewDate)} (${esc(e.reviewWindow)})</div></td>
+                    <td><span class="pill ${statusTone(e.outcome)}">${esc(e.outcome)}</span></td>
+                    <td><div class="row-actions"><button type="button" class="btn sm" data-edit="efficiency" data-id="${e.id}">Editar</button><button type="button" class="icon-btn del" data-del="efficiency" data-id="${e.id}">×</button></div></td>
+                  </tr>`).join('') : '<tr><td colspan="9"><div class="empty">Nenhum caso de eficiência cadastrado.</div></td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderRdi() {
+      const avg = STATE.rdi.length ? (STATE.rdi.reduce((a, r) => a + Number(r.adherence || 0), 0) / STATE.rdi.length) : 0;
+      const totDev = STATE.rdi.reduce((a, r) => a + Number(r.deviations || 0), 0);
+      return `
+        <div class="space-y">
+          ${demoBanner()}
+          <div class="grid-3">
+            <div class="kpi"><div class="kpi-line violet"></div><div class="kpi-label">Aderência média</div><div class="kpi-val">${STATE.rdi.length ? `${avg.toFixed(1).replace('.', ',')}%` : '—'}</div><div class="kpi-sub">Baseada nos lançamentos oficiais</div></div>
+            <div class="kpi"><div class="kpi-line rose"></div><div class="kpi-label">Desvios somados</div><div class="kpi-val">${totDev}</div><div class="kpi-sub">No recorte lançado</div></div>
+            <div class="kpi"><div class="kpi-line blue"></div><div class="kpi-label">Unidades medidas</div><div class="kpi-val">${new Set(STATE.rdi.map((r) => r.unit)).size}</div><div class="kpi-sub">A partir da fonte oficial</div></div>
+          </div>
+          ${STATE.rdi.length ? `
+            <div class="card">
+              <div class="card-head"><div><h3>Aderência por Unidade (%)</h3><p>Comparativo visual direto dos lançamentos cadastrados</p></div></div>
+              <div class="bar-list">
+                ${STATE.rdi.map((r) => `
+                  <div class="bar-row">
+                    <div class="bar-top"><span><strong>${esc(r.unit)}</strong> · <span class="muted">${esc(r.segment)} (${esc(r.period)})</span></span><span class="mono" style="color:${r.adherence>=85?'var(--green)':r.adherence>=70?'var(--amber)':'var(--rose)'};">${String(r.adherence).replace('.', ',')}%</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Number(r.adherence||0))}%;background:${r.adherence>=85?'var(--green)':r.adherence>=70?'var(--amber)':'var(--rose)'};"></div></div>
+                  </div>`).join('')}
+              </div>
+            </div>` : ''}
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Período</th><th>Segmento</th><th>Unidade</th><th>Aderência (%)</th><th>Desvios</th><th>Origem Oficial</th><th>Notas</th><th>Ações</th></tr></thead>
+              <tbody>
+                ${STATE.rdi.length ? STATE.rdi.map((r) => `
+                  <tr>
+                    <td class="mono">${esc(r.id)}</td>
+                    <td class="mono">${esc(r.period)}</td>
+                    <td>${esc(r.segment)}</td>
+                    <td style="color:#fff;font-weight:600;">${esc(r.unit)}</td>
+                    <td class="mono" style="font-weight:700;color:${r.adherence>=85?'var(--green)':r.adherence>=70?'var(--amber)':'var(--rose)'};">${String(r.adherence).replace('.', ',')}%</td>
+                    <td class="mono">${r.deviations}</td>
+                    <td class="small muted">${esc(r.officialSource)}</td>
+                    <td class="small dim">${esc(r.notes)}</td>
+                    <td><div class="row-actions"><button type="button" class="btn sm" data-edit="rdi" data-id="${r.id}">Editar</button><button type="button" class="icon-btn del" data-del="rdi" data-id="${r.id}">×</button></div></td>
+                  </tr>`).join('') : '<tr><td colspan="9"><div class="empty">Nenhum indicador RDI lançado ainda.</div></td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderProjects() {
+      return `
+        <div class="space-y">
+          <div class="banner blue">
+            <div><strong>Portfólio Consolidado 2027 (Seção 3):</strong> as 11 frentes extraídas diretamente do plano de 22/12/2026. Atualize donos, dependências, aprovação, data-alvo e link Fluig conforme o alinhamento avançar.</div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="compact">
+              <thead><tr><th>ID</th><th>Frente / No Planejamento</th><th>Próximo Marco</th><th>Dono / Dependência</th><th>Data / Fluig</th><th>Status / Aprov.</th><th>Ações</th></tr></thead>
+              <tbody>
+                ${STATE.projects.map((p) => `
+                  <tr>
+                    <td class="mono" style="white-space:nowrap;">${esc(p.id)}</td>
+                    <td style="min-width:170px;max-width:240px;"><div style="font-weight:700;color:#fff;">${esc(p.front)}</div><div class="small dim">${esc(p.currentPlan)}</div></td>
+                    <td style="min-width:150px;max-width:220px;">${esc(p.milestone)}</td>
+                    <td style="min-width:120px;max-width:175px;"><div>${esc(p.owner)}</div><div class="small dim">${esc(p.dependency)}</div></td>
+                    <td style="white-space:nowrap;"><div class="mono">${fmtDate(p.targetDate)}</div>${safeHref(p.fluigUrl) ? `<a class="link-ext" href="${esc(safeHref(p.fluigUrl))}" target="_blank" rel="noopener">Fluig ↗</a>` : '<span class="small dim">Sem link</span>'}</td>
+                    <td><div><span class="pill ${statusTone(p.status)}">${esc(p.status)}</span></div><div class="small dim" style="margin-top:4px;">${esc(p.approval)}</div></td>
+                    <td><div class="row-actions"><button type="button" class="btn sm" data-edit="projects" data-id="${p.id}">Editar</button><button type="button" class="icon-btn del" data-del="projects" data-id="${p.id}">×</button></div></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderGovernance() {
+      return `
+        <div class="space-y">
+          <div class="banner amber">
+            <div><strong>Atenção ao calendário (Seção 6):</strong> férias previstas do <strong>Pablo de 18/01 a 01/02/2027</strong>. Confirmar se a escala permanece válida e nomear cobertura formal para o piloto antes de fixar prazos.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Implantação em Etapas (Seção 6)</h3><p>Marque cada fase conforme atingir o critério de avanço</p></div></div>
+            <div class="grid-4">
+              ${STATE.phases.map((ph) => `
+                <label class="ritual-item ${ph.done ? 'done' : ''}" style="flex-direction:column;cursor:pointer;gap:8px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+                    <span class="pill blue">${esc(ph.period)}</span>
+                    <input type="checkbox" class="chk" data-phase="${ph.id}" ${ph.done ? 'checked' : ''} />
+                  </div>
+                  <b style="color:#fff;font-size:14px;">${esc(ph.phase)}</b>
+                  <div class="small muted">${esc(ph.deliverable)}</div>
+                  <div class="small" style="color:${ph.done?'var(--green)':'var(--sky)'};">Critério: ${esc(ph.criteria)}</div>
+                </label>`).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Primeiras Decisões a Validar (Seção 8)</h3><p>Registre a definição oficial direto aqui</p></div></div>
+            <div class="space-y">
+              ${STATE.decisions.map((dc) => `
+                <div class="ritual-item" style="justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+                  <div style="flex:1;min-width:260px;">
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                      <span class="mono small muted">${esc(dc.id)}</span>
+                      <span class="pill ${statusTone(dc.status)}">${esc(dc.status)}</span>
+                      <span class="small dim">${esc(dc.owner)}</span>
+                    </div>
+                    <div style="font-size:13px;font-weight:600;color:#fff;">${esc(dc.question)}</div>
+                    ${dc.answer ? `<div class="small" style="color:#a7f3d0;margin-top:5px;">Decisão: ${esc(dc.answer)}</div>` : ''}
+                  </div>
+                  <button type="button" class="btn sm" data-edit="decisions" data-id="${dc.id}">${dc.answer ? 'Editar decisão' : 'Registrar decisão'}</button>
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Atas de Reuniões por Segmento</h3><p>Modelo único de ata e plano de ação</p></div>
+              <button type="button" class="btn sm primary" data-add="meetings">+ Nova ata</button>
+            </div>
+            <div class="tbl-wrap" style="border:none;background:transparent;">
+              <table>
+                <thead><tr><th>ID</th><th>Data</th><th>Seg. / Unidade</th><th>Resumo</th><th>Plano de Ação</th><th>Dono / Prazo</th><th>Status</th><th>Ações</th></tr></thead>
+                <tbody>
+                  ${STATE.meetings.length ? STATE.meetings.map((mt) => `
+                    <tr>
+                      <td class="mono">${esc(mt.id)}</td>
+                      <td class="mono">${fmtDate(mt.date)}</td>
+                      <td><div>${esc(mt.segment)}</div><div class="small dim">${esc(mt.unit)}</div></td>
+                      <td style="max-width:220px;"><div style="color:#fff;">${esc(mt.summary)}</div><div class="small dim">${esc(mt.participants)}</div></td>
+                      <td style="max-width:220px;"><div>${esc(mt.actions)}</div>${safeHref(mt.evidenceUrl)?`<a class="link-ext" href="${esc(safeHref(mt.evidenceUrl))}" target="_blank" rel="noopener">Ata/evidência ↗</a>`:''}</td>
+                      <td style="white-space:nowrap;"><div>${esc(mt.owner)}</div><div class="small dim">${fmtDate(mt.dueDate)}</div></td>
+                      <td><span class="pill ${statusTone(mt.status)}">${esc(mt.status)}</span></td>
+                      <td><div class="row-actions"><button type="button" class="btn sm" data-edit="meetings" data-id="${mt.id}">Editar</button><button type="button" class="icon-btn del" data-del="meetings" data-id="${mt.id}">×</button></div></td>
+                    </tr>`).join('') : '<tr><td colspan="8"><div class="empty">Nenhuma ata registrada ainda.</div></td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Base Consultada &amp; Manutenção</h3></div>
+            <p class="small muted" style="margin:0 0 12px;line-height:1.6;">
+              Planejamento Estratégico 2027 - DECAM (09/11/2026); AÇÕES DECAM - MELHORADA-v2 (15/12/2026: 78 ações, 69 concluídas, 3 atrasadas, 6 pendentes/longas); e-mails de Wemerson sobre planejamento (09/11/2026) e combustível (21/12/2026); registros do projeto DECAM Service. Os números da planilha são fotografia daquela data.
+            </p>
+            <div class="stack-row">
+              <a class="btn sm" href="api/export.json">Baixar backup JSON</a>
+              <button type="button" class="btn sm danger" id="resetDemoBtn">Restaurar dados iniciais</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function bindEvents() {
+      const app = $('app');
+      app.querySelectorAll('[data-goto]').forEach((el) => { el.onclick = () => { TAB = el.dataset.goto; render(); }; });
+      app.querySelectorAll('[data-add]').forEach((el) => { el.onclick = () => openModal(el.dataset.add, null); });
+      app.querySelectorAll('[data-edit]').forEach((el) => {
+        el.onclick = () => {
+          const col = el.dataset.edit;
+          const item = STATE[col].find((x) => x.id === el.dataset.id);
+          if (item) openModal(col, item);
+        };
+      });
+      app.querySelectorAll('[data-del]').forEach((el) => {
+        el.onclick = () => {
+          const col = el.dataset.del;
+          const id = el.dataset.id;
+          askConfirm('Excluir registro', `Confirma excluir permanentemente o item ${id}?`, async () => {
+            await api(`api/${col}/${id}`, { method: 'DELETE' });
+            toast(`${id} excluído.`);
+            await loadState();
+          });
+        };
+      });
+      app.querySelectorAll('[data-top3]').forEach((el) => {
+        el.onclick = async () => {
+          const id = el.dataset.top3;
+          const cur = STATE.demands.find((x) => x.id === id);
+          if (!cur) return;
+          await api(`api/demands/${id}`, { method: 'PATCH', body: JSON.stringify({ top3: !cur.top3 }) });
+          toast(!cur.top3 ? `${id} fixada no Top 3!` : `${id} removida do Top 3.`);
+          await loadState();
+        };
+      });
+      app.querySelectorAll('[data-status]').forEach((el) => {
+        el.onchange = async () => {
+          try {
+            await api(`api/demands/${el.dataset.status}`, { method: 'PATCH', body: JSON.stringify({ status: el.value }) });
+            toast(`Status atualizado para "${el.value}".`);
+            await loadState();
+          } catch (err) { toast(err.message); }
+        };
+      });
+      app.querySelectorAll('[data-ritual]').forEach((el) => {
+        el.onchange = async () => {
+          await api(`api/rituals/${el.dataset.ritual}`, { method: 'PATCH', body: JSON.stringify({ lastDone: el.checked }) });
+          toast(el.checked ? 'Ritual registrado!' : 'Marcação removida.');
+          await loadState();
+        };
+      });
+      app.querySelectorAll('[data-phase]').forEach((el) => {
+        el.onchange = async () => {
+          await api(`api/phases/${el.dataset.phase}`, { method: 'PATCH', body: JSON.stringify({ done: el.checked }) });
+          toast(el.checked ? 'Fase concluída!' : 'Fase reaberta.');
+          await loadState();
+        };
+      });
+      app.querySelectorAll('[data-dview]').forEach((el) => { el.onclick = () => { demandView = el.dataset.dview; render(); }; });
+
+      const fQ = $('fQ');
+      if (fQ) fQ.oninput = () => { filters.q = fQ.value; const pos = fQ.selectionStart; render(); const n = $('fQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
+      if ($('fStatus')) $('fStatus').onchange = (e) => { filters.status = e.target.value; render(); };
+      if ($('fSeg')) $('fSeg').onchange = (e) => { filters.segment = e.target.value; render(); };
+      if ($('fOwner')) $('fOwner').onchange = (e) => { filters.owner = e.target.value; render(); };
+      if ($('fPrio')) $('fPrio').onchange = (e) => { filters.priority = e.target.value; render(); };
+
+      if ($('clearDemoBtn')) {
+        $('clearDemoBtn').onclick = () => askConfirm('Limpar exemplos operacionais', 'Isso remove as demandas, agenda, Book, eficiência, RDI e atas de exemplo (mantendo as 11 frentes do portfólio, rituais, etapas e decisões). Continuar?', async () => {
+          await api('api/clear-demo', { method: 'POST' });
+          toast('Exemplos removidos. Pronto para dados reais!');
+          await loadState();
+        });
+      }
+      if ($('resetDemoBtn')) {
+        $('resetDemoBtn').onclick = () => askConfirm('Restaurar dados iniciais', 'Isso substitui todos os dados salvos pela base inicial de exemplo. Faça um backup JSON antes se precisar.', async () => {
+          await api('api/reset-demo', { method: 'POST' });
+          toast('Base inicial restaurada.');
+          await loadState();
+        });
+      }
+    }
+
+    function render() {
+      if (!STATE) return;
+      const m = computeMetrics();
+      renderNav(m);
+      renderTopbar();
+      let html = '';
+      if (TAB === 'overview') html = renderOverview(m);
+      else if (TAB === 'routine') html = renderRoutine(m);
+      else if (TAB === 'demands') html = renderDemands();
+      else if (TAB === 'equipe') html = renderEquipe();
+      else if (TAB === 'agenda') html = renderAgenda();
+      else if (TAB === 'book') html = renderBook();
+      else if (TAB === 'efficiency') html = renderEfficiency();
+      else if (TAB === 'rdi') html = renderRdi();
+      else if (TAB === 'projects') html = renderProjects();
+      else if (TAB === 'governance') html = renderGovernance();
+      $('app').innerHTML = html;
+      bindEvents();
+    }
+
+    // Modal schemas
+    const SCHEMAS = {
+      demands: {
+        title: 'Demanda / Chamado',
+        fields: [
+          { k: 'subject', l: 'Assunto', req: true, full: true },
+          { k: 'origin', l: 'Origem' },
+          { k: 'unit', l: 'Unidade' },
+          { k: 'segment', l: 'Segmento', opts: SEGMENTS },
+          { k: 'owner', l: 'Responsável' },
+          { k: 'priority', l: 'Prioridade', opts: PRIORITIES },
+          { k: 'status', l: 'Status', opts: STATUSES },
+          { k: 'dueDate', l: 'Prazo', type: 'date' },
+          { k: 'reviewDate', l: 'Data de revisão', type: 'date', req: true },
+          { k: 'nextAction', l: 'Próxima ação', req: true, full: true },
+          { k: 'evidenceUrl', l: 'Link de evidência (https://...)', full: true },
+          { k: 'notes', l: 'Observações', type: 'textarea', full: true },
+        ],
+      },
+      agenda: {
+        title: 'Agenda de Instrutor',
+        fields: [
+          { k: 'unit', l: 'Unidade', req: true },
+          { k: 'segment', l: 'Segmento', opts: SEGMENTS },
+          { k: 'instructor', l: 'Instrutor' },
+          { k: 'driverRef', l: 'Motorista (Ref / Chapa)' },
+          { k: 'activity', l: 'Atividade', req: true, full: true },
+          { k: 'date', l: 'Data', type: 'date', req: true },
+          { k: 'opConfirmation', l: 'Confirmação da operação', opts: ['Aguardando', 'Confirmada', 'Impedida'] },
+          { k: 'logistics', l: 'Logística', opts: ['Pendente', 'OK', 'Bloqueada'] },
+          { k: 'status', l: 'Status', opts: ['Programada', 'Realizada', 'Reprogramada', 'Impedida'] },
+          { k: 'notes', l: 'Notas / Impedimentos', type: 'textarea', full: true },
+        ],
+      },
+      instructors: {
+        title: 'Instrutor',
+        fields: [
+          { k: 'name', l: 'Nome completo', req: true, full: true },
+          { k: 'registration', l: 'Matrícula' },
+          { k: 'type', l: 'Tipo', opts: ['Especialista DECAM','Motorista Instrutor','Multiplicador'] },
+          { k: 'status', l: 'Status', opts: ['Ativo','Inativo'] },
+          { k: 'city', l: 'Cidade' }, { k: 'uf', l: 'UF' },
+          { k: 'branch', l: 'Filial' },
+          { k: 'admission', l: 'Admissão', type: 'date' },
+          { k: 'segments', l: 'Segmentos (separados por vírgula)', full: true },
+        ],
+      },
+      teamDays: {
+        title: 'Atividade do dia',
+        fields: [
+          { k: 'instructor', l: 'Instrutor', req: true },
+          { k: 'date', l: 'Data', type: 'date', req: true },
+          { k: 'activity', l: 'Atividade (ex.: BRACELL, DECAM, DSR, FOLGA, FÉRIAS)', req: true, full: true },
+          { k: 'car', l: 'Carro agendado', opts: ['Não','Sim'] },
+          { k: 'paytrack', l: 'Paytrack', opts: ['Não','Sim'] },
+        ],
+      },
+      book: {
+        title: 'Registro Book (Ponteiro O2P)',
+        fields: [
+          { k: 'identifier', l: 'Identificador (chapa/código)', req: true },
+          { k: 'unit', l: 'Unidade' },
+          { k: 'segment', l: 'Segmento', opts: SEGMENTS },
+          { k: 'docType', l: 'Tipo de documento', req: true },
+          { k: 'date', l: 'Data', type: 'date' },
+          { k: 'status', l: 'Status', opts: ['Pendente', 'Válido', 'Vencendo', 'Em revisão'] },
+          { k: 'o2pUrl', l: 'Link seguro no O2P (https://...)', full: true },
+          { k: 'notes', l: 'Observações (sem dados sensíveis)', type: 'textarea', full: true },
+        ],
+      },
+      efficiency: {
+        title: 'Caso de Eficiência na Condução',
+        fields: [
+          { k: 'driverRef', l: 'Motorista (Ref / Chapa)', req: true },
+          { k: 'vehicleRoute', l: 'Veículo / Rota' },
+          { k: 'unit', l: 'Unidade' },
+          { k: 'segment', l: 'Segmento', opts: SEGMENTS },
+          { k: 'stage', l: 'Etapa', opts: EFF_STAGES },
+          { k: 'outcome', l: 'Resultado da reavaliação', opts: ['Aguardando prazo', 'Evoluiu', 'Sem evolução', 'Inconclusivo'] },
+          { k: 'deviation', l: 'Desvio identificado', req: true, full: true },
+          { k: 'baseline', l: 'Linha de base (ex.: 1,62 km/L pré)' },
+          { k: 'safetyCheck', l: 'Condição de segurança' },
+          { k: 'context', l: 'Contexto (rota, carga, veículo, manutenção, clima)', type: 'textarea', full: true },
+          { k: 'action', l: 'Ação / Intervenção', full: true },
+          { k: 'actionDate', l: 'Data da intervenção', type: 'date' },
+          { k: 'reviewDate', l: 'Data revisão (15/30 dias)', type: 'date' },
+        ],
+      },
+      rdi: {
+        title: 'Indicador / RDI',
+        fields: [
+          { k: 'period', l: 'Período (ex.: 2026-12)', req: true },
+          { k: 'segment', l: 'Segmento', opts: SEGMENTS },
+          { k: 'unit', l: 'Unidade', req: true },
+          { k: 'adherence', l: 'Aderência (%)', type: 'number', step: '0.1' },
+          { k: 'deviations', l: 'Qtd. desvios', type: 'number', step: '1' },
+          { k: 'officialSource', l: 'Origem oficial', full: true },
+          { k: 'notes', l: 'Notas', type: 'textarea', full: true },
+        ],
+      },
+      projects: {
+        title: 'Frente / Projeto 2027',
+        fields: [
+          { k: 'front', l: 'Frente', req: true, full: true },
+          { k: 'currentPlan', l: 'O que consta no planejamento', type: 'textarea', full: true },
+          { k: 'milestone', l: 'Próximo marco', type: 'textarea', full: true },
+          { k: 'owner', l: 'Dono' },
+          { k: 'dependency', l: 'Dependência' },
+          { k: 'approval', l: 'Aprovação' },
+          { k: 'status', l: 'Status', opts: STATUSES },
+          { k: 'targetDate', l: 'Data-alvo', type: 'date' },
+          { k: 'fluigUrl', l: 'Link Fluig (https://...)' },
+        ],
+      },
+      meetings: {
+        title: 'Ata de Reunião',
+        fields: [
+          { k: 'date', l: 'Data', type: 'date', req: true },
+          { k: 'segment', l: 'Segmento', opts: SEGMENTS },
+          { k: 'unit', l: 'Unidade' },
+          { k: 'participants', l: 'Participantes' },
+          { k: 'summary', l: 'Resumo da reunião', type: 'textarea', req: true, full: true },
+          { k: 'actions', l: 'Plano de ação', type: 'textarea', full: true },
+          { k: 'owner', l: 'Responsável' },
+          { k: 'dueDate', l: 'Prazo', type: 'date' },
+          { k: 'status', l: 'Status', opts: ['Aberta', 'Em execução', 'Encerrada'] },
+          { k: 'evidenceUrl', l: 'Link ata / evidência (https://...)' },
+        ],
+      },
+      decisions: {
+        title: 'Decisão de Governança (Seção 8)',
+        fields: [
+          { k: 'status', l: 'Status', opts: ['Em aberto', 'Definido'] },
+          { k: 'owner', l: 'Responsável pela definição' },
+          { k: 'answer', l: 'Definição oficial / Observação', type: 'textarea', full: true },
+        ],
+      },
+    };
+
+    function openModal(col, item) {
+      const schema = SCHEMAS[col];
+      if (!schema) return;
+      modalCtx = { col, id: item?.id || null };
+      $('modalTitle').textContent = item ? `Editar ${schema.title} (${item.id})` : `Novo(a) ${schema.title}`;
+      $('modalErr').classList.remove('show');
+      $('modalErr').textContent = '';
+
+      const fieldsHtml = schema.fields.map((f) => {
+        const val = item ? (item[f.k] ?? '') : (f.k === 'reviewDate' || f.k === 'date' ? todayStr() : '');
+        const req = f.req ? ' <span class="req">*</span>' : '';
+        if (f.opts) {
+          return `<div class="field ${f.full?'full':''}"><label>${esc(f.l)}${req}</label><select class="select" name="${f.k}">${f.opts.map((o) => `<option value="${esc(o)}" ${val===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+        }
+        if (f.type === 'textarea') {
+          return `<div class="field ${f.full?'full':''}"><label>${esc(f.l)}${req}</label><textarea class="textarea" name="${f.k}">${esc(val)}</textarea></div>`;
+        }
+        return `<div class="field ${f.full?'full':''}"><label>${esc(f.l)}${req}</label><input class="input" type="${f.type||'text'}" ${f.step?`step="${f.step}"`:''} name="${f.k}" value="${esc(val)}" /></div>`;
+      }).join('');
+      $('modalFields').innerHTML = fieldsHtml;
+      $('modalBg').classList.add('open');
+    }
+
+    function closeModal() { $('modalBg').classList.remove('open'); modalCtx = null; }
+    $('modalClose').onclick = closeModal;
+    $('modalCancel').onclick = closeModal;
+    $('modalBg').onclick = (e) => { if (e.target === $('modalBg')) closeModal(); };
+
+    $('modalForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (!modalCtx) return;
+      const fd = new FormData($('modalForm'));
+      const payload = {};
+      for (const [k, v] of fd.entries()) payload[k] = v;
+      try {
+        if (modalCtx.id) {
+          await api(`api/${modalCtx.col}/${modalCtx.id}`, { method: 'PATCH', body: JSON.stringify(payload) });
+          toast(`${modalCtx.id} atualizado!`);
+        } else {
+          const created = await api(`api/${modalCtx.col}`, { method: 'POST', body: JSON.stringify(payload) });
+          toast(`${created.id} criado!`);
+        }
+        closeModal();
+        await loadState();
+      } catch (err) {
+        $('modalErr').textContent = err.message;
+        $('modalErr').classList.add('show');
+      }
+    };
+
+
+    $('changePwBtn').onclick = () => {
+      const dlg = document.createElement('dialog');
+      dlg.innerHTML = `<form method="dialog" style="min-width:280px;display:grid;gap:10px">
+        <h3 style="margin:0">Trocar senha</h3>
+        <label>Senha atual<input type="password" id="pwCurrent" required autocomplete="current-password" style="width:100%"></label>
+        <label>Nova senha (mín. 8)<input type="password" id="pwNew" required minlength="8" autocomplete="new-password" style="width:100%"></label>
+        <label>Confirmar nova senha<input type="password" id="pwConfirm" required autocomplete="new-password" style="width:100%"></label>
+        <div id="pwMsg" style="display:none;padding:8px;border-radius:8px;font-size:14px"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="pwCancel">Cancelar</button><button type="button" class="btn primary" id="pwSave">Salvar</button></div>
+      </form>`;
+      document.body.appendChild(dlg); dlg.showModal();
+      dlg.querySelector('#pwSave').onclick = async (ev) => {
+        ev.preventDefault();
+        const cur = dlg.querySelector('#pwCurrent').value, nw = dlg.querySelector('#pwNew').value, cf = dlg.querySelector('#pwConfirm').value;
+        const msg = dlg.querySelector('#pwMsg');
+        const show = (text, ok) => { msg.textContent = text; msg.style.display = 'block'; msg.style.background = ok ? '#ecfdf5' : '#fff1f2'; msg.style.color = ok ? '#065f46' : '#881337'; };
+        if (!cur) return show('Digite a senha atual.', false);
+        if (nw.length < 8) return show('A nova senha precisa ter pelo menos 8 caracteres.', false);
+        if (nw !== cf) return show('A confirmação não confere com a nova senha.', false);
+        const btn = dlg.querySelector('#pwSave'); btn.disabled = true; btn.textContent = 'Salvando...';
+        try { await api('api/auth/change-password', { method:'POST', body: JSON.stringify({ currentPassword: cur, newPassword: nw }) }); show('Senha trocada com sucesso! Use a nova no próximo login.', true); setTimeout(() => { dlg.close(); toast('Senha trocada com sucesso!'); }, 1400); }
+        catch (e) { show(e.message || 'Não foi possível trocar a senha.', false); btn.disabled = false; btn.textContent = 'Salvar'; }
+      };
+      dlg.querySelector('#pwCancel').onclick = () => dlg.close();
+      dlg.addEventListener('close', () => dlg.remove());
+    };
+    $('logoutBtn').onclick = async () => {
+      await api('api/auth/logout', { method: 'POST', body: '{}' }).catch(() => {});
+      location.reload();
+    };
+    $('menuToggle').onclick = () => { $('sidebar').classList.add('open'); $('sbBg').classList.add('open'); };
+    $('sbBg').onclick = () => { $('sidebar').classList.remove('open'); $('sbBg').classList.remove('open'); };
+
+    loadState().catch((err) => {
+      $('app').innerHTML = `<div class="banner rose"><div><strong>Erro ao carregar dados:</strong> ${esc(err.message)}</div></div>`;
+    });
+  </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
