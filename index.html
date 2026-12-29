@@ -692,6 +692,20 @@
     .rv-ok{color:#15803d;font-weight:700;font-size:12px}
     .rv-barra{height:6px;border-radius:999px;background:var(--az-100);overflow:hidden;margin-top:6px;min-width:90px}
     .rv-barra>i{display:block;height:100%;background:linear-gradient(90deg,var(--az-600),var(--az-500));border-radius:999px;transition:width .5s ease}
+  
+    /* === Cockpit Executivo === */
+    .sidebar{background:linear-gradient(180deg,#071a33,#0b2a52)!important}
+    :focus-visible{outline:2px solid #1d6fe0;outline-offset:2px}
+    .rv-tabela td:nth-child(4),.rv-tabela td:nth-child(7){text-align:right}
+    .rv-tabela th:nth-child(4),.rv-tabela th:nth-child(7){text-align:right}
+    @media (max-width:760px){
+      .rv-inputs{gap:12px;padding:14px}
+      .rv-inputs label{flex:1 1 42%}
+      .rv-inputs input{width:100%!important;min-height:42px}
+      .rv-op-head{flex-wrap:wrap}
+      button,.btn{min-height:40px}
+      main{overflow-x:hidden}
+    }
   </style>
 </head>
 <body>
