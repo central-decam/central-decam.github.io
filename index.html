@@ -1513,6 +1513,7 @@
           await loadState();
         };
       });
+      app.querySelectorAll('[data-field]').forEach((inp) => { inp.onchange = async () => { try { await api('api/demands/' + encodeURIComponent(inp.dataset.id), { method:'PATCH', body: JSON.stringify({ [inp.dataset.field]: inp.value.trim() }) }); toast('Demanda atualizada.'); await loadState(); } catch (err) { toast(err.message); } }; });
       app.querySelectorAll('[data-status]').forEach((el) => {
         el.onchange = async () => {
           try {
