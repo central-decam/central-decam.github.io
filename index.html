@@ -1583,7 +1583,7 @@
         const ini2=ins.name.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
         return '<div class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:8px">'+(ins.photo?'<img src="'+ins.photo+'" style="width:34px;height:34px;border-radius:50%;object-fit:cover">':'<span style="width:34px;height:34px;border-radius:50%;background:#0a2540;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">'+ini2+'</span>')+'<div style="font-weight:700;color:#1e293b">'+esc(ins.name.split(' ')[0])+'</div></div>'
           +'<div class="small muted" style="margin-top:6px">'+(rec?(/F[ÉE]RIAS/i.test(rec.activity)?'🏝️ ':'')+esc(rec.activity)+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):(HOLIDAYS_2027[today]?'🎉 '+esc(HOLIDAYS_2027[today]):([0,6].includes(new Date().getDay())?'DSR':'Sem lançamento hoje')))+'</div>'
-          +'<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span style="background:#e0f2fe;color:#0b3d91;border:1px solid #c4b5fd;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">DECAM '+yr+': '+decY+'</span><span style="background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">Folgas '+yr+': '+folY+'</span></div></div>';
+          +'<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span style="background:#e0f2fe;color:#0b3d91;border:1px solid #93c5fd;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">DECAM '+yr+': '+decY+'</span><span style="background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">Folgas '+yr+': '+folY+'</span></div></div>';
       }).join('');
       const [y,m] = equipeMonth.split('-').map(Number);
       const days = new Date(y,m,0).getDate();
@@ -1592,11 +1592,11 @@
       const catOf=a=>{ const s=String(a||'').toUpperCase();
         if(/DSR|FOLGA|F[ÉE]RIAS/.test(s)) return ['#f1f5f9','#64748b','#e2e8f0'];
         if(/MULTIPLICADOR|FORMA[ÇC][ÃA]O|TREINAMENTO|CURSO|SEST/.test(s)) return ['#fef3c7','#92400e','#fde68a'];
-        if(/DECAM|MATRIZ|LAVRAS/.test(s)) return ['#e0f2fe','#0b3d91','#c4b5fd'];
+        if(/DECAM|MATRIZ|LAVRAS/.test(s)) return ['#e0f2fe','#0b3d91','#93c5fd'];
         return ['#e0f2fe','#075985','#bae6fd']; };
       const chip=(label,bg,fg,bd)=>'<span style="display:inline-flex;align-items:center;gap:4px;background:'+bg+';color:'+fg+';border:1px solid '+bd+';border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">'+label+'</span>';
       const legend='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'
-        +chip('DECAM','#e0f2fe','#0b3d91','#c4b5fd')+chip('Unidade / Cliente','#e0f2fe','#075985','#bae6fd')
+        +chip('DECAM','#e0f2fe','#0b3d91','#93c5fd')+chip('Unidade / Cliente','#e0f2fe','#075985','#bae6fd')
         +chip('Treinamento / Multiplicador','#fef3c7','#92400e','#fde68a')+chip('DSR / Folga','#f1f5f9','#64748b','#e2e8f0')
         +chip('🚗 Carro','#ffffff','#334155','#e2e8f0')+chip('📍 Paytrack','#ffffff','#334155','#e2e8f0')+chip('🎉 Feriado','#fff7ed','#9a3412','#fed7aa')+'</div>';
       let grid = '<div id="agendaScroll" style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:12px"><table style="border-collapse:separate;border-spacing:0"><thead><tr><th style="background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;position:sticky;left:0;z-index:3;min-width:150px;text-align:left;padding:8px 10px;border-radius:12px 0 0 0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Instrutor</th>';
