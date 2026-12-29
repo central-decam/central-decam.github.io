@@ -1116,8 +1116,8 @@
                       <div style="font-weight:600;color:#17194d;">${esc(d.subject||d.title||'')}</div>
                       <div class="small dim">${esc(d.origin)} · <span class="pill ${prioTone(d.priority)}" style="padding:0 6px;font-size:10px;">${esc(d.priority)}</span></div>
                     </td>
-                    <td><div>${esc(d.unit)}</div><div class="small dim">${esc(d.segment)}</div></td>
-                    <td>${esc(d.owner)}</td>
+                    <td><input class="input" style="padding:4px 7px;font-size:12px;min-width:110px" value="${esc(d.unit||'')}" placeholder="Unidade" data-field="unit" data-id="${d.id}"><input class="input" style="padding:4px 7px;font-size:12px;min-width:110px;margin-top:4px" value="${esc(d.segment||'')}" placeholder="Segmento" data-field="segment" data-id="${d.id}"></td>
+                    <td><input class="input" style="padding:4px 7px;font-size:12px;min-width:130px" value="${esc(d.owner||'')}" placeholder="Responsável" data-field="owner" data-id="${d.id}"></td>
                     <td>
                       <select class="select" style="padding:4px 7px;font-size:11.5px;" data-status="${d.id}">
                         ${STATUSES.map((s) => `<option ${d.status===s?'selected':''}>${esc(s)}</option>`).join('')}
@@ -1125,8 +1125,8 @@
                     </td>
                     <td style="white-space:nowrap;">
                       <div class="small dim">Inserida: ${fmtDate((d.createdAt||'').slice(0,10))}</div>
-                      <div style="${isOverdue(d)?'color:#be123c;font-weight:700;':''}">Prazo: ${d.dueDate?fmtDate(d.dueDate):'—'}${isOverdue(d)?' (atrasada)':''}</div>
-                      <div class="small dim">Revisão: ${fmtDate(d.reviewDate)}</div>
+                      <div style="${isOverdue(d)?'color:#be123c;font-weight:700;':''}">Prazo: <input type="date" class="input" style="padding:3px 6px;font-size:12px;width:140px" value="${esc(d.dueDate||'')}" data-field="dueDate" data-id="${d.id}">${isOverdue(d)?' (atrasada)':''}</div>
+                      <div class="small dim">Revisão: <input type="date" class="input" style="padding:3px 6px;font-size:12px;width:140px" value="${esc(d.reviewDate||'')}" data-field="reviewDate" data-id="${d.id}"></div>
                     </td>
                     <td style="max-width:240px;">
                       <div>${esc(d.nextAction)}</div>
