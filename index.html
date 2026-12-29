@@ -863,36 +863,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
-    // Cockpit: paleta de comandos (Ctrl+K) e atalhos de aba (Alt+1..7)
-    (function(){
-      const box=document.createElement('div');box.id='cmdk';
-      box.innerHTML='<div id="cmdkBox"><input id="cmdkInput" placeholder="Buscar aba, instrutor, demanda…  (Esc fecha)"><div id="cmdkList"></div></div>';
-      document.body.appendChild(box);
-      const input=box.querySelector('#cmdkInput'),list=box.querySelector('#cmdkList');
-      function itens(q){
-        q=(q||'').toLowerCase();const out=[];
-        NAV.forEach(n=>{if(!q||n.label.toLowerCase().includes(q))out.push({label:n.label,sub:'Aba',go:()=>{TAB=n.id;render();}});});
-        ((STATE&&STATE.instructors)||[]).forEach(i=>{if(q&&i.name.toLowerCase().includes(q))out.push({label:i.name,sub:'Instrutor · '+(i.branch||''),go:()=>{TAB='equipe';render();}});});
-        ((STATE&&STATE.demands)||[]).forEach(d=>{const s=d.subject||d.title||'';if(q&&s.toLowerCase().includes(q))out.push({label:s,sub:'Demanda · '+(d.status||''),go:()=>{TAB='demands';render();}});});
-        out.push({label:'+ Nova demanda',sub:'Ação rápida',go:()=>openModal('demands',null)});
-        return out.slice(0,14);
-      }
-      function desenha(){const its=itens(input.value);list.innerHTML=its.map((it,i)=>'<div class="cmdk-item'+(i===0?' sel':'')+'" data-i="'+i+'">'+esc(it.label)+'<small>'+esc(it.sub)+'</small></div>').join('')||'<div class="cmdk-item">Nada encontrado</div>';
-        list.querySelectorAll('.cmdk-item').forEach(el=>el.onclick=()=>{const it=its[+el.dataset.i];fecha();if(it)it.go();});}
-      function abre(){box.classList.add('open');input.value='';desenha();setTimeout(()=>input.focus(),30);}
-      function fecha(){box.classList.remove('open');}
-      input.oninput=desenha;
-      input.onkeydown=e=>{if(e.key==='Enter'){const first=list.querySelector('.cmdk-item');if(first)first.click();}};
-      box.onclick=e=>{if(e.target===box)fecha();};
-      const cb=document.getElementById('cmdkBtn'); if(cb) cb.onclick=()=>box.classList.contains('open')?fecha():abre();
-      document.addEventListener('keydown',e=>{
-        if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();box.classList.contains('open')?fecha():abre();}
-        if(e.key==='Escape')fecha();
-        if(e.altKey&&/^[1-7]$/.test(e.key)){const n=NAV[+e.key-1];if(n){TAB=n.id;render();}}
-      });
-    })();
-</script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
@@ -1049,7 +1020,7 @@
         .map(i=>({name:i.name||'',type:i.type,status:i.status||''}));
       const nomes=new Set(instructors.map(i=>i.name));
       const teamDays=(st.teamDays||[]).filter(d=>d.date>=corte&&nomes.has(d.instructor))
-        .map(d=>({instructor:d.instructor,date:d.date,activity:d.activity||'',car:d.car||'',paytrack:d.paytrack||''}));
+        .map(d=>({instructor:d.instructor,date:d.date,activity:d.activity||''}));
       try{await fbDb.collection('public').doc('agenda').set({instructors,teamDays,updatedAt:new Date().toISOString()})}
       catch(e){console.warn('Agenda pública não atualizada:',e.message)}
     }
@@ -1058,7 +1029,7 @@
       let out, novo;
       await fbDb.runTransaction(async tx=>{
         const snap=await tx.get(stateDoc); novo=snap.exists?snap.data():seedLocal();
-        out=fn(novo); novo.meta=novo.meta||{}; novo.meta.updatedAt=new Date().toISOString();
+        out=fn(novo); novo.meta=novo.meta||{}; novo.meta.updatedAt=new Date().toISOString(); novo.meta.updatedBy=(fbAuth.currentUser&&fbAuth.currentUser.email)||'desconhecido';
         tx.set(stateDoc,novo);
       });
       await publicarAgenda(novo);
@@ -1067,10 +1038,12 @@
     async function api(path, opts={}) {
       const method=(opts.method||'GET').toUpperCase();
       const body=opts.body?JSON.parse(opts.body):{};
-      if(path==='api/auth/me'){const u=await ensureUser();return {user:{username:u.email,name:u.displayName||u.email,role:'admin',tabs:['*']}}}
+      if(path==='api/auth/me'){const u=await ensureUser();const admins=['pablofidelis@expressonepomuceno.com.br'];const admin=admins.includes(String(u.email||'').toLowerCase());return {user:{username:u.email,name:u.displayName||u.email,role:admin?'admin':'comum',tabs:admin?['*']:['overview','demands','equipe','ferias','projects']}}}
       if(path==='api/auth/logout'){await fbAuth.signOut();return {ok:true}}
       if(path==='api/auth/change-password'){const u=fbAuth.currentUser;const cred=firebase.auth.EmailAuthProvider.credential(u.email,body.currentPassword);await u.reauthenticateWithCredential(cred);await u.updatePassword(body.newPassword);return {ok:true}}
-      await ensureUser();
+      const _u=await ensureUser();
+      const _admin=['pablofidelis@expressonepomuceno.com.br'].includes(String(_u.email||'').toLowerCase());
+      if(!_admin&&(path==='api/rvMes'||path==='api/rvRegras')) throw new Error('Sem permissão para Remuneração Variável');
       if(path==='api/state') return readState();
       if(path==='api/avatar') return mudarState(st=>{st.avatars=st.avatars||{}; st.avatars[body.email]=body.avatar; return {ok:true}});
       if(path==='api/rvRegras') return mudarState(st=>{st.rvRegras=body.regras;return {ok:true}});
@@ -1079,9 +1052,9 @@
       if(!m) throw new Error('Rota não encontrada');
       const col=m[1], id=m[2]&&decodeURIComponent(m[2]);
       const lista=st=>st[col]=Array.isArray(st[col])?st[col]:[];
-      if(method==='POST') return mudarState(st=>{const item={id:col.slice(0,3).toUpperCase()+'-'+Date.now().toString(36).toUpperCase(),createdAt:new Date().toISOString(),...body};lista(st).push(item);return item});
-      if(method==='PATCH') return mudarState(st=>{const item=lista(st).find(x=>x.id===id);if(!item)throw new Error('Registro não encontrado');Object.assign(item,body);return item});
-      if(method==='DELETE') return mudarState(st=>{st[col]=lista(st).filter(x=>x.id!==id);return {ok:true}});
+      if(method==='POST') return mudarState(st=>{const quem=(fbAuth.currentUser&&fbAuth.currentUser.email)||'desconhecido';const item={id:col.slice(0,3).toUpperCase()+'-'+Date.now().toString(36).toUpperCase(),createdAt:new Date().toISOString(),createdBy:quem,...body};lista(st).push(item);return item});
+      if(method==='PATCH') return mudarState(st=>{const item=lista(st).find(x=>x.id===id);if(!item)throw new Error('Registro não encontrado');Object.assign(item,body);item.updatedAt=new Date().toISOString();item.updatedBy=(fbAuth.currentUser&&fbAuth.currentUser.email)||'desconhecido';return item});
+      if(method==='DELETE') return mudarState(st=>{const removido=lista(st).find(x=>x.id===id);st.auditLog=Array.isArray(st.auditLog)?st.auditLog:[];st.auditLog.push({acao:'exclusao',colecao:col,id,titulo:(removido&&(removido.subject||removido.title||removido.name))||'',por:(fbAuth.currentUser&&fbAuth.currentUser.email)||'desconhecido',em:new Date().toISOString()});st.auditLog=st.auditLog.slice(-200);st[col]=lista(st).filter(x=>x.id!==id);return {ok:true}});
       return lista(await readState());
     }
 
@@ -2406,6 +2379,35 @@
     };
     $('menuToggle').onclick = () => { $('sidebar').classList.add('open'); $('sbBg').classList.add('open'); };
     $('sbBg').onclick = () => { $('sidebar').classList.remove('open'); $('sbBg').classList.remove('open'); };
+
+    // Cockpit: paleta de comandos (Ctrl+K) e atalhos de aba (Alt+1..7)
+    (function(){
+      const box=document.createElement('div');box.id='cmdk';
+      box.innerHTML='<div id="cmdkBox"><input id="cmdkInput" placeholder="Buscar aba, instrutor, demanda…  (Esc fecha)"><div id="cmdkList"></div></div>';
+      document.body.appendChild(box);
+      const input=box.querySelector('#cmdkInput'),list=box.querySelector('#cmdkList');
+      function itens(q){
+        q=(q||'').toLowerCase();const out=[];
+        NAV.forEach(n=>{if(!q||n.label.toLowerCase().includes(q))out.push({label:n.label,sub:'Aba',go:()=>{TAB=n.id;render();}});});
+        ((STATE&&STATE.instructors)||[]).forEach(i=>{if(q&&i.name.toLowerCase().includes(q))out.push({label:i.name,sub:'Instrutor · '+(i.branch||''),go:()=>{TAB='equipe';render();}});});
+        ((STATE&&STATE.demands)||[]).forEach(d=>{const s=d.subject||d.title||'';if(q&&s.toLowerCase().includes(q))out.push({label:s,sub:'Demanda · '+(d.status||''),go:()=>{TAB='demands';render();}});});
+        out.push({label:'+ Nova demanda',sub:'Ação rápida',go:()=>openModal('demands',null)});
+        return out.slice(0,14);
+      }
+      function desenha(){const its=itens(input.value);list.innerHTML=its.map((it,i)=>'<div class="cmdk-item'+(i===0?' sel':'')+'" data-i="'+i+'">'+esc(it.label)+'<small>'+esc(it.sub)+'</small></div>').join('')||'<div class="cmdk-item">Nada encontrado</div>';
+        list.querySelectorAll('.cmdk-item').forEach(el=>el.onclick=()=>{const it=its[+el.dataset.i];fecha();if(it)it.go();});}
+      function abre(){box.classList.add('open');input.value='';desenha();setTimeout(()=>input.focus(),30);}
+      function fecha(){box.classList.remove('open');}
+      input.oninput=desenha;
+      input.onkeydown=e=>{if(e.key==='Enter'){const first=list.querySelector('.cmdk-item');if(first)first.click();}};
+      box.onclick=e=>{if(e.target===box)fecha();};
+      const cb=document.getElementById('cmdkBtn'); if(cb) cb.onclick=()=>box.classList.contains('open')?fecha():abre();
+      document.addEventListener('keydown',e=>{
+        if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();box.classList.contains('open')?fecha():abre();}
+        if(e.key==='Escape')fecha();
+        if(e.altKey&&/^[1-7]$/.test(e.key)){const n=NAV[+e.key-1];if(n){TAB=n.id;render();}}
+      });
+    })();
 
     loadState().catch((err) => {
       $('app').innerHTML = `<div class="banner rose"><div><strong>Erro ao carregar dados:</strong> ${esc(err.message)}</div></div>`;

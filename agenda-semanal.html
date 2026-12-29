@@ -60,10 +60,9 @@ function dec(v){
       dias.forEach(d=>{
         const r=dm[ins.name+'|'+iso(d)]; const wk=[0,6].includes(d.getDay());
         const act=r?r.activity:(wk?'DSR':'—');
-        const dots='<div class="dots">'+(r&&r.car==='Sim'?'<span style="color:#0099CC">●</span> ':'<span style="color:#d6d6d6">●</span> ')+(r&&r.paytrack==='Sim'?'<span style="color:#F26522">●</span>':'<span style="color:#d6d6d6">●</span>')+'</div>';
-        const A=String(act).toUpperCase();
+                const A=String(act).toUpperCase();
         const pill=/FOLGA|DSR|F[ÉE]RIAS/.test(A)?'background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0':(/MULTIPLICADOR|FORMA|TREINAMENTO|CURSO|SEST/.test(A)?'background:#fef3c7;color:#92400e;border:1px solid #fcd34d':(/DECAM|MATRIZ|LAVRAS/.test(A)?'background:#dbeafe;color:#0b3b8f;border:1px solid #93c5fd':'background:#e0f2fe;color:#075985;border:1px solid #7dd3fc'));
-        h+='<td><span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;'+pill+'">'+(/F[ÉE]RIAS/i.test(act)?'🏝️ ':'')+esc(act)+'</span>'+dots+'</td>';
+        h+='<td><span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;'+pill+'">'+(/F[ÉE]RIAS/i.test(act)?'🏝️ ':'')+esc(act)+'</span></td>';
       });
       h+='</tr>';
     });
