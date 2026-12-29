@@ -1254,6 +1254,31 @@
       +'<button class="btn primary" style="width:100%;margin-top:18px" onclick="fecharDrawer();TAB=\'equipe\';render()">Abrir agenda completa</button>');
     }
 
+
+    function popupInstrutor(ev,nome){
+      fecharPopupInstrutor();
+      const ins=(STATE.instructors||[]).find(i=>i.name===nome); if(!ins) return;
+      const hoje=todayStr(); const rec=(STATE.teamDays||[]).find(d=>d.instructor===nome&&d.date===hoje);
+      const linha=(rot,val)=>val?'<div style="display:flex;justify-content:space-between;gap:14px;padding:5px 0;border-top:1px solid #eef2f7;font-size:12.5px"><span style="color:#64748b">'+rot+'</span><b style="text-align:right;color:#0f172a">'+esc(val)+'</b></div>':'';
+      const d=document.createElement('div'); d.id='instPop';
+      d.style.cssText='position:fixed;z-index:400;width:300px;background:#fff;border-radius:16px;box-shadow:0 24px 60px rgba(7,26,51,.28);border:1px solid #dbeafe;padding:16px;pointer-events:none;animation:fadeIn .15s ease';
+      d.innerHTML='<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">'
+        +(ins.photo?'<img src="'+ins.photo+'" style="width:52px;height:52px;border-radius:14px;object-fit:cover">':'<span style="width:52px;height:52px;border-radius:14px;background:#0b1f3a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800">'+initials(ins.name)+'</span>')
+        +'<div style="min-width:0"><div style="font-weight:800;font-size:15px;color:#0f172a;line-height:1.2">'+esc(ins.name)+'</div><div class="small muted">'+esc(ins.type||'')+(ins.branch?' · '+esc(ins.branch):'')+'</div></div></div>'
+        +linha('Hoje',rec?rec.activity:'Sem lançamento')
+        +linha('Carro / Paytrack',rec?((rec.car==='Sim'?'🚗 Carro':'Sem carro')+' · '+(rec.paytrack==='Sim'?'📍 Paytrack':'Sem Paytrack')):'')
+        +linha('Observação',rec?rec.notes:'')
+        +linha('Matrícula',ins.registration)+linha('Cidade',(ins.city||'')+(ins.uf?' / '+ins.uf:''))
+        +linha('Telefone',ins.phone)+linha('E-mail',ins.email)
+        +linha('Segmentos',ins.segments)+linha('FABET',ins.fabet)+linha('TPP (MOP)',ins.tpp)
+        +linha('🏝️ Férias',ins.vacation?ins.vacation+(ins.vacationConfirmed==='Sim'?' ✅':''):'')
+        +'<div class="small muted" style="margin-top:8px">Clique para abrir a ficha completa</div>';
+      document.body.appendChild(d);
+      const x=Math.min(ev.clientX+18,innerWidth-316), y=Math.min(ev.clientY+14,innerHeight-d.offsetHeight-14);
+      d.style.left=Math.max(8,x)+'px'; d.style.top=Math.max(8,y)+'px';
+    }
+    function fecharPopupInstrutor(){ const d=document.getElementById('instPop'); if(d)d.remove(); }
+
     function renderOverview(m) {
       const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
       const decisionsOpen = STATE.decisions.filter((x) => x.status !== 'Definido').length;
@@ -1275,7 +1300,7 @@
         const cor=ferias?'#f59e0b':(folga?'#94a3b8':(decam?'#2563eb':'#22c55e'));
         const d=cont(ins.name,a=>a==='DECAM'), f=cont(ins.name,a=>a==='FOLGA'||a==='FOLGAS');
         const tot=Math.max(1,d+f);
-        return '<div class="spec-row" onclick="drawerInstrutor(\''+esc(ins.name).replace(/'/g,"\\'")+'\')">'
+        return '<div class="spec-row" onmouseenter="popupInstrutor(event,\''+esc(ins.name).replace(/'/g,"\\'")+'\')" onmouseleave="fecharPopupInstrutor()" onclick="fecharPopupInstrutor();drawerInstrutor(\''+esc(ins.name).replace(/'/g,"\\'")+'\')">'
           +(ins.photo?'<img src="'+ins.photo+'" style="width:40px;height:40px;border-radius:12px;object-fit:cover">':'<span style="width:40px;height:40px;border-radius:12px;background:#0b1f3a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">'+initials(ins.name)+'</span>')
           +'<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px;display:flex;align-items:center;gap:7px"><span style="width:8px;height:8px;border-radius:50%;background:'+cor+';box-shadow:0 0 0 3px '+cor+'22"></span>'+esc(ins.name.split(' ')[0])+' <span class="muted" style="font-weight:500">'+esc(ins.name.trim().split(/\s+/).slice(1).slice(-1)[0]||'')+'</span></div>'
           +'<div class="small muted">'+(ferias?'🏝️ ':'')+esc(act)+(r&&r.car==='Sim'?' · 🚗 carro':'')+(r&&r.paytrack==='Sim'?' · 📍 Paytrack':'')+'</div></div>'
