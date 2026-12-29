@@ -764,6 +764,10 @@
     ::-webkit-scrollbar-track{background:transparent}
     .topbar{backdrop-filter:blur(14px);background:rgba(255,255,255,.78)!important;border-bottom:1px solid rgba(219,229,242,.7)!important}
     @media (prefers-reduced-motion:reduce){.card{transition:none!important}.card:hover{transform:none}}
+      @media (max-width:560px){
+      .spec-row{flex-wrap:wrap}
+      .spec-row .esp-num{width:100%!important;padding-left:52px;box-sizing:border-box}
+    }
   </style>
 </head>
 <body>
@@ -1038,7 +1042,28 @@
       };
     }
     async function readState(){const snap=await stateDoc.get();if(snap.exists)return snap.data();const s=seedLocal();await stateDoc.set(s);return s}
-    async function writeState(s){s.meta=s.meta||{};s.meta.updatedAt=new Date().toISOString();await stateDoc.set(s);return s}
+    // Cópia pública: somente o que a agenda semanal mostra (sem telefone, e-mail ou RV)
+    async function publicarAgenda(st){
+      const corte=new Date(Date.now()-14*864e5).toISOString().slice(0,10);
+      const instructors=(st.instructors||[]).filter(i=>i.type==='Especialista DECAM'&&i.status!=='Inativo')
+        .map(i=>({name:i.name||'',type:i.type,status:i.status||''}));
+      const nomes=new Set(instructors.map(i=>i.name));
+      const teamDays=(st.teamDays||[]).filter(d=>d.date>=corte&&nomes.has(d.instructor))
+        .map(d=>({instructor:d.instructor,date:d.date,activity:d.activity||'',car:d.car||'',paytrack:d.paytrack||''}));
+      try{await fbDb.collection('public').doc('agenda').set({instructors,teamDays,updatedAt:new Date().toISOString()})}
+      catch(e){console.warn('Agenda pública não atualizada:',e.message)}
+    }
+    // Lê e grava numa única transação, para um usuário não sobrescrever o outro
+    async function mudarState(fn){
+      let out, novo;
+      await fbDb.runTransaction(async tx=>{
+        const snap=await tx.get(stateDoc); novo=snap.exists?snap.data():seedLocal();
+        out=fn(novo); novo.meta=novo.meta||{}; novo.meta.updatedAt=new Date().toISOString();
+        tx.set(stateDoc,novo);
+      });
+      await publicarAgenda(novo);
+      return out;
+    }
     async function api(path, opts={}) {
       const method=(opts.method||'GET').toUpperCase();
       const body=opts.body?JSON.parse(opts.body):{};
@@ -1046,43 +1071,40 @@
       if(path==='api/auth/logout'){await fbAuth.signOut();return {ok:true}}
       if(path==='api/auth/change-password'){const u=fbAuth.currentUser;const cred=firebase.auth.EmailAuthProvider.credential(u.email,body.currentPassword);await u.reauthenticateWithCredential(cred);await u.updatePassword(body.newPassword);return {ok:true}}
       await ensureUser();
-      let state=await readState();
-      if(path==='api/state') return state;
-      if(path==='api/rvRegras'){state.rvRegras=body.regras;await writeState(state);return {ok:true}}
-      if(path==='api/rvMes'){state.rv=state.rv||{};state.rv[body.mes]=state.rv[body.mes]||{};state.rv[body.mes][body.grupo]=state.rv[body.mes][body.grupo]||{};state.rv[body.mes][body.grupo][body.campo]=body.valor;await writeState(state);return {ok:true}}
-      if(path==='api/clear-demo'||path==='api/reset-demo'){state=seedLocal();return writeState(state)}
+      if(path==='api/state') return readState();
+      if(path==='api/rvRegras') return mudarState(st=>{st.rvRegras=body.regras;return {ok:true}});
+      if(path==='api/rvMes') return mudarState(st=>{st.rv=st.rv||{};const m=st.rv[body.mes]=st.rv[body.mes]||{};const g=m[body.grupo]=m[body.grupo]||{};g[body.campo]=body.valor;return {ok:true}});
       const m=path.match(/^api\/(\w+)(?:\/(.+))?$/);
       if(!m) throw new Error('Rota não encontrada');
       const col=m[1], id=m[2]&&decodeURIComponent(m[2]);
-      state[col]=Array.isArray(state[col])?state[col]:[];
-      if(method==='POST'){const item={id:col.slice(0,3).toUpperCase()+'-'+Date.now().toString(36).toUpperCase(),createdAt:new Date().toISOString(),...body};state[col].push(item);await writeState(state);return item}
-      if(method==='PATCH'){const item=state[col].find(x=>x.id===id);if(!item)throw new Error('Registro não encontrado');Object.assign(item,body);await writeState(state);return item}
-      if(method==='DELETE'){state[col]=state[col].filter(x=>x.id!==id);await writeState(state);return {ok:true}}
-      return state[col];
+      const lista=st=>st[col]=Array.isArray(st[col])?st[col]:[];
+      if(method==='POST') return mudarState(st=>{const item={id:col.slice(0,3).toUpperCase()+'-'+Date.now().toString(36).toUpperCase(),createdAt:new Date().toISOString(),...body};lista(st).push(item);return item});
+      if(method==='PATCH') return mudarState(st=>{const item=lista(st).find(x=>x.id===id);if(!item)throw new Error('Registro não encontrado');Object.assign(item,body);return item});
+      if(method==='DELETE') return mudarState(st=>{st[col]=lista(st).filter(x=>x.id!==id);return {ok:true}});
+      return lista(await readState());
     }
 
-    async function renderAgendaSemanalPublica(){
-      const snap=await fbDb.collection('central').doc('state').get();
-      const st=snap.exists?snap.data():{}; const specs=(st.instructors||[]).filter(i=>i.type==='Especialista DECAM'&&i.status!=='Inativo').sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-      const dm={}; (st.teamDays||[]).forEach(d=>{dm[d.instructor+'|'+d.date]=d;});
-      const hoje=new Date(); const dom=new Date(hoje); dom.setDate(hoje.getDate()-hoje.getDay()+7);
-      const dias=[...Array(8)].map((_,i)=>{const d=new Date(dom);d.setDate(dom.getDate()+i);return d;});
-      const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-      const fmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
-      const wd=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
-      const mes=dias[1].toLocaleDateString('pt-BR',{month:'long'}).toUpperCase();
-      let h='<div style="max-width:1100px;margin:24px auto;font-family:Arial,sans-serif;padding:0 12px"><h2 style="color:#0a2540">Agenda semanal de viagens — Instrutores DECAM</h2><p style="color:#475569">Semana de <b>'+fmt(dias[1])+'</b> a <b>'+fmt(dias[5])+'</b></p>';
-      h+='<table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(11,42,82,.12)"><thead><tr><th colspan="9" style="background:#0a2540;color:#fff;padding:14px;font-size:18px;letter-spacing:2px">'+mes+' · '+dias[1].getFullYear()+'</th></tr><tr><th style="background:#24304d;color:#fff;padding:10px;text-align:left">INSTRUTOR</th>'
-        +dias.map(d=>'<th style="background:#24304d;color:#fff;padding:8px 4px;font-size:12px">'+d.getDate()+'<br>'+wd[d.getDay()]+'</th>').join('')+'</tr></thead><tbody>';
-      specs.forEach((ins,idx)=>{ h+='<tr style="background:'+(idx%2?'#ffffff':'#f7f3ea')+'"><td style="padding:14px 12px;font-weight:700;color:#24304d;text-transform:uppercase;font-size:13px">'+esc(ins.name)+'</td>';
-        dias.forEach(d=>{ const r=dm[ins.name+'|'+iso(d)]; const wk=[0,6].includes(d.getDay());
-          const act=r?r.activity:(wk?'DSR':'—');
-          const dots=r?('<div style="margin-top:4px;font-size:11px">'+(r.car==='Sim'?'<span style="color:#0099CC">●</span> ':'<span style="color:#d6d6d6">●</span> ')+(r.paytrack==='Sim'?'<span style="color:#F26522">●</span>':'<span style="color:#d6d6d6">●</span>')+'</div>'):'<div style="margin-top:4px;font-size:11px;color:#d6d6d6">● ●</div>';
-          h+='<td style="padding:12px 6px;text-align:center;border-left:1px solid #eee;font-size:13px;color:#334155;text-transform:uppercase">'+(/F[ÉE]RIAS/i.test(act)?'🏝️ ':'')+esc(act)+dots+'</td>'; });
-        h+='</tr>'; });
-      h+='</tbody></table><p style="color:#64748b;font-size:13px;margin-top:12px"><span style="color:#0099CC">●</span> Carro agendado &nbsp; <span style="color:#F26522">●</span> Paytrack</p><p style="color:#94a3b8;font-size:12px">Central DECAM — agenda atualizada automaticamente.</p></div>';
-      document.body.innerHTML=h; document.body.style.background='#f4f6fb';
+    function baixar(nome,texto,tipo){
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:tipo}));a.download=nome;
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
     }
+    function paraCSV(rows){
+      const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))];
+      const cel=v=>{let t=v==null?'':typeof v==='object'?JSON.stringify(v):String(v);if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+      return '\ufeff'+[cols,...rows.map(r=>cols.map(c=>r[c]))].map(l=>l.map(cel).join(';')).join('\r\n');
+    }
+    document.addEventListener('click',async e=>{
+      const link=e.target.closest('a[href^="api/export"]'); if(!link) return;
+      e.preventDefault();
+      try{
+        const st=await readState(), hoje=todayStr(), href=link.getAttribute('href');
+        if(href==='api/export.json') return baixar('central-decam-backup-'+hoje+'.json',JSON.stringify(st,null,2),'application/json');
+        const col=href.split('/').pop().replace('.csv',''), rows=st[col]||[];
+        if(!rows.length) return toast('Não há registros para exportar.');
+        baixar(col+'-'+hoje+'.csv',paraCSV(rows),'text/csv;charset=utf-8');
+      }catch(err){toast('Não foi possível exportar.')}
+    });
+
     async function loadState() {
       if (!CURRENT_USER) {
         const me = await api('api/auth/me');
@@ -1094,8 +1116,9 @@
         if (!allowed.includes('*') && !allowed.includes(TAB)) TAB = allowed[0] || 'overview';
       }
       STATE = await api('api/state');
+      publicarAgenda(STATE);
       const dt = STATE.meta?.updatedAt ? new Date(STATE.meta.updatedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
-      $('sbUpdated').innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px"></span>Atualizado em 29/12/2026 12:42';
+      $('sbUpdated').innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px"></span>Atualizado em ' + dt;
       render();
     }
 
@@ -1188,21 +1211,12 @@
       else if (TAB === 'rdi') acts += `<button type="button" class="btn primary" data-add="rdi">+ Lançar RDI</button><a class="btn" href="api/export/rdi.csv">CSV</a>`;
       else if (TAB === 'projects') acts += `<button type="button" class="btn primary" data-add="projects">+ Nova frente</button><a class="btn" href="api/export/projects.csv">CSV</a>`;
       else if (TAB === 'governance') acts += `<button type="button" class="btn primary" data-add="meetings">+ Nova ata</button><a class="btn" href="api/export/meetings.csv">CSV</a>`;
-      if (TAB === 'demands') { acts += `<a class="btn" href="api/export.json" title="Baixar backup completo JSON">Backup</a>`; if (CURRENT_USER?.role === 'admin') acts += `<button type="button" class="btn" id="clearTestBtn">Limpar testes</button>`; }
+      if (TAB === 'demands') { acts += `<a class="btn" href="api/export.json" title="Baixar backup completo JSON">Backup</a>`; }
       $('topActions').innerHTML = acts;
       $('topActions').querySelectorAll('[data-add]').forEach((b) => { b.onclick = () => openModal(b.dataset.add, null); });
-      const clearBtn = $('clearTestBtn');
-      if (clearBtn) clearBtn.onclick = () => askConfirm('Limpar informações de teste', 'Isso apaga demandas, agenda, Book, eficiência, RDI, projetos, atas, decisões, etapas e rituais de exemplo/teste. Continuar?', async () => { await api('api/clear-demo', { method:'POST', body:'{}' }); await loadState(); toast('Informações de teste limpas.'); });
     }
 
-    function demoBanner() {
-      if (!STATE.meta?.isDemoSeed) return '';
-      return `
-        <div class="banner blue">
-          <div><strong>Base inicial de exemplo:</strong> os registros operacionais (demandas, agenda, Book, eficiência e RDI) são exemplos ilustrativos alinhados ao PDF de 22/12/2026. As 11 frentes do portfólio, 6 rituais, 4 etapas e 6 decisões já refletem o documento original.</div>
-          <button type="button" class="btn sm" id="clearDemoBtn">Limpar exemplos</button>
-        </div>`;
-    }
+    function demoBanner() { return ''; }
 
 
     function abrirDrawer(html){ $('drawer').innerHTML=html; $('drawer').classList.add('open'); $('drawerBg').classList.add('open'); }
@@ -1243,9 +1257,9 @@
         const tot=Math.max(1,d+f);
         return '<div class="spec-row" onclick="drawerInstrutor(\''+esc(ins.name).replace(/'/g,"\\'")+'\')">'
           +(ins.photo?'<img src="'+ins.photo+'" style="width:40px;height:40px;border-radius:12px;object-fit:cover">':'<span style="width:40px;height:40px;border-radius:12px;background:#0b1f3a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">'+initials(ins.name)+'</span>')
-          +'<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px;display:flex;align-items:center;gap:7px"><span style="width:8px;height:8px;border-radius:50%;background:'+cor+';box-shadow:0 0 0 3px '+cor+'22"></span>'+esc(ins.name.split(' ')[0])+' <span class="muted" style="font-weight:500">'+esc(ins.name.split(' ').slice(1,2).join(' '))+'</span></div>'
+          +'<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px;display:flex;align-items:center;gap:7px"><span style="width:8px;height:8px;border-radius:50%;background:'+cor+';box-shadow:0 0 0 3px '+cor+'22"></span>'+esc(ins.name.split(' ')[0])+' <span class="muted" style="font-weight:500">'+esc(ins.name.trim().split(/\s+/).slice(1).slice(-1)[0]||'')+'</span></div>'
           +'<div class="small muted">'+(ferias?'🏝️ ':'')+esc(act)+(r&&r.car==='Sim'?' · 🚗 carro':'')+(r&&r.paytrack==='Sim'?' · 📍 Paytrack':'')+'</div></div>'
-          +'<div style="width:130px"><div class="bar"><i style="width:'+(d/tot*100)+'%;background:#2563eb"></i><i style="width:'+(f/tot*100)+'%;background:#5eead4"></i></div><div class="small muted" style="margin-top:4px;font-variant-numeric:tabular-nums">DECAM '+d+' · Folgas '+f+'</div></div></div>';
+          +'<div class="esp-num" style="width:130px"><div class="bar"><i style="width:'+(d/tot*100)+'%;background:#2563eb"></i><i style="width:'+(f/tot*100)+'%;background:#5eead4"></i></div><div class="small muted" style="margin-top:4px;font-variant-numeric:tabular-nums">DECAM '+d+' · Folgas '+f+'</div></div></div>';
       }).join('');
       const pct=m.openD.length+ m.closedD.length? Math.round(m.closedD.length/(m.openD.length+m.closedD.length)*100):0;
       return `
@@ -1988,7 +2002,6 @@
             </p>
             <div class="stack-row">
               <a class="btn sm" href="api/export.json">Baixar backup JSON</a>
-              <button type="button" class="btn sm danger" id="resetDemoBtn">Restaurar dados iniciais</button>
             </div>
           </div>
         </div>`;
@@ -2059,20 +2072,6 @@
       if ($('fOwner')) $('fOwner').onchange = (e) => { filters.owner = e.target.value; render(); };
       if ($('fPrio')) $('fPrio').onchange = (e) => { filters.priority = e.target.value; render(); };
 
-      if ($('clearDemoBtn')) {
-        $('clearDemoBtn').onclick = () => askConfirm('Limpar exemplos operacionais', 'Isso remove as demandas, agenda, Book, eficiência, RDI e atas de exemplo (mantendo as 11 frentes do portfólio, rituais, etapas e decisões). Continuar?', async () => {
-          await api('api/clear-demo', { method: 'POST' });
-          toast('Exemplos removidos. Pronto para dados reais!');
-          await loadState();
-        });
-      }
-      if ($('resetDemoBtn')) {
-        $('resetDemoBtn').onclick = () => askConfirm('Restaurar dados iniciais', 'Isso substitui todos os dados salvos pela base inicial de exemplo. Faça um backup JSON antes se precisar.', async () => {
-          await api('api/reset-demo', { method: 'POST' });
-          toast('Base inicial restaurada.');
-          await loadState();
-        });
-      }
     }
 
     function render() {
@@ -2291,8 +2290,8 @@
       try {
         if (modalCtx.col==='teamDays' && payload.endDate && payload.endDate>payload.date) {
           const start=new Date(payload.date+'T12:00:00'), end=new Date(payload.endDate+'T12:00:00');
-          const state=await readState(); state.teamDays=Array.isArray(state.teamDays)?state.teamDays:[];
           let count=0;
+          await mudarState(state=>{ state.teamDays=Array.isArray(state.teamDays)?state.teamDays:[]; count=0;
           for(let d=new Date(start); d<=end; d.setDate(d.getDate()+1)){
             const wd=d.getDay(); if(wd===0||wd===6) continue;
             const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -2303,7 +2302,7 @@
             else state.teamDays.push({id:'TEA-'+Date.now().toString(36).toUpperCase()+'-'+count,createdAt:new Date().toISOString(),...rec});
             count++;
           }
-          await writeState(state);
+          });
           toast(count+' dia(s) lançado(s) — fim de semana e feriado preservados!');
           closeModal(); await loadState(); return;
         }

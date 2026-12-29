@@ -1,12 +1,14 @@
-# Central DECAM independente
+# Central DECAM
 
-Versão para GitHub Pages, sem depender do servidor decamservice.com.
+Site no GitHub Pages com Firebase (Authentication + Firestore).
 
-## Publicar
-1. Crie um repositório público chamado `central-decam` na conta pablofidelis.
-2. Envie estes arquivos para a raiz do repositório.
-3. Em Settings > Pages, escolha branch `main` e pasta `/ (root)`.
-4. O endereço será https://pablofidelis.github.io/central-decam/
+- `index.html`: sistema, com login
+- `agenda-semanal.html`: agenda pública (lê apenas `public/agenda`)
+- `firestore.rules`: copiar em Firebase > Firestore > Regras, com os e-mails da equipe
 
-## Dados
-Nesta primeira versão os dados ficam salvos no navegador de cada aparelho. Próximo passo: conectar Firebase (login + banco na nuvem) para compartilhar entre equipe e aparelhos.
+## Acesso
+Para incluir alguém: criar o usuário em Authentication e adicionar o e-mail nas regras.
+Manter a criação de contas pelo próprio usuário desativada.
+
+## Backup
+Botão "Backup" em Demandas e Chamados. Guarde o arquivo fora deste repositório.

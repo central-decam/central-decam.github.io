@@ -40,7 +40,7 @@ function dec(v){
 (async()=>{
   const app=document.getElementById('app');
   try{
-    const r=await fetch('https://firestore.googleapis.com/v1/projects/central-decam/databases/(default)/documents/central/state');
+    const r=await fetch('https://firestore.googleapis.com/v1/projects/central-decam/databases/(default)/documents/public/agenda');
     if(!r.ok) throw new Error(r.status);
     const doc=await r.json(); const st={};
     for(const k in (doc.fields||{})) st[k]=dec(doc.fields[k]);

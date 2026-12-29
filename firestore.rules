@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // TROQUE pelos e-mails que já fazem login no site (em minúsculas)
+    function equipe() {
+      return request.auth != null && request.auth.token.email in [
+        'SEU-EMAIL@exemplo.com',
+        'COLEGA@exemplo.com'
+      ];
+    }
+    match /central/state {
+      allow read, write: if equipe();
+    }
+    match /public/agenda {
+      allow read: if true;
+      allow write: if equipe();
+    }
+  }
+}
