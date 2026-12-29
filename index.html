@@ -820,6 +820,28 @@
       return state[col];
     }
 
+    async function renderAgendaSemanalPublica(){
+      const snap=await fbDb.collection('central').doc('state').get();
+      const st=snap.exists?snap.data():{}; const specs=(st.instructors||[]).filter(i=>i.type==='Especialista DECAM'&&i.status!=='Inativo').sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+      const dm={}; (st.teamDays||[]).forEach(d=>{dm[d.instructor+'|'+d.date]=d;});
+      const hoje=new Date(); const dom=new Date(hoje); dom.setDate(hoje.getDate()-hoje.getDay()+7);
+      const dias=[...Array(8)].map((_,i)=>{const d=new Date(dom);d.setDate(dom.getDate()+i);return d;});
+      const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const fmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+      const wd=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
+      const mes=dias[1].toLocaleDateString('pt-BR',{month:'long'}).toUpperCase();
+      let h='<div style="max-width:1100px;margin:24px auto;font-family:Arial,sans-serif;padding:0 12px"><h2 style="color:#190E36">Agenda semanal de viagens — Instrutores DECAM</h2><p style="color:#475569">Semana de <b>'+fmt(dias[1])+'</b> a <b>'+fmt(dias[5])+'</b></p>';
+      h+='<table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(25,14,54,.12)"><thead><tr><th colspan="9" style="background:#190E36;color:#fff;padding:14px;font-size:18px;letter-spacing:2px">'+mes+' · '+dias[1].getFullYear()+'</th></tr><tr><th style="background:#24304d;color:#fff;padding:10px;text-align:left">INSTRUTOR</th>'
+        +dias.map(d=>'<th style="background:#24304d;color:#fff;padding:8px 4px;font-size:12px">'+d.getDate()+'<br>'+wd[d.getDay()]+'</th>').join('')+'</tr></thead><tbody>';
+      specs.forEach((ins,idx)=>{ h+='<tr style="background:'+(idx%2?'#ffffff':'#f7f3ea')+'"><td style="padding:14px 12px;font-weight:700;color:#24304d;text-transform:uppercase;font-size:13px">'+esc(ins.name)+'</td>';
+        dias.forEach(d=>{ const r=dm[ins.name+'|'+iso(d)]; const wk=[0,6].includes(d.getDay());
+          const act=r?r.activity:(wk?'DSR':'—');
+          const dots=r?('<div style="margin-top:4px;font-size:11px">'+(r.car==='Sim'?'<span style="color:#0099CC">●</span> ':'<span style="color:#d6d6d6">●</span> ')+(r.paytrack==='Sim'?'<span style="color:#F26522">●</span>':'<span style="color:#d6d6d6">●</span>')+'</div>'):'<div style="margin-top:4px;font-size:11px;color:#d6d6d6">● ●</div>';
+          h+='<td style="padding:12px 6px;text-align:center;border-left:1px solid #eee;font-size:13px;color:#334155;text-transform:uppercase">'+(/F[ÉE]RIAS/i.test(act)?'🏝️ ':'')+esc(act)+dots+'</td>'; });
+        h+='</tr>'; });
+      h+='</tbody></table><p style="color:#64748b;font-size:13px;margin-top:12px"><span style="color:#0099CC">●</span> Carro agendado &nbsp; <span style="color:#F26522">●</span> Paytrack</p><p style="color:#94a3b8;font-size:12px">Central DECAM — agenda atualizada automaticamente.</p></div>';
+      document.body.innerHTML=h; document.body.style.background='#f4f6fb';
+    }
     async function loadState() {
       if (!CURRENT_USER) {
         const me = await api('api/auth/me');
