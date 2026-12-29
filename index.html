@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #f4f6f9;
       --surface: #ffffff;
       --card: #ffffff;
       --card-hover: #f8fbff;
@@ -1214,7 +1214,7 @@
               achou.forEach(m=>{ (porMes[m]=porMes[m]||[]).push(i); });
             });
             const linha=i=>'<tr><td style="padding:7px 10px;font-weight:600;color:#1e293b">'+esc(i.name)+'</td><td style="padding:7px 10px"><span class="pill '+(i.type==='Especialista DECAM'?'amber':'blue')+'">'+esc(i.type||'')+'</span></td><td style="padding:7px 10px;color:#475569">'+esc(i.branch||'')+'</td><td style="padding:7px 10px;color:#9a3412;font-weight:600">🏝️ '+esc(i.vacation)+(i.vacationConfirmed==='Sim'?' <span class="pill green">✅ Confirmada</span>':' <span class="pill gray">incerta</span>')+'</td><td style="padding:7px 10px;text-align:right"><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">✏️ Editar</button></td></tr>';
-            const bloco=(titulo,lista)=>lista&&lista.length?'<div style="margin-top:14px"><div style="font-weight:800;color:#9a3412;text-transform:uppercase;font-size:12px;letter-spacing:.6px;margin-bottom:6px">'+titulo+' ('+lista.length+')</div><div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff"><thead><tr><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Instrutor</th><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Tipo</th><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Filial</th><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Férias</th><th style="background:#2a0a4a"></th></tr></thead><tbody>'+lista.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(linha).join('')+'</tbody></table></div></div>':'';
+            const bloco=(titulo,lista)=>lista&&lista.length?'<div style="margin-top:14px"><div style="font-weight:800;color:#9a3412;text-transform:uppercase;font-size:12px;letter-spacing:.6px;margin-bottom:6px">'+titulo+' ('+lista.length+')</div><div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff"><thead><tr><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Instrutor</th><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Tipo</th><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Filial</th><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Férias</th><th style="background:#f1f5f9;border-bottom:1px solid #e2e8f0"></th></tr></thead><tbody>'+lista.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(linha).join('')+'</tbody></table></div></div>':'';
             let h='<div class="card"><div class="card-head"><h3>🏝️ Férias dos instrutores — por mês</h3></div><p class="small muted" style="margin:0">Gerais e especialistas juntos, mês a mês, para programar o apoio do instrutor matriz. Clique em Editar para adicionar/modificar e marcar como confirmada.</p>';
             h+=bloco('Entressafra (Sucro)',porMes[0]);
             meses.forEach((mn,idx)=>{ h+=bloco(mn,porMes[idx+1]); });
@@ -1231,7 +1231,7 @@
         const rec = dayMap[ins.name+'|'+today];
         const yr=today.slice(0,4); const decY=countDecamByYear(yr)[ins.name]||0; const folY=countFolgasByYear(yr)[ins.name]||0;
         const ini2=ins.name.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
-        return '<div class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:8px">'+(ins.photo?'<img src="'+ins.photo+'" style="width:34px;height:34px;border-radius:50%;object-fit:cover">':'<span style="width:34px;height:34px;border-radius:50%;background:#2a0a4a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">'+ini2+'</span>')+'<div style="font-weight:700;color:#2a0a4a">'+esc(ins.name.split(' ')[0])+'</div></div>'
+        return '<div class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:8px">'+(ins.photo?'<img src="'+ins.photo+'" style="width:34px;height:34px;border-radius:50%;object-fit:cover">':'<span style="width:34px;height:34px;border-radius:50%;background:#2a0a4a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">'+ini2+'</span>')+'<div style="font-weight:700;color:#1e293b">'+esc(ins.name.split(' ')[0])+'</div></div>'
           +'<div class="small muted" style="margin-top:6px">'+(rec?(/F[ÉE]RIAS/i.test(rec.activity)?'🏝️ ':'')+esc(rec.activity)+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):(HOLIDAYS_2027[today]?'🎉 '+esc(HOLIDAYS_2027[today]):([0,6].includes(new Date().getDay())?'DSR':'Sem lançamento hoje')))+'</div>'
           +'<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span style="background:#ede9fe;color:#3b1470;border:1px solid #c4b5fd;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">DECAM '+yr+': '+decY+'</span><span style="background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">Folgas '+yr+': '+folY+'</span></div></div>';
       }).join('');
@@ -1249,9 +1249,9 @@
         +chip('DECAM','#ede9fe','#3b1470','#c4b5fd')+chip('Unidade / Cliente','#e0f2fe','#075985','#bae6fd')
         +chip('Treinamento / Multiplicador','#fef3c7','#92400e','#fde68a')+chip('DSR / Folga','#f1f5f9','#64748b','#e2e8f0')
         +chip('🚗 Carro','#ffffff','#334155','#e2e8f0')+chip('📍 Paytrack','#ffffff','#334155','#e2e8f0')+chip('🎉 Feriado','#fff7ed','#9a3412','#fed7aa')+'</div>';
-      let grid = '<div id="agendaScroll" style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:12px"><table style="border-collapse:separate;border-spacing:0"><thead><tr><th style="background:#2a0a4a;color:#fff;position:sticky;left:0;z-index:3;min-width:150px;text-align:left;padding:8px 10px;border-radius:12px 0 0 0">Instrutor</th>';
+      let grid = '<div id="agendaScroll" style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:12px"><table style="border-collapse:separate;border-spacing:0"><thead><tr><th style="background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;position:sticky;left:0;z-index:3;min-width:150px;text-align:left;padding:8px 10px;border-radius:12px 0 0 0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Instrutor</th>';
       for(let d=1;d<=days;d++){ const iso=equipeMonth+'-'+String(d).padStart(2,'0'); const wd=new Date(y,m-1,d).getDay(); const hol=HOLIDAYS_2027[iso];
-        grid += '<th '+(iso===today?'data-hoje="1" ':'')+'title="'+(hol?esc(hol):'')+'" style="background:'+(hol?'#9a3412':([0,6].includes(wd)?'#475569':'#2a0a4a'))+';color:#fff;min-width:52px;padding:5px 2px;text-align:center;border-left:1px solid rgba(255,255,255,.18);'+(iso===today?'box-shadow:inset 0 0 0 2px #38bdf8;':'')+'"><div style="font-size:10px;opacity:.85">'+wdNames[wd]+'</div><div style="font-size:14px;font-weight:800;line-height:1.1">'+d+(hol?' 🎉':'')+'</div></th>'; }
+        grid += '<th '+(iso===today?'data-hoje="1" ':'')+'title="'+(hol?esc(hol):'')+'" style="background:'+(iso===today?'#0284c7':(hol?'#ffedd5':([0,6].includes(wd)?'#e2e8f0':'#f8fafc')))+';color:'+(iso===today?'#fff':(hol?'#9a3412':'#475569'))+';min-width:52px;padding:5px 2px;text-align:center;border-left:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;'+'"><div style="font-size:10px;opacity:.85">'+wdNames[wd]+'</div><div style="font-size:14px;font-weight:800;line-height:1.1">'+d+(hol?' 🎉':'')+'</div></th>'; }
       grid += '</tr></thead><tbody>';
       specialists.forEach((ins,idx)=>{
         let cCampo=0,cDecam=0,cFolga=0;
@@ -1260,7 +1260,7 @@
         const ini=ins.name.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
         grid += '<tr><td style="position:sticky;left:0;z-index:2;box-shadow:2px 0 6px rgba(42,10,74,.14);background:'+(idx%2?'#f5f3ff':'#ffffff')+';padding:8px 10px;min-width:150px">'
           +'<div style="display:flex;align-items:center;gap:8px">'+(ins.photo?'<img src="'+ins.photo+'" style="width:30px;height:30px;border-radius:50%;object-fit:cover">':'<span style="width:30px;height:30px;border-radius:50%;background:#2a0a4a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">'+ini+'</span>')
-          +'<div style="font-weight:700;color:#2a0a4a">'+esc(ins.name.split(' ')[0])+'</div></div></td>';
+          +'<div style="font-weight:700;color:#1e293b">'+esc(ins.name.split(' ')[0])+'</div></div></td>';
         for(let d=1;d<=days;d++){
           const iso = equipeMonth+'-'+String(d).padStart(2,'0');
           const wd = new Date(y,m-1,d).getDay(); const wk=[0,6].includes(wd); const hol=HOLIDAYS_2027[iso];
