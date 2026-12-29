@@ -706,6 +706,28 @@
       button,.btn{min-height:40px}
       main{overflow-x:hidden}
     }
+  
+    /* === Padrão Gobrax: respiro, raios grandes, sombra difusa, movimento lento === */
+    body{background:#f4f6fa!important}
+    .card{border:none!important;border-radius:24px!important;box-shadow:0 12px 40px rgba(7,26,51,.06)!important;padding:26px!important}
+    .btn,button{border-radius:999px!important}
+    .btn.primary{background:#1d6fe0!important;border:none!important;box-shadow:0 8px 24px rgba(29,111,224,.28)}
+    .btn.primary:hover{background:#1757a8!important}
+    h2,h3{font-weight:600!important;letter-spacing:-.02em}
+    main>*{animation:fadeUp .7s cubic-bezier(.22,1,.36,1) both}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+    .rv-op{border:none!important;border-radius:28px!important;box-shadow:0 12px 40px rgba(7,26,51,.07)!important}
+    .rv-op-head{background:linear-gradient(90deg,#071a33,#123f7b)!important;padding:20px 26px!important}
+    .rv-op-head b{font-size:19px!important;font-weight:600}
+    .rv-inputs{background:#fff!important;padding:22px 26px!important;gap:22px!important}
+    .rv-inputs input{border-radius:14px!important;padding:11px 14px!important;background:#f4f6fa;border:1px solid transparent!important}
+    .rv-inputs input:focus{background:#fff;border-color:#1d6fe0!important}
+    .rv-tabela th{background:#fff!important;border-bottom:1px solid #e8eef6!important;padding:14px!important}
+    .rv-tabela td{padding:14px!important;border-bottom:1px solid #f0f4fa!important}
+    .rv-tabela tbody tr{transition:background .25s ease-out}
+    input,select{transition:all .25s ease-out}
+    a,button,.btn{transition:all .25s ease-out}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   </style>
 </head>
 <body>
