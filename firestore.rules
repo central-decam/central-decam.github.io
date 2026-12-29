@@ -4,6 +4,7 @@ service cloud.firestore {
     function equipe() {
       return request.auth != null && request.auth.token.email in [
         'pablofidelis@expressonepomuceno.com.br',
+        'dhiogonogueira@expressonepomuceno.com.br',
         'ponte@central-decam.github.io'
       ];
     }
