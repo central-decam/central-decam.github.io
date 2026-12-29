@@ -779,7 +779,7 @@
     <aside class="sidebar" id="sidebar">
       <div class="sb-head">
         <div class="brand">
-          <img src="assets/logo-decam.webp" class="decam-brand-logo" alt="DECAM">
+          <img src="assets/logo-decam-transparente.webp" class="decam-brand-logo" alt="DECAM">
           <div class="brand-text">
             <span>Plano Integrado 2027</span>
           </div>
@@ -1648,7 +1648,13 @@
         const q=cadFilter.q.toLowerCase();
         return (!q || i.name.toLowerCase().includes(q)) && (!cadFilter.type || i.type===cadFilter.type) && (!cadFilter.branch || i.branch===cadFilter.branch) && (!cadFilter.segment || (Array.isArray(i.segments)?i.segments:[i.segments]).includes(cadFilter.segment));
       });
-      const filterBar='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'
+      const segCount=seg=>instructors.filter(i=>(Array.isArray(i.segments)?i.segments:[i.segments]).includes(seg)).length;
+      const chip=(rot,n,ativo,acao)=>'<button type="button" onclick="'+acao+'" style="border:1px solid '+(ativo?'#0b3b8f':'#cbd5e1')+';background:'+(ativo?'#0b3b8f':'#f1f5f9')+';color:'+(ativo?'#fff':'#0f172a')+';border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;cursor:pointer">'+rot+' <span style="background:'+(ativo?'#f97316':'#0b3b8f')+';color:#fff;border-radius:999px;padding:1px 9px;margin-left:4px;font-variant-numeric:tabular-nums">'+n+'</span></button>';
+      const contadores='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px">'
+        +chip('Todos',instructors.length,!cadFilter.segment,"cadFilter.segment='';render()")
+        +segments.map(seg=>chip(esc(seg),segCount(seg),cadFilter.segment===seg,"cadFilter.segment=cadFilter.segment==='"+seg.replace(/'/g,"\'")+"'?'':'"+seg.replace(/'/g,"\'")+"';render()")).join('')
+        +'</div>';
+      const filterBar=contadores+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'
         +'<input class="input" style="flex:2;min-width:180px" placeholder="Buscar por nome..." value="'+esc(cadFilter.q)+'" oninput="cadFilter.q=this.value;render();const el=document.querySelector(\'[data-cadq]\');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}" data-cadq>'
         +'<select class="select" style="flex:1;min-width:140px" onchange="cadFilter.type=this.value;render()"><option value="">Todos os tipos</option>'+types.map(x=>'<option '+(cadFilter.type===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'
         +'<select class="select" style="flex:1;min-width:140px" onchange="cadFilter.branch=this.value;render()"><option value="">Todas as filiais</option>'+branches.map(x=>'<option '+(cadFilter.branch===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'
