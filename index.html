@@ -1385,49 +1385,72 @@
     function countFolgasByYear(year){ return countByYear(year,a=>a==='FOLGA'||a==='FOLGAS'); } let equipeAgendaOpen = true; let cadFilter={q:'',type:'',branch:'',segment:''}; let cadOpen=false;
 
     let rvMes = new Date().toISOString().slice(0,7);
-    const RV_FAIXAS_PROD=[[105,110],[100,100],[95,70],[90,50]];
-    const RV_REGRAS = [
-      { id:'mmi', nome:'MMI — São Joaquim de Bicas', teto:2000, instrutores:[['900104','ELTON JUNIO DE OLIVEIRA','MMI São Joaquim de Bicas','Motorista instrutor'],['900057','ALEF JUNIOR PARREIRAS MACIEL','MMI São Joaquim de Bicas','Motorista instrutor']], compartilhado:true,
+    // Regras lidas aba a aba da planilha RV (nov/2026) + e-mail MMI 28/12
+    const RV_OPS = [
+      { id:'bracell', nome:'Bracell — Lençóis Paulista', teto:2500,
+        instrutores:[['830041','CARLINDO DOS SANTOS MARTINS','Bracell','Motorista instrutor'],['831050','ROBSON FERNANDO MENDES','Bracell','Motorista instrutor'],['831308','GILSON JOSÉ DE OLIVEIRA','Bracell','Motorista instrutor']],
         indicadores:[
-          {key:'prod',label:'Produtividade',peso:60,unidade:'%',faixas:RV_FAIXAS_PROD},
-          {key:'gobrax',label:'Nota Gobrax',peso:40,unidade:'pts',faixas:[[96,110],[91,100],[86,70],[80,50]]}],
-        detratores:[{key:'trein',label:'Treinamentos obrigatórios abaixo da meta 95%',valor:200},{key:'vist',label:'Vistorias da frota abaixo da meta 90%',valor:150},{key:'idt',label:'Estourou tolerância do IDT',valor:200}] },
-      { id:'bracell', nome:'Bracell — Lençóis Paulista', teto:2500, instrutores:[['830041','CARLINDO DOS SANTOS MARTINS','Bracell','Motorista instrutor'],['831050','ROBSON FERNANDO MENDES','Bracell','Motorista instrutor'],['831308','GILSON JOSÉ DE OLIVEIRA','Bracell','Motorista instrutor']],
+          {key:'gobrax',label:'Gobrax',peso:44,entrada:'nota',faixas:[[85,100],[80,91],[75,64],[70,45]]},
+          {key:'prod',label:'Produtividade',peso:44,entrada:'pct',faixas:[[105,100],[100,91],[95,64],[90,45]]},
+          {key:'vist',label:'Vistorias',peso:10,entrada:'razao',rotA:'Veículos previstos',rotB:'Vistorias realizadas',faixas:[[90,100]]},
+          {key:'trein',label:'Treinamentos',peso:10,entrada:'razao',rotA:'Motoristas totais',rotB:'Cursos concluídos',faixas:[[90,100]]},
+          {key:'idt',label:'Telemetria (IDT)',peso:0,entrada:'idt',faixas:[[1,100],[1.5,50],[2,30]]}] },
+      { id:'aracruz', nome:'Aracruz', teto:1650,
+        instrutores:[['231089','TONIEL DE ASSIS ALMEIDA','Aracruz','Motorista instrutor'],['231074','LUCIMAR APARECIDO DIMAS DOS SANTOS','Aracruz','Motorista instrutor']],
         indicadores:[
-          {key:'prod',label:'Produtividade',peso:40,unidade:'%',faixas:RV_FAIXAS_PROD},
-          {key:'app',label:'App Condução',peso:30,unidade:'pts',faixas:[[80,100],[70,50]]},
-          {key:'vist',label:'Vistorias',peso:20,unidade:'%',faixas:[[80,100],[70,50]]},
-          {key:'trein',label:'Treinamento',peso:10,unidade:'%',faixas:[[95,100]]}] },
-      { id:'aracruz', nome:'Aracruz', teto:1650, instrutores:[['231089','TONIEL DE ASSIS ALMEIDA','Aracruz','Motorista instrutor'],['231074','LUCIMAR APARECIDO DIMAS DOS SANTOS','Aracruz','Motorista instrutor']],
+          {key:'prod',label:'Produtividade',peso:77,entrada:'pct',faixas:[[105,100],[100,91],[95,64],[90,45]]},
+          {key:'app',label:'App Condução (MaxTrack)',peso:33,entrada:'nota',faixas:[[85,100],[80,91],[75,45]]}],
+        detratores:[{key:'vist',label:'Vistorias abaixo de 90%',valor:150,entrada:'razao',rotA:'Veículos previstos',rotB:'Vistorias realizadas',meta:90},{key:'trein',label:'Treinamentos abaixo de 90%',valor:150,entrada:'razao',rotA:'Motoristas totais',rotB:'Cursos concluídos',meta:90}] },
+      { id:'mmi', nome:'MMI — São Joaquim de Bicas', teto:2000,
+        instrutores:[['900104','ELTON JUNIO DE OLIVEIRA','MMI São Joaquim de Bicas','Motorista instrutor'],['900057','ALEF JUNIOR PARREIRAS MACIEL','MMI São Joaquim de Bicas','Motorista instrutor']],
         indicadores:[
-          {key:'prod',label:'Produtividade',peso:70,unidade:'%',faixas:RV_FAIXAS_PROD},
-          {key:'vist',label:'Vistorias',peso:20,unidade:'%',faixas:[[80,100],[70,50]]},
-          {key:'trein',label:'Treinamento',peso:10,unidade:'%',faixas:[[95,100]]}] },
-      { id:'meli', nome:'Mercado Livre — Score Card', teto:850, instrutores:[['1400074','CHARLES BRENER RODRIGUES DOS SANTOS','Mercado Livre','Motorista instrutor']],
+          {key:'prod',label:'Produtividade',peso:60,entrada:'pct',faixas:[[105,110],[100,100],[95,70],[90,50]]},
+          {key:'gobrax',label:'Nota Gobrax',peso:40,entrada:'nota',faixas:[[96,110],[91,100],[86,70],[80,50]]}],
+        detratores:[{key:'trein',label:'Treinamentos obrigatórios abaixo de 95%',valor:200,entrada:'razao',rotA:'Motoristas totais',rotB:'Cursos concluídos',meta:95},{key:'vist',label:'Vistorias da frota abaixo de 90%',valor:150,entrada:'razao',rotA:'Veículos previstos',rotB:'Vistorias realizadas',meta:90},{key:'idt',label:'Estourou tolerância do IDT',valor:200}] },
+      { id:'meli', nome:'Mercado Livre — Leves', teto:850,
+        instrutores:[['1400074','CHARLES BRENER RODRIGUES DOS SANTOS','Mercado Livre','Motorista instrutor']],
         indicadores:[
-          {key:'score',label:'Score Card',peso:50,unidade:'pts',faixas:[[95,100],[90,80]]},
-          {key:'comb',label:'Combustível',peso:30,unidade:'pts',faixas:[[80,100],[70,50]]},
-          {key:'vist',label:'Vistorias',peso:10,unidade:'%',faixas:[[80,100],[70,50]]},
-          {key:'trein',label:'Treinamento',peso:10,unidade:'%',faixas:[[95,100]]}] },
-      { id:'geral', nome:'Padrão Geral — demais filiais', teto:800, instrutores:[],
+          {key:'score',label:'Score Card',peso:40,entrada:'nota',faixas:[[95,100],[90,80]]},
+          {key:'efic',label:'Eficiência',peso:30,entrada:'meta',faixas:[[98,100],[95,50]]},
+          {key:'trein',label:'Treinamentos',peso:20,entrada:'razao',rotA:'Motoristas totais',rotB:'Cursos concluídos',faixas:[[90,100]]}] },
+      { id:'geral', nome:'Padrão Geral — demais filiais', teto:800,
         filiais:[['Alto Taquari',1002.75],['Cenibra',698.17],['Cenibra Máquinas',1178.95],['CMOC',1557.03],['Costa Rica',367.20],['Jataí',400],['Matriz',1500],['Suzano Ribas',1500]],
         instrutores:[['711683','ERONALDO NEVES VICENTE DA SILVA','Alto Taquari','Motorista instrutor'],['50822','ELIONARDO EFIGÊNIO FERREIRA','Cenibra','Motorista instrutor'],['60152','JOSÉ PEREIRA DE OLIVEIRA','Cenibra','Motorista instrutor'],['60307','MARCELO MAGALHÃES DE MELO','Cenibra','Motorista instrutor'],['60273','EDMIRSON DE ALMEIDA ANICIO','Cenibra Máquinas','Operador instrutor'],['1420064','IDELBRANDO LEANDRO DOS SANTOS JUNIOR','CMOC','Motorista instrutor'],['1420076','ANTONIO GUANADY DE LIMA','CMOC','Motorista instrutor'],['711684','CRISTIANE SORIANO DE CASTRO','Costa Rica','Motorista instrutor'],['591165','ALEXSANDRO FERREIRA DA SILVA','Jataí','Motorista instrutor'],['591939','LAIS RAQUEL GOMES CABRAL','Jataí','Motorista instrutor'],['14646','WALLISON TEIXEIRA DA SILVA LEONARDO','Matriz','Motorista instrutor'],['18929','MARCOS BATISTA FREIRE','Matriz','Motorista instrutor'],['711638','GIOVANE OLIVEIRA GOMES','Suzano Ribas','Motorista instrutor']],
         indicadores:[
-          {key:'app',label:'App Condução / Combustível',peso:40,unidade:'pts',faixas:[[80,100],[70,50]]},
-          {key:'efic',label:'Eficiência',peso:25,unidade:'%',faixas:[[98,100],[95,50]]},
-          {key:'tele',label:'Telemetria',peso:15,unidade:'pts',faixas:[[80,100],[70,50]]},
-          {key:'vist',label:'Vistorias',peso:10,unidade:'%',faixas:[[80,100],[70,50]]},
-          {key:'trein',label:'Treinamento',peso:10,unidade:'%',faixas:[[95,100]]}] }
+          {key:'app',label:'App Condução',peso:40,entrada:'nota',faixas:[[80,100],[70,50]]},
+          {key:'efic',label:'Eficiência',peso:25,entrada:'meta',faixas:[[98,100],[95,50]]},
+          {key:'idt',label:'Telemetria (IDT)',peso:15,entrada:'idt',faixas:[[1,100],[1.5,50],[2,30]]},
+          {key:'vist',label:'Vistorias',peso:10,entrada:'razao',rotA:'Veículos previstos',rotB:'Vistorias realizadas',faixas:[[90,100]]},
+          {key:'trein',label:'Treinamentos',peso:10,entrada:'razao',rotA:'Motoristas totais',rotB:'Cursos concluídos',faixas:[[90,100]]}] }
     ];
-    function rvFator(faixas,v){ for(const [lim,f] of faixas){ if(v>=lim) return f; } return 0; }
-    function rvCalc(regra, dados){
+    const rvNum=v=>parseFloat(String(v==null?'':v).replace(',','.'))||0;
+    function rvValorIndicador(ind,dados){
+      if(ind.entrada==='razao'){ const a=rvNum(dados[ind.key+'_a']),b=rvNum(dados[ind.key+'_b']); return a>0?b/a*100:0; }
+      if(ind.entrada==='meta'){ const meta=rvNum(dados[ind.key+'_meta']),at=rvNum(dados[ind.key+'_at']); return meta>0?at/meta*100:0; }
+      return rvNum(dados[ind.key]);
+    }
+    function rvFator(ind,v){
+      if(ind.entrada==='idt'){ for(const [lim,f] of ind.faixas){ if(v<=lim) return f; } return 0; }
+      for(const [lim,f] of ind.faixas){ if(v>=lim) return f; } return 0;
+    }
+    function rvCalc(regra,dados){
       let total=0; const det=[];
-      regra.indicadores.forEach(ind=>{ const v=parseFloat(String((dados||{})[ind.key]||'').replace(',','.'))||0; const f=rvFator(ind.faixas,v); const pct=Math.round(ind.peso*f)/100; const val=regra.teto*pct/100; total+=val; det.push({fator:f,pct,val}); });
-      let desconto=0; (regra.detratores||[]).forEach(d=>{ if((dados||{})[d.key]==='Sim') desconto+=d.valor; });
-      return {det,desconto,total:total-desconto};
+      regra.indicadores.forEach(ind=>{ const v=rvValorIndicador(ind,dados); const f=rvFator(ind,v); const pct=Math.round(ind.peso*f)/100; const val=regra.teto*pct/100; total+=val; det.push({v:Math.round(v*10)/10,fator:f,pct,val}); });
+      let desconto=0; const detOn=[];
+      (regra.detratores||[]).forEach(d=>{ let on=false;
+        if(d.entrada==='razao'){ const a=rvNum(dados[d.key+'_a']),b=rvNum(dados[d.key+'_b']); on=a>0&&(b/a*100)<d.meta; }
+        else on=dados[d.key]==='Sim';
+        if(on){ desconto+=d.valor; detOn.push(d); } });
+      return {det,desconto,detOn,total:total-desconto};
     }
     function rvDados(grupo){ return ((STATE.rv||{})[rvMes]||{})[grupo]||{}; }
-    function rvRegras(){ const salvas=STATE.rvRegras||{}; return RV_REGRAS.map(r=>{ const s=salvas[r.id]; if(!s) return r; const c=JSON.parse(JSON.stringify(r)); if(s.teto) c.teto=s.teto; (s.indicadores||[]).forEach((si,i)=>{ if(c.indicadores[i]){ if(si.peso!=null)c.indicadores[i].peso=si.peso; if(si.faixas)c.indicadores[i].faixas=si.faixas; } }); (s.detratores||[]).forEach((sd,i)=>{ if(c.detratores&&c.detratores[i]&&sd.valor!=null)c.detratores[i].valor=sd.valor; }); return c; }); }
+    function rvRegras(){ const salvas=STATE.rvRegras||{}; return RV_OPS.map(r=>{ const s=salvas[r.id]; if(!s) return r; const c=JSON.parse(JSON.stringify(r)); if(s.teto)c.teto=s.teto; (s.indicadores||[]).forEach((si,i)=>{ if(c.indicadores[i]){ if(si.peso!=null)c.indicadores[i].peso=si.peso; if(si.faixas)c.indicadores[i].faixas=si.faixas; } }); (s.detratores||[]).forEach((sd,i)=>{ if(c.detratores&&c.detratores[i]&&sd.valor!=null)c.detratores[i].valor=sd.valor; }); return c; }); }
+    async function rvSalvar(grupo,campo,valor){
+      STATE.rv=STATE.rv||{}; STATE.rv[rvMes]=STATE.rv[rvMes]||{}; STATE.rv[rvMes][grupo]=STATE.rv[rvMes][grupo]||{};
+      STATE.rv[rvMes][grupo][campo]=valor;
+      await api('api/rvMes',{method:'POST',body:JSON.stringify({mes:rvMes,grupo,campo,valor})}).catch(()=>{});
+      render();
+    }
     async function rvSalvarRegra(grupo,campo,valor){
       STATE.rvRegras=STATE.rvRegras||{}; STATE.rvRegras[grupo]=STATE.rvRegras[grupo]||{};
       const partes=campo.split('.'); let alvo=STATE.rvRegras[grupo];
@@ -1436,72 +1459,72 @@
       await api('api/rvRegras',{method:'POST',body:JSON.stringify({regras:STATE.rvRegras})}).catch(()=>{});
       render();
     }
-    async function rvSalvar(grupo,campo,valor){
-      STATE.rv=STATE.rv||{}; STATE.rv[rvMes]=STATE.rv[rvMes]||{}; STATE.rv[rvMes][grupo]=STATE.rv[rvMes][grupo]||{};
-      STATE.rv[rvMes][grupo][campo]=valor;
-      await api('api/rvMes',{method:'POST',body:JSON.stringify({mes:rvMes,grupo,campo,valor})}).catch(()=>{});
-      render();
-    }
-
     function rvExportarExcel(){
       const linhas=[['PADRÃO PARA ENVIO REMUNERAÇÃO VARIÁVEL PARA VALIDAÇÃO'],['CHAPA','NOME DO COLABORADOR','EVENTO','VALOR DA RV','FILIAL','CARGO'],['','','','Formato das células: GERAL','','']];
       rvRegras().forEach(regra=>{
         const dados=rvDados(regra.id); let r=regra;
         if(regra.filiais){ const f=regra.filiais.find(x=>x[0]===dados.filial)||regra.filiais[0]; r={...regra,teto:f[1]}; }
         const c=rvCalc(r,dados); const valor=Math.round(c.total*100)/100;
-        (regra.instrutores||[]).filter(ins=>!regra.filiais||ins[2]===(dados.filial||regra.filiais[0][0])).forEach(ins=>{ if(Array.isArray(ins)) linhas.push([ins[0],ins[1],'C016',valor,ins[2],ins[3]]); });
+        (regra.instrutores||[]).filter(ins=>!regra.filiais||ins[2]===(dados.filial||regra.filiais[0][0])).forEach(ins=>linhas.push([ins[0],ins[1],'C016',valor,ins[2],ins[3]]));
       });
       const csv=linhas.map(l=>l.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
       const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
       const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='Pagamento_rv_'+rvMes+'.csv'; a.click(); URL.revokeObjectURL(a.href);
       toast('Arquivo gerado no padrão de envio (abre no Excel)');
     }
+    function rvCampo(regra,ind,dados){
+      const inp=(campo,val,ph)=>'<input type="text" inputmode="decimal" value="'+esc(val||'')+'" placeholder="'+ph+'" onchange="rvSalvar(\''+regra.id+'\',\''+campo+'\',this.value)" style="width:92px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;text-align:right">';
+      if(ind.entrada==='razao'){ const a=rvNum(dados[ind.key+'_a']),b=rvNum(dados[ind.key+'_b']); const pct=a>0?Math.round(b/a*1000)/10:0;
+        return '<label class="small" style="font-weight:700">'+ind.label+' ('+ind.peso+'%)<br><span class="muted" style="font-weight:600">'+ind.rotA+'</span><br>'+inp(ind.key+'_a',dados[ind.key+'_a'],'ex.: 128')+'<br><span class="muted" style="font-weight:600">'+ind.rotB+'</span><br>'+inp(ind.key+'_b',dados[ind.key+'_b'],'ex.: 120')+' <b>= '+pct+'%</b></label>'; }
+      if(ind.entrada==='meta'){ const meta=rvNum(dados[ind.key+'_meta']),at=rvNum(dados[ind.key+'_at']); const pct=meta>0?Math.round(at/meta*1000)/10:0;
+        return '<label class="small" style="font-weight:700">'+ind.label+' ('+ind.peso+'%)<br><span class="muted" style="font-weight:600">Meta</span><br>'+inp(ind.key+'_meta',dados[ind.key+'_meta'],'ex.: 2,13')+'<br><span class="muted" style="font-weight:600">Atingido</span><br>'+inp(ind.key+'_at',dados[ind.key+'_at'],'ex.: 2,09')+' <b>= '+pct+'%</b></label>'; }
+      if(ind.entrada==='idt') return '<label class="small" style="font-weight:700">'+ind.label+' ('+ind.peso+'%)<br><span class="muted" style="font-weight:600">IDT atingido</span><br>'+inp(ind.key,dados[ind.key],'ex.: 0,8')+'</label>';
+      return '<label class="small" style="font-weight:700">'+ind.label+' ('+ind.peso+'%)<br>'+inp(ind.key,dados[ind.key],ind.entrada==='pct'?'ex.: 101':'ex.: 88')+' '+(ind.entrada==='pct'?'%':'pts')+'</label>';
+    }
     function renderRemuneracao(){
       const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
       let h='<div class="card"><div class="card-head"><h3>💰 Remuneração Variável — Resultado Geral</h3><input type="month" value="'+rvMes+'" onchange="rvMes=this.value;render()" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px"></div>';
       h+='<div style="margin:10px 0"><button type="button" class="btn primary" onclick="rvExportarExcel()">⬇️ Gerar Excel de pagamento (padrão de envio)</button></div>';
-      h+='<p class="small muted" style="margin:0 0 6px">🔒 Área restrita. Lance os resultados de cada operação; a tabela mostra nome a nome quanto recebe, o teto e onde perdeu.</p>';
+      h+='<p class="small muted" style="margin:0 0 6px">🔒 Área restrita. Lance do mesmo jeito que na planilha: previstos × realizados, meta × atingido, nota, IDT. A % sai sozinha.</p>';
       rvRegras().forEach(regra=>{
         const dados=rvDados(regra.id); let r=regra;
         if(regra.filiais){ const f=regra.filiais.find(x=>x[0]===dados.filial)||regra.filiais[0]; r={...regra,teto:f[1]}; }
         const c=rvCalc(r,dados);
         const perdas=[];
-        r.indicadores.forEach((ind,i)=>{ const d=c.det[i]; const max=r.teto*ind.peso/100; if(d.val<max) perdas.push(ind.label+' −'+brl(max-d.val)); });
-        (r.detratores||[]).forEach(d=>{ if(dados[d.key]==='Sim') perdas.push(d.label+' −'+brl(d.valor)); });
+        r.indicadores.forEach((ind,i)=>{ const d=c.det[i]; const max=r.teto*ind.peso/100; if(ind.peso>0&&d.val<max) perdas.push(ind.label+' −'+brl(max-d.val)); });
+        c.detOn.forEach(d=>perdas.push(d.label+' −'+brl(d.valor)));
         h+='<div style="margin-top:20px;font-weight:800;color:#fff;background:#0b1f3a;padding:9px 14px;border-radius:10px 10px 0 0">'+regra.nome+'</div>';
-        // lancamentos
-        h+='<div style="display:flex;flex-wrap:wrap;gap:14px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-top:none">';
+        h+='<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-top:none">';
         if(regra.filiais){ h+='<label class="small" style="font-weight:700">Filial<br><select onchange="rvSalvar(\''+regra.id+'\',\'filial\',this.value)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px">'+regra.filiais.map(f=>'<option'+(dados.filial===f[0]?' selected':'')+'>'+f[0]+'</option>').join('')+'</select></label>'; }
-        r.indicadores.forEach(ind=>{ h+='<label class="small" style="font-weight:700">'+ind.label+' ('+ind.peso+'%)<br><input type="text" inputmode="decimal" value="'+esc(dados[ind.key]||'')+'" placeholder="'+(ind.unidade==='%'?'ex.: 101':'ex.: 93')+'" onchange="rvSalvar(\''+regra.id+'\',\''+ind.key+'\',this.value)" style="width:105px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px;text-align:right"> '+ind.unidade+'</label>'; });
-        (r.detratores||[]).forEach(d=>{ const on=dados[d.key]==='Sim'; h+='<label class="small" style="font-weight:700;color:#991b1b">⚠️ '+d.label+'<br><select onchange="rvSalvar(\''+regra.id+'\',\''+d.key+'\',this.value)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px"><option'+(!on?' selected':'')+'>Não</option><option'+(on?' selected':'')+'>Sim</option></select></label>'; });
+        r.indicadores.forEach(ind=>{ h+=rvCampo(regra,ind,dados); });
+        (r.detratores||[]).forEach(d=>{
+          if(d.entrada==='razao'){ h+=rvCampo(regra,{key:d.key,label:'⚠️ '+d.label,peso:0,entrada:'razao',rotA:d.rotA,rotB:d.rotB},dados); }
+          else { const on=dados[d.key]==='Sim'; h+='<label class="small" style="font-weight:700;color:#991b1b">⚠️ '+d.label+'<br><select onchange="rvSalvar(\''+regra.id+'\',\''+d.key+'\',this.value)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;margin-top:4px"><option'+(!on?' selected':'')+'>Não</option><option'+(on?' selected':'')+'>Sim</option></select></label>'; }
+        });
         h+='</div>';
-        // regras editaveis
         h+='<details style="border:1px solid #e2e8f0;border-top:none;padding:10px 14px;background:#fff"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#2563eb">📋 Regras (ver / editar)</summary>';
         h+='<div style="margin-top:10px;font-size:13px">Teto máximo: R$ <input type="text" inputmode="decimal" value="'+r.teto+'" onchange="rvSalvarRegra(\''+regra.id+'\',\'teto\',parseFloat(this.value.replace(\',\',\'.\'))||0)" style="width:100px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></div>';
         r.indicadores.forEach((ind,i)=>{
+          const unid=ind.entrada==='idt'?'IDT':(ind.entrada==='nota'?'pts':'%');
           h+='<div style="margin-top:14px"><div style="font-weight:800;color:#0b1f3a">'+ind.label+' <span class="muted small" style="font-weight:600">— peso <input type="text" inputmode="decimal" value="'+ind.peso+'" onchange="rvSalvarRegra(\''+regra.id+'\',\'indicadores.'+i+'.peso\',parseFloat(this.value.replace(\',\',\'.\'))||0)" style="width:46px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:7px;text-align:right">% do prêmio</span></div>';
           h+='<table style="border-collapse:collapse;margin-top:6px;font-size:13px"><thead><tr><th style="text-align:left;padding:6px 12px;background:#f1f5f9;border:1px solid #e2e8f0">Se atingir</th><th style="text-align:left;padding:6px 12px;background:#f1f5f9;border:1px solid #e2e8f0">Ganha</th><th style="text-align:left;padding:6px 12px;background:#f1f5f9;border:1px solid #e2e8f0">Vale</th></tr></thead><tbody>';
-          ind.faixas.forEach((f,j)=>{
-            const vale=r.teto*ind.peso*f[1]/10000;
-            h+='<tr><td style="padding:6px 12px;border:1px solid #e2e8f0">≥ <input type="text" inputmode="decimal" value="'+f[0]+'" onchange="rvSalvarRegra(\''+regra.id+'\',\'indicadores.'+i+'.faixas.'+j+'.0\',parseFloat(this.value.replace(\',\',\'.\'))||0)" style="width:56px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"> '+ind.unidade+(f[1]===110?' ⭐ super meta':'')+'</td><td style="padding:6px 12px;border:1px solid #e2e8f0"><input type="text" inputmode="decimal" value="'+f[1]+'" onchange="rvSalvarRegra(\''+regra.id+'\',\'indicadores.'+i+'.faixas.'+j+'.1\',parseFloat(this.value.replace(\',\',\'.\'))||0)" style="width:56px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:7px;text-align:right">% do peso</td><td style="padding:6px 12px;border:1px solid #e2e8f0;font-weight:700">'+brl(vale)+'</td></tr>';
-          });
-          h+='<tr><td style="padding:6px 12px;border:1px solid #e2e8f0" class="muted">abaixo disso</td><td style="padding:6px 12px;border:1px solid #e2e8f0" class="muted">0%</td><td style="padding:6px 12px;border:1px solid #e2e8f0" class="muted">'+brl(0)+'</td></tr>';
+          ind.faixas.forEach((f,j)=>{ const vale=r.teto*ind.peso*f[1]/10000;
+            h+='<tr><td style="padding:6px 12px;border:1px solid #e2e8f0">'+(ind.entrada==='idt'?'≤':'≥')+' <input type="text" inputmode="decimal" value="'+f[0]+'" onchange="rvSalvarRegra(\''+regra.id+'\',\'indicadores.'+i+'.faixas.'+j+'.0\',parseFloat(this.value.replace(\',\',\'.\'))||0)" style="width:56px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"> '+unid+(f[1]===110?' ⭐ super meta':'')+'</td><td style="padding:6px 12px;border:1px solid #e2e8f0"><input type="text" inputmode="decimal" value="'+f[1]+'" onchange="rvSalvarRegra(\''+regra.id+'\',\'indicadores.'+i+'.faixas.'+j+'.1\',parseFloat(this.value.replace(\',\',\'.\'))||0)" style="width:56px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:7px;text-align:right">% do peso</td><td style="padding:6px 12px;border:1px solid #e2e8f0;font-weight:700">'+brl(vale)+'</td></tr>'; });
           h+='</tbody></table></div>';
         });
         (r.detratores||[]).forEach((d,i)=>{ h+='<div style="margin-top:10px;font-size:13px">⚠️ '+d.label+': desconta R$ <input type="text" inputmode="decimal" value="'+d.valor+'" onchange="rvSalvarRegra(\''+regra.id+'\',\'detratores.'+i+'.valor\',parseFloat(this.value.replace(\',\',\'.\'))||0)" style="width:70px;padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></div>'; });
         h+='</details>';
-        // tabela nome a nome estilo relatorio principal
-        const cols=['Chapa','Nome','Evento','Valor a Receber','Filial','Cargo','Teto Máximo'].concat(r.indicadores.map(i=>i.label)).concat(['Perdeu em']);
+        const cols=['Chapa','Nome','Evento','Valor a Receber','Filial','Cargo','Teto Máximo'].concat(r.indicadores.filter(i=>i.peso>0).map(i=>i.label)).concat(['Perdeu em']);
         h+='<div style="overflow-x:auto;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 10px 10px"><table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff"><thead><tr>'+cols.map(x=>'<th style="text-align:left;padding:8px 10px;background:#1e3a5f;color:#fff;border-right:1px solid rgba(255,255,255,.15);text-transform:uppercase;font-size:10.5px;letter-spacing:.5px;white-space:nowrap">'+x+'</th>').join('')+'</tr></thead><tbody>';
         const lista=(regra.instrutores||[]).filter(ins=>!regra.filiais||ins[2]===(dados.filial||regra.filiais[0][0]));
         lista.forEach((ins,idx)=>{
           h+='<tr style="background:'+(idx%2?'#f8fafc':'#fff')+'"><td style="padding:8px 10px;border-bottom:1px solid #eef2f7;border-right:1px solid #eef2f7;font-variant-numeric:tabular-nums">'+ins[0]+'</td><td style="padding:8px 10px;border-bottom:1px solid #eef2f7;border-right:1px solid #eef2f7;font-weight:600;white-space:nowrap">'+esc(ins[1])+'</td><td style="padding:8px 10px;border-bottom:1px solid #eef2f7;border-right:1px solid #eef2f7">C016</td><td style="padding:8px 10px;border-bottom:1px solid #eef2f7;border-right:1px solid #eef2f7;font-weight:800;color:#0b1f3a;font-variant-numeric:tabular-nums;white-space:nowrap">'+brl(c.total)+'</td><td style="padding:8px 10px;border-bottom:1px solid #eef2f7;border-right:1px solid #eef2f7;white-space:nowrap">'+esc(ins[2])+'</td><td style="padding:8px 10px;border-bottom:1px solid #eef2f7;border-right:1px solid #eef2f7;white-space:nowrap">'+esc(ins[3])+'</td><td style="padding:8px 10px;border-bottom:1px solid #eef2f7;border-right:1px solid #eef2f7;font-variant-numeric:tabular-nums;white-space:nowrap">'+brl(r.teto)+'</td>';
-          r.indicadores.forEach((ind,i)=>{ const d=c.det[i]; h+='<td style="padding:8px 10px;border-bottom:1px solid #eef2f7;border-right:1px solid #eef2f7;text-align:center;font-variant-numeric:tabular-nums">'+(d.fator===110?'<span class="pill amber">⭐ '+d.pct+'%</span>':d.pct+'%')+'</td>'; });
+          r.indicadores.forEach((ind,i)=>{ if(ind.peso===0) return; const d=c.det[i]; h+='<td style="padding:8px 10px;border-bottom:1px solid #eef2f7;border-right:1px solid #eef2f7;text-align:center;font-variant-numeric:tabular-nums">'+(d.fator===110?'<span class="pill amber">⭐ '+d.pct+'%</span>':d.pct+'%')+'</td>'; });
           h+='<td style="padding:8px 10px;border-bottom:1px solid #eef2f7;color:#991b1b;font-size:12px">'+(perdas.length?perdas.join('<br>'):'<span style="color:#15803d;font-weight:700">nada — teto cheio ✔</span>')+'</td></tr>';
         });
         h+='</tbody></table></div>';
       });
-      h+='<p class="small muted" style="margin-top:12px">Visual no padrão do Relatório Principal da planilha RV. Tetos e chapas lidos da planilha de novembro.</p></div>';
+      h+='<p class="small muted" style="margin-top:12px">Regras lidas aba a aba da planilha RV de novembro + e-mail MMI de 28/12. Confira Bracell (Gobrax 44% + Produtividade 44%) e Aracruz (Produtividade 77% + App 33% − detratores).</p></div>';
       return h;
     }
     function renderFerias() {
