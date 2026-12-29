@@ -1847,11 +1847,10 @@
           </div>
           <div class="tbl-wrap">
             <table class="compact">
-              <thead><tr><th>ID</th><th>Frente / No Planejamento</th><th>Próximo Marco</th><th>Dono / Dependência</th><th>Data / Fluig</th><th>Status / Aprov.</th><th>Ações</th></tr></thead>
+              <thead><tr><th>Frente / No Planejamento</th><th>Próximo Marco</th><th>Dono / Dependência</th><th>Data / Fluig</th><th>Status / Aprov.</th><th>Ações</th></tr></thead>
               <tbody>
                 ${STATE.projects.map((p) => `
                   <tr>
-                    <td class="mono" style="white-space:nowrap;">${esc(p.id)}</td>
                     <td style="min-width:220px;max-width:340px;"><div style="font-weight:800;color:#0a2540;font-size:14px">${esc(p.front)}</div><div class="small" style="color:#475569;line-height:1.5;margin-top:3px">${esc(p.currentPlan)}</div></td>
                     <td style="min-width:150px;max-width:220px;">${esc(p.milestone)}</td>
                     <td style="min-width:120px;max-width:175px;"><div>${esc(p.owner)}</div><div class="small" style="color:#64748b">${esc(p.dependency)}</div></td>
