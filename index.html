@@ -1264,7 +1264,7 @@
       d.style.cssText='position:fixed;z-index:400;width:310px;background:linear-gradient(160deg,#071a33,#0b3b8f);border-radius:18px;box-shadow:0 24px 60px rgba(7,26,51,.45);border:1px solid rgba(56,189,248,.45);padding:16px;pointer-events:none;animation:fadeIn .15s ease;color:#fff';
       d.innerHTML='<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">'
         +(ins.photo?'<img src="'+ins.photo+'" style="width:52px;height:52px;border-radius:14px;object-fit:cover">':'<span style="width:52px;height:52px;border-radius:14px;background:#0b1f3a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800">'+initials(ins.name)+'</span>')
-        +'<div style="min-width:0"><div style="font-weight:800;font-size:15px;color:#fff;line-height:1.2">'+esc(ins.name)+'</div><div class="small muted">'+esc(ins.type||'')+(ins.branch?' · '+esc(ins.branch):'')+'</div></div></div>'
+        +'<div style="min-width:0"><div style="font-weight:800;font-size:15px;color:#fff;line-height:1.2">'+esc(ins.name)+'</div><div class="small" style="color:#bfdbfe">'+esc(ins.type||'')+(ins.branch?' · '+esc(ins.branch):'')+'</div></div></div>'
         +linha('Hoje',rec?rec.activity:'Sem lançamento')
         +linha('Carro / Paytrack',rec?((rec.car==='Sim'?'🚗 Carro':'Sem carro')+' · '+(rec.paytrack==='Sim'?'📍 Paytrack':'Sem Paytrack')):'')
         +linha('Observação',rec?rec.notes:'')
