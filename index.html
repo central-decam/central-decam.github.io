@@ -1064,10 +1064,6 @@
             <select class="select" id="fOwner"><option value="ALL">Todos responsáveis</option>${owners.map((o) => `<option ${filters.owner===o?'selected':''}>${esc(o)}</option>`).join('')}</select>
             <select class="select" id="fPrio"><option value="ALL">Todas prioridades</option>${PRIORITIES.map((p) => `<option ${filters.priority===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
           </div>
-          <div class="seg-sw">
-            <button type="button" class="${demandView==='table'?'active':''}" data-dview="table">Lista</button>
-            <button type="button" class="${demandView==='kanban'?'active':''}" data-dview="kanban">Kanban (9 status)</button>
-          </div>
         </div>`;
 
       const body = false
