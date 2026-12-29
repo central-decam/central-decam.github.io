@@ -1102,7 +1102,7 @@
         : `<div class="tbl-wrap">
             <table>
               <thead>
-                <tr><th style="width:34px"></th><th>Assunto / Origem</th><th>Unidade / Seg.</th><th>Responsável</th><th>Status</th><th>Inserida · Prazo · Revisão</th><th>Próxima Ação</th><th>Ações</th></tr>
+                <tr><th style="width:34px"></th><th>Assunto / Origem</th><th>Unidade / Seg.</th><th>Responsável</th><th>Status</th><th>Prazo</th><th>Próxima Ação</th><th>Ações</th></tr>
               </thead>
               <tbody>
                 ${rows.length ? rows.map((d) => `
@@ -1119,11 +1119,7 @@
                         ${STATUSES.map((s) => `<option ${d.status===s?'selected':''}>${esc(s)}</option>`).join('')}
                       </select>
                     </td>
-                    <td style="white-space:nowrap;">
-                      <div class="small dim">Inserida: ${fmtDate((d.createdAt||'').slice(0,10))}</div>
-                      <div style="${isOverdue(d)?'color:#be123c;font-weight:700;':''}">Prazo: <input type="date" class="input" style="padding:3px 6px;font-size:12px;width:140px" value="${esc(d.dueDate||'')}" data-field="dueDate" data-id="${d.id}">${isOverdue(d)?' (atrasada)':''}</div>
-                      <div class="small dim">Revisão: <input type="date" class="input" style="padding:3px 6px;font-size:12px;width:140px" value="${esc(d.reviewDate||'')}" data-field="reviewDate" data-id="${d.id}"></div>
-                    </td>
+                    <td style="white-space:nowrap;"><input type="date" class="input" style="padding:3px 6px;font-size:12px;width:140px" value="${esc(d.dueDate||'')}" data-field="dueDate" data-id="${d.id}">${isOverdue(d)?'<div style="color:#be123c;font-weight:700;font-size:11px">atrasada</div>':''}<div class="small dim" title="Data em que o e-mail que gerou esta demanda entrou na Central">chegou em ${fmtDate((d.createdAt||'').slice(0,10))}</div></td>
                     <td style="max-width:240px;">
                       <div>${esc(d.nextAction)}</div>
                       ${safeHref(d.evidenceUrl) ? `<a class="link-ext" href="${esc(safeHref(d.evidenceUrl))}" target="_blank" rel="noopener">Evidência ↗</a>` : ''}
