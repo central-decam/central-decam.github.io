@@ -643,6 +643,32 @@
     @keyframes wheelSpin{to{transform:rotate(360deg)}}
     @media (prefers-reduced-motion:reduce){.sb-truck .truck,.sb-truck .asphalt,.sb-truck .wheel{animation:none}.sb-truck .truck{left:40%}}
     /* ===== /Cockpit DECAM ===== */
+
+    /* ===== Design System DECAM Azul (29/12/2026) ===== */
+    :root{--bg:#f8fafc;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--brand:#0b1f3a;--royal:#2563eb}
+    body{background:var(--bg)}
+    .sidebar{width:240px;background:#0b192c}
+    .card,.kpi{border:1px solid #e2e8f0;box-shadow:0 1px 2px rgba(15,23,42,.04);border-radius:14px;background:#fff}
+    .card:hover,.kpi:hover{box-shadow:0 4px 16px rgba(15,23,42,.07)}
+    .btn.primary{background:#2563eb;box-shadow:0 1px 3px rgba(37,99,235,.35)}
+    .btn.primary:hover{background:#1d4ed8;box-shadow:0 4px 14px rgba(37,99,235,.35)}
+    .micro{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;color:#94a3b8}
+    .bento{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+    .bento .span8{grid-column:span 8}.bento .span4{grid-column:span 4}.bento .span7{grid-column:span 7}.bento .span5{grid-column:span 5}.bento .span12{grid-column:span 12}
+    @media(max-width:1100px){.bento>*{grid-column:span 12!important}}
+    .spec-row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;cursor:pointer;transition:background .15s}
+    .spec-row:hover{background:#f8fafc}
+    .spec-row+.spec-row{border-top:1px solid #f1f5f9}
+    .bar{height:5px;border-radius:99px;background:#f1f5f9;overflow:hidden;display:flex}
+    .bar i{display:block;height:100%}
+    .drawer{position:fixed;top:0;right:0;height:100vh;width:min(400px,92vw);background:#fff;z-index:180;box-shadow:-18px 0 44px rgba(15,23,42,.16);transform:translateX(105%);transition:transform .28s cubic-bezier(.22,1,.36,1);overflow:auto;padding:22px}
+    .drawer.open{transform:none}
+    .drawer-bg{position:fixed;inset:0;background:rgba(15,23,42,.4);backdrop-filter:blur(3px);z-index:170;opacity:0;pointer-events:none;transition:opacity .25s}
+    .drawer-bg.open{opacity:1;pointer-events:auto}
+    .seg{display:inline-flex;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:3px}
+    .seg button{border:none;background:transparent;padding:4px 12px;border-radius:8px;font-size:12.5px;font-weight:600;color:#64748b;transition:all .15s}
+    .seg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+    /* ===== /Design System ===== */
   </style>
 </head>
 <body>
@@ -690,6 +716,9 @@
     </div>
   </div>
 
+
+  <div class="drawer-bg" id="drawerBg" onclick="fecharDrawer()"></div>
+  <aside class="drawer" id="drawer"></aside>
   <!-- CRUD Modal -->
   <div class="modal-bg" id="modalBg">
     <div class="modal" role="dialog" aria-modal="true">
@@ -1066,6 +1095,22 @@
         </div>`;
     }
 
+
+    function abrirDrawer(html){ $('drawer').innerHTML=html; $('drawer').classList.add('open'); $('drawerBg').classList.add('open'); }
+    function fecharDrawer(){ $('drawer').classList.remove('open'); $('drawerBg').classList.remove('open'); }
+    function drawerInstrutor(nome){
+      const ins=(STATE.instructors||[]).find(i=>i.name===nome); if(!ins) return;
+      const hoje=todayStr(); const rec=(STATE.teamDays||[]).find(d=>d.instructor===nome&&d.date===hoje);
+      const hist=(STATE.teamDays||[]).filter(d=>d.instructor===nome&&d.date<=hoje).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+      abrirDrawer('<div style="display:flex;justify-content:space-between;align-items:start"><div class="micro">Instrutor especialista</div><button class="btn sm" onclick="fecharDrawer()">✕</button></div>'
+      +'<div style="display:flex;gap:14px;align-items:center;margin:14px 0">'+(ins.photo?'<img src="'+ins.photo+'" style="width:56px;height:56px;border-radius:16px;object-fit:cover">':'<span style="width:56px;height:56px;border-radius:16px;background:#0b1f3a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:18px">'+initials(ins.name)+'</span>')
+      +'<div><div style="font-size:18px;font-weight:700;letter-spacing:-.01em">'+esc(ins.name)+'</div><div class="small muted">'+esc(ins.type||'')+' · '+esc(ins.branch||'')+'</div></div></div>'
+      +'<div class="card" style="padding:14px"><div class="micro">Hoje</div><div style="font-weight:700;margin-top:4px">'+esc(rec?rec.activity:'Sem lançamento')+(rec&&rec.car==='Sim'?' 🚗':'')+(rec&&rec.paytrack==='Sim'?' 📍':'')+'</div>'+(rec&&rec.notes?'<div class="small muted">'+esc(rec.notes)+'</div>':'')+'</div>'
+      +(ins.vacation?'<div class="card" style="padding:14px;margin-top:12px"><div class="micro">🏝️ Férias</div><div style="font-weight:600;margin-top:4px">'+esc(ins.vacation)+(ins.vacationConfirmed==='Sim'?' ✅ Confirmada':'')+'</div></div>':'')
+      +'<div class="micro" style="margin:18px 0 8px">Últimos lançamentos</div>'+hist.map(d=>'<div style="display:flex;justify-content:space-between;padding:8px 2px;border-top:1px solid #f1f5f9;font-size:13px"><span>'+esc(d.activity)+'</span><span class="muted">'+fmtDate(d.date)+'</span></div>').join('')
+      +'<button class="btn primary" style="width:100%;margin-top:18px" onclick="fecharDrawer();TAB=\'equipe\';render()">Abrir agenda completa</button>');
+    }
+
     function renderOverview(m) {
       const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
       const decisionsOpen = STATE.decisions.filter((x) => x.status !== 'Definido').length;
@@ -1076,6 +1121,24 @@
       const upcoming = STATE.demands
         .filter((d) => d.status !== 'Concluído' && d.status !== 'Cancelado')
         .sort((a,b) => (a.dueDate||'9999').localeCompare(b.dueDate||'9999')).slice(0,5);
+      const td=todayStr();
+      const specs=(STATE.instructors||[]).filter(i=>i.type==='Especialista DECAM'&&i.status!=='Inativo');
+      const dm2={};(STATE.teamDays||[]).forEach(d=>{dm2[d.instructor+'|'+d.date]=d;});
+      const ano=new Date().getFullYear();
+      const cont=(nome,pred)=> (STATE.teamDays||[]).filter(d=>d.instructor===nome&&d.date.startsWith(ano)&&pred(String(d.activity||'').trim().toUpperCase())).length;
+      const specHtml=specs.map(ins=>{
+        const r=dm2[ins.name+'|'+td]; const act=r?r.activity:'Sem lançamento';
+        const ferias=/F[ÉE]RIAS/i.test(act), folga=/FOLGA|DSR/i.test(act), decam=/DECAM/i.test(act);
+        const cor=ferias?'#f59e0b':(folga?'#94a3b8':(decam?'#2563eb':'#22c55e'));
+        const d=cont(ins.name,a=>a==='DECAM'), f=cont(ins.name,a=>a==='FOLGA'||a==='FOLGAS');
+        const tot=Math.max(1,d+f);
+        return '<div class="spec-row" onclick="drawerInstrutor(\''+esc(ins.name).replace(/'/g,"\\'")+'\')">'
+          +(ins.photo?'<img src="'+ins.photo+'" style="width:40px;height:40px;border-radius:12px;object-fit:cover">':'<span style="width:40px;height:40px;border-radius:12px;background:#0b1f3a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">'+initials(ins.name)+'</span>')
+          +'<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px;display:flex;align-items:center;gap:7px"><span style="width:8px;height:8px;border-radius:50%;background:'+cor+';box-shadow:0 0 0 3px '+cor+'22"></span>'+esc(ins.name.split(' ')[0])+' <span class="muted" style="font-weight:500">'+esc(ins.name.split(' ').slice(1,2).join(' '))+'</span></div>'
+          +'<div class="small muted">'+(ferias?'🏝️ ':'')+esc(act)+(r&&r.car==='Sim'?' · 🚗 carro':'')+(r&&r.paytrack==='Sim'?' · 📍 Paytrack':'')+'</div></div>'
+          +'<div style="width:130px"><div class="bar"><i style="width:'+(d/tot*100)+'%;background:#2563eb"></i><i style="width:'+(f/tot*100)+'%;background:#5eead4"></i></div><div class="small muted" style="margin-top:4px;font-variant-numeric:tabular-nums">DECAM '+d+' · Folgas '+f+'</div></div></div>';
+      }).join('');
+      const pct=m.openD.length+ m.closedD.length? Math.round(m.closedD.length/(m.openD.length+m.closedD.length)*100):0;
       return `
         <div class="space-y">
           ${demoBanner()}
@@ -1083,21 +1146,23 @@
             <div><strong>${attention.length ? 'Precisa de você hoje:' : 'Tudo sob controle hoje.'}</strong> ${attention.length ? esc(attention.join(', ')) + '.' : 'Nenhuma demanda vencida ou decisão pendente.'}</div>
             <button type="button" class="btn sm" data-goto="demands">Ver demandas →</button>
           </div>
-          <div class="grid-4">
-            <div class="kpi"><div class="kpi-line ${m.overdueD.length ? 'rose' : 'blue'}"></div><div class="kpi-label">Demandas abertas</div><div class="kpi-val">${m.openD.length}</div><div class="kpi-sub">${plural(m.overdueD.length,'vencida','vencidas')} · ${m.waitingD.length} aguardando terceiros</div></div>
-            ${(()=>{const td=todayStr();const specs=(STATE.instructors||[]).filter(i=>i.type==='Especialista DECAM'&&i.status!=='Inativo');const dm2={};(STATE.teamDays||[]).forEach(d=>{dm2[d.instructor+'|'+d.date]=d;});const campo=specs.filter(i=>{const r=dm2[i.name+'|'+td];return r&&!/DECAM|FOLGA|DSR|F[ÉE]RIAS/i.test(r.activity);}).length;const dec=specs.filter(i=>{const r=dm2[i.name+'|'+td];return r&&/DECAM/i.test(r.activity);}).length;const fol=specs.length-campo-dec;return '<div class="kpi"><div class="kpi-line blue"></div><div class="kpi-label">Equipe hoje</div><div class="kpi-val">'+campo+' em campo</div><div class="kpi-sub">'+dec+' no DECAM · '+fol+' folga/DSR/férias</div></div>';})()}
-            <div class="kpi"><div class="kpi-line green"></div><div class="kpi-label">Instrutores cadastrados</div><div class="kpi-val">${(STATE.instructors||[]).length}</div><div class="kpi-sub">${(STATE.instructors||[]).filter(i=>i.type==='Especialista DECAM').length} especialistas DECAM</div></div>
-            <div class="kpi"><div class="kpi-line violet"></div><div class="kpi-label">Demandas concluídas</div><div class="kpi-val">${m.closedD.length}</div><div class="kpi-sub">de ${STATE.demands.length} no total</div></div>
-          </div>
-          <div class="grid-2">
-            <div class="card"><div class="card-head"><div><h3>Próximos prazos</h3><p>Demandas abertas em ordem de vencimento</p></div><button type="button" class="btn sm" data-goto="demands">Abrir fila →</button></div>
-              ${upcoming.length ? upcoming.map((d)=>`<div class="ritual-item" style="justify-content:space-between;align-items:center;margin-top:8px;"><div style="min-width:0;"><div style="font-size:13.5px;font-weight:600;color:#1e293b;">${esc(d.subject||d.title||'')}</div><div class="small muted">${esc(d.owner)} · ${esc(d.status)}</div></div><div style="white-space:nowrap;"><span class="pill ${d.dueDate&&isOverdue(d)?'rose':prioTone(d.priority)}">${d.dueDate?fmtDate(d.dueDate):'sem prazo'}</span></div></div>`).join('') : '<div class="empty">Nenhuma demanda aberta.</div>'}
+          <div class="bento">
+            <div class="card span8" style="padding:20px">
+              <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="micro">Operação hoje</div><h3 style="margin:4px 0 0;font-size:18px;letter-spacing:-.01em">Especialistas em campo — ${fmtDate(td)}</h3></div><button type="button" class="btn sm" data-goto="equipe">Agenda completa →</button></div>
+              <div style="margin-top:10px">${specHtml}</div>
             </div>
-            <div class="card"><div class="card-head"><div><h3>Ações rápidas</h3><p>Os caminhos que você mais usa</p></div></div>
+            <div class="span4" style="display:grid;gap:20px">
+              <div class="card" style="padding:20px;cursor:pointer" data-goto="demands"><div class="micro">Demandas abertas</div><div style="font-size:38px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1">${m.openD.length}</div><div class="small muted">${plural(m.overdueD.length,'vencida','vencidas')} · ${m.waitingD.length} aguardando terceiros</div><div class="bar" style="margin-top:12px"><i style="width:${pct}%;background:#2563eb"></i></div><div class="small muted" style="margin-top:6px">${pct}% concluídas (${m.closedD.length} de ${STATE.demands.length})</div></div>
+              <div class="card" style="padding:20px;cursor:pointer" data-goto="equipe"><div class="micro">Instrutores cadastrados</div><div style="font-size:38px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1">${(STATE.instructors||[]).length}</div><div class="small muted">${specs.length} especialistas DECAM · ${(STATE.instructors||[]).length-specs.length} gerais/multiplicadores</div></div>
+            </div>
+            <div class="card span7" style="padding:20px"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="micro">Fila</div><h3 style="margin:4px 0 0;font-size:16px">Próximos prazos</h3></div><button type="button" class="btn sm" data-goto="demands">Abrir fila →</button></div>
+              <div style="margin-top:8px">${upcoming.length ? upcoming.map((d)=>`<div class="spec-row" data-goto="demands"><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.subject||d.title||'')}</div><div class="small muted">${esc(d.owner)} · ${esc(d.status)}</div></div><span class="pill ${d.dueDate&&isOverdue(d)?'rose':prioTone(d.priority)}">${d.dueDate?fmtDate(d.dueDate):'sem prazo'}</span></div>`).join('') : '<div class="empty">Nenhuma demanda aberta.</div>'}</div>
+            </div>
+            <div class="card span5" style="padding:20px"><div class="micro">Atalhos</div><h3 style="margin:4px 0 12px;font-size:16px">Ações rápidas</h3>
               <div class="space-y" style="gap:8px;">
-                <button type="button" class="btn" data-add="demands" style="justify-content:flex-start;">+ Nova demanda</button>
-                <button type="button" class="btn" data-goto="equipe" style="justify-content:flex-start;">Ver agenda dos instrutores</button>
-                <button type="button" class="btn" data-goto="projects" style="justify-content:flex-start;">Abrir projetos 2027</button>
+                <button type="button" class="btn primary" data-add="demands" style="justify-content:flex-start;">+ Nova demanda</button>
+                <button type="button" class="btn" data-goto="ferias" style="justify-content:flex-start;">🏝️ Férias dos instrutores</button>
+                <button type="button" class="btn" data-goto="projects" style="justify-content:flex-start;">Projetos 2027</button>
                 <button type="button" class="btn" data-goto="governance" style="justify-content:flex-start;">Decisões e atas</button>
               </div>
             </div>
