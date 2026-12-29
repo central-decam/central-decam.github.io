@@ -1294,11 +1294,23 @@
         + '<details class="card" '+(equipeAgendaOpen?'open ':'')+'ontoggle="equipeAgendaOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">Agenda do mês — '+monthName+'</summary>'
         + '<div style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0"><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,-1);render()">‹ Mês anterior</button><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,1);render()">Próximo mês ›</button></div>'
         + '<div class="small muted" style="margin-bottom:8px">Clique numa célula para lançar/editar. 🚗 carro agendado · 📍 Paytrack · 🎉 feriado (passe o mouse para ver qual) · DSR sábado/domingo.</div>'+grid+'</details>'
-        + (()=>{ const comFerias=instructors.filter(i=>i.vacation); const key=i=>{const m=String(i.vacation).match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?m[3]+m[2]+m[1]:'9999';};
-            const ord=comFerias.slice().sort((a,b)=>key(a).localeCompare(key(b)));
-            return '<details class="card" open><summary style="cursor:pointer;font-weight:700;font-size:16px">🏝️ Férias dos instrutores — gerais e especialistas ('+comFerias.length+')</summary>'
-            +'<p class="small muted" style="margin:8px 0">Ordenado pela primeira data. Use para programar o instrutor matriz de apoio.</p>'
-            +'<div style="display:grid;gap:6px">'+ord.map(i=>'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px 12px;font-size:13px"><b style="color:#2a0a4a;min-width:220px">'+esc(i.name)+'</b><span class="pill '+(i.type==='Especialista DECAM'?'violet':'blue')+'">'+esc(i.type||'')+'</span><span class="muted">'+esc(i.branch||'')+'</span><span style="margin-left:auto;font-weight:700;color:#9a3412">🏝️ '+esc(i.vacation)+'</span></div>').join('')+'</div></details>'; })()
+        + (()=>{ const meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+            const porMes={}; const semData=[];
+            instructors.filter(i=>i.vacation).forEach(i=>{
+              const v=String(i.vacation); const achou=new Set();
+              (v.match(/\d{2}\/(\d{2})\/\d{4}/g)||[]).forEach(d=>achou.add(+d.slice(3,5)));
+              meses.forEach((mn,idx)=>{ if(new RegExp(mn,'i').test(v)) achou.add(idx+1); });
+              if(/ENTRESAFRA/i.test(v)) achou.add(0);
+              if(!achou.size){ semData.push(i); return; }
+              achou.forEach(m=>{ (porMes[m]=porMes[m]||[]).push(i); });
+            });
+            const linha=i=>'<tr><td style="padding:7px 10px;font-weight:600;color:#2a0a4a">'+esc(i.name)+'</td><td style="padding:7px 10px"><span class="pill '+(i.type==='Especialista DECAM'?'violet':'blue')+'">'+esc(i.type||'')+'</span></td><td style="padding:7px 10px;color:#475569">'+esc(i.branch||'')+'</td><td style="padding:7px 10px;color:#9a3412;font-weight:600">🏝️ '+esc(i.vacation)+'</td></tr>';
+            const bloco=(titulo,lista)=>lista&&lista.length?'<div style="margin-top:14px"><div style="font-weight:800;color:#3b1470;text-transform:uppercase;font-size:12px;letter-spacing:.6px;margin-bottom:6px">'+titulo+' ('+lista.length+')</div><div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff"><thead><tr><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Instrutor</th><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Tipo</th><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Filial</th><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Férias</th></tr></thead><tbody>'+lista.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(linha).join('')+'</tbody></table></div></div>':'';
+            let h='<details class="card" open><summary style="cursor:pointer;font-weight:700;font-size:16px">🏝️ Férias dos instrutores — por mês</summary><p class="small muted" style="margin:8px 0 0">Gerais e especialistas juntos, mês a mês, para programar o apoio do instrutor matriz.</p>';
+            h+=bloco('Entressafra (Sucro)',porMes[0]);
+            meses.forEach((mn,idx)=>{ h+=bloco(mn,porMes[idx+1]); });
+            h+=bloco('Sem data definida',semData);
+            return h+'</details>'; })()
         + '<details class="card" '+(cadOpen?'open ':'')+'ontoggle="cadOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">📁 Cadastro de instrutores — consulta ('+instructors.length+')</summary><div class="card-head" style="margin-top:10px"><h3>Todos os instrutores</h3><button class="btn primary sm" onclick="editEquipe(\'instructors\',\'\')">+ Novo instrutor</button></div>'
         + filterBar+rows+'</details>'
         + '</div>';
