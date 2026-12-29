@@ -969,8 +969,8 @@
       if (m.dueTodayD.length) attention.push(plural(m.dueTodayD.length, 'vencendo hoje', 'vencendo hoje'));
       if (decisionsOpen) attention.push(plural(decisionsOpen, 'decisão aguardando validação', 'decisões aguardando validação'));
       const upcoming = STATE.demands
-        .filter((d) => d.dueDate && d.status !== 'Concluído' && d.status !== 'Cancelado')
-        .sort((a,b) => a.dueDate.localeCompare(b.dueDate)).slice(0,5);
+        .filter((d) => d.status !== 'Concluído' && d.status !== 'Cancelado')
+        .sort((a,b) => (a.dueDate||'9999').localeCompare(b.dueDate||'9999')).slice(0,5);
       return `
         <div class="space-y">
           ${demoBanner()}
@@ -980,18 +980,18 @@
           </div>
           <div class="grid-4">
             <div class="kpi"><div class="kpi-line ${m.overdueD.length ? 'rose' : 'blue'}"></div><div class="kpi-label">Demandas abertas</div><div class="kpi-val">${m.openD.length}</div><div class="kpi-sub">${plural(m.overdueD.length,'vencida','vencidas')} · ${m.waitingD.length} aguardando terceiros</div></div>
-            <div class="kpi"><div class="kpi-line ${m.agImp ? 'amber' : 'blue'}"></div><div class="kpi-label">Agenda de instrutores</div><div class="kpi-val">${m.agProg}</div><div class="kpi-sub">${plural(m.agProg,'programada','programadas')} · ${plural(m.agImp,'impedida','impedidas')}</div></div>
-            <div class="kpi"><div class="kpi-line green"></div><div class="kpi-label">Eficiência</div><div class="kpi-val">${STATE.efficiency.length}</div><div class="kpi-sub">${plural(STATE.efficiency.length,'caso','casos')} em acompanhamento 15/30d</div></div>
-            <div class="kpi"><div class="kpi-line violet"></div><div class="kpi-label">RDI médio</div><div class="kpi-val">${m.rdiAvg !== null ? `${String(m.rdiAvg).replace('.', ',')}%` : '—'}</div><div class="kpi-sub">adesão das unidades no período</div></div>
+            ${(()=>{const td=todayStr();const specs=(STATE.instructors||[]).filter(i=>i.type==='Especialista DECAM'&&i.status!=='Inativo');const dm2={};(STATE.teamDays||[]).forEach(d=>{dm2[d.instructor+'|'+d.date]=d;});const campo=specs.filter(i=>{const r=dm2[i.name+'|'+td];return r&&!/DECAM|FOLGA|DSR|F[ÉE]RIAS/i.test(r.activity);}).length;const dec=specs.filter(i=>{const r=dm2[i.name+'|'+td];return r&&/DECAM/i.test(r.activity);}).length;const fol=specs.length-campo-dec;return '<div class="kpi"><div class="kpi-line blue"></div><div class="kpi-label">Equipe hoje</div><div class="kpi-val">'+campo+' em campo</div><div class="kpi-sub">'+dec+' no DECAM · '+fol+' folga/DSR/férias</div></div>';})()}
+            <div class="kpi"><div class="kpi-line green"></div><div class="kpi-label">Instrutores cadastrados</div><div class="kpi-val">${(STATE.instructors||[]).length}</div><div class="kpi-sub">${(STATE.instructors||[]).filter(i=>i.type==='Especialista DECAM').length} especialistas DECAM</div></div>
+            <div class="kpi"><div class="kpi-line violet"></div><div class="kpi-label">Demandas concluídas</div><div class="kpi-val">${m.closedD.length}</div><div class="kpi-sub">de ${STATE.demands.length} no total</div></div>
           </div>
           <div class="grid-2">
             <div class="card"><div class="card-head"><div><h3>Próximos prazos</h3><p>Demandas abertas em ordem de vencimento</p></div><button type="button" class="btn sm" data-goto="demands">Abrir fila →</button></div>
-              ${upcoming.length ? upcoming.map((d)=>`<div class="ritual-item" style="justify-content:space-between;align-items:center;margin-top:8px;"><div style="min-width:0;"><div style="font-size:13.5px;font-weight:600;color:#17194d;">${esc(d.subject||d.title||'')}</div><div class="small muted">${esc(d.owner)} · ${esc(d.status)}</div></div><div style="white-space:nowrap;"><span class="pill ${isOverdue(d)?'rose':prioTone(d.priority)}">${fmtDate(d.dueDate)}</span></div></div>`).join('') : '<div class="empty">Nenhum prazo aberto.</div>'}
+              ${upcoming.length ? upcoming.map((d)=>`<div class="ritual-item" style="justify-content:space-between;align-items:center;margin-top:8px;"><div style="min-width:0;"><div style="font-size:13.5px;font-weight:600;color:#17194d;">${esc(d.subject||d.title||'')}</div><div class="small muted">${esc(d.owner)} · ${esc(d.status)}</div></div><div style="white-space:nowrap;"><span class="pill ${d.dueDate&&isOverdue(d)?'rose':prioTone(d.priority)}">${d.dueDate?fmtDate(d.dueDate):'sem prazo'}</span></div></div>`).join('') : '<div class="empty">Nenhuma demanda aberta.</div>'}
             </div>
             <div class="card"><div class="card-head"><div><h3>Ações rápidas</h3><p>Os caminhos que você mais usa</p></div></div>
               <div class="space-y" style="gap:8px;">
                 <button type="button" class="btn" data-add="demands" style="justify-content:flex-start;">+ Nova demanda</button>
-                <button type="button" class="btn" data-goto="agenda" style="justify-content:flex-start;">Ver agenda dos instrutores</button>
+                <button type="button" class="btn" data-goto="equipe" style="justify-content:flex-start;">Ver agenda dos instrutores</button>
                 <button type="button" class="btn" data-goto="projects" style="justify-content:flex-start;">Abrir projetos 2027</button>
                 <button type="button" class="btn" data-goto="governance" style="justify-content:flex-start;">Decisões e atas</button>
               </div>
