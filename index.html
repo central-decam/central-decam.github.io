@@ -910,9 +910,7 @@
       else if (TAB === 'rdi') acts += `<button type="button" class="btn primary" data-add="rdi">+ Lançar RDI</button><a class="btn" href="api/export/rdi.csv">CSV</a>`;
       else if (TAB === 'projects') acts += `<button type="button" class="btn primary" data-add="projects">+ Nova frente</button><a class="btn" href="api/export/projects.csv">CSV</a>`;
       else if (TAB === 'governance') acts += `<button type="button" class="btn primary" data-add="meetings">+ Nova ata</button><a class="btn" href="api/export/meetings.csv">CSV</a>`;
-      else acts += `<button type="button" class="btn primary" data-add="demands">+ Nova demanda</button>`;
-      acts += `<a class="btn" href="api/export.json" title="Baixar backup completo JSON">Backup</a>`;
-      if (CURRENT_USER?.role === 'admin') acts += `<button type="button" class="btn" id="clearTestBtn">Limpar testes</button>`;
+      if (TAB === 'demands') { acts += `<a class="btn" href="api/export.json" title="Baixar backup completo JSON">Backup</a>`; if (CURRENT_USER?.role === 'admin') acts += `<button type="button" class="btn" id="clearTestBtn">Limpar testes</button>`; }
       $('topActions').innerHTML = acts;
       $('topActions').querySelectorAll('[data-add]').forEach((b) => { b.onclick = () => openModal(b.dataset.add, null); });
       const clearBtn = $('clearTestBtn');
