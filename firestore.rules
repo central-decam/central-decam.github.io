@@ -11,6 +11,34 @@ service cloud.firestore {
     match /central/state {
       allow read, write: if equipe();
     }
+    // Remuneração: documentos separados do estado compartilhado.
+    function administradorRV() {
+      return request.auth != null && request.auth.token.email == 'pablofidelis@expressonepomuceno.com.br';
+    }
+    function arquivoRV(month) {
+      let d = request.resource.data;
+      return month.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+        && d.keys().hasOnly(['filename', 'file', 'size', 'sha256', 'uploadedAt', 'month'])
+        && d.keys().hasAll(['filename', 'file', 'size', 'sha256', 'uploadedAt', 'month'])
+        && d.month == month
+        && d.filename is string && d.filename.size() <= 255
+        && d.file is string && d.file.size() <= 800000
+        && d.size is int && d.size > 0 && d.size <= 600000
+        && d.sha256 is string && d.sha256.matches('^[0-9a-f]{64}$')
+        && d.uploadedAt is timestamp;
+    }
+    match /rvWorkbooks/{month} {
+      allow get, list: if administradorRV();
+      allow create, update: if administradorRV() && arquivoRV(month)
+        && request.resource.data.uploadedAt == request.time;
+      allow delete: if false;
+      match /versions/{digest} {
+        allow get, list: if administradorRV();
+        allow create, update: if administradorRV() && arquivoRV(month)
+          && request.resource.data.sha256 == digest;
+        allow delete: if false;
+      }
+    }
     match /public/agenda {
       allow read: if true;
       allow write: if equipe();
