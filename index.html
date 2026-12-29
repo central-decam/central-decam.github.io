@@ -728,6 +728,25 @@
     input,select{transition:all .25s ease-out}
     a,button,.btn{transition:all .25s ease-out}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  
+    /* === Sidebar viva === */
+    .sidebar{background:linear-gradient(180deg,#071a33 0%,#0b2a52 70%,#0d3263 100%)!important}
+    .sb-nav{padding:16px 12px!important;gap:4px!important}
+    .nav-group{font-size:10px!important;letter-spacing:.14em!important;color:rgba(147,197,253,.65)!important;padding:18px 14px 8px!important}
+    .nav-btn{position:relative;padding:12px 14px!important;border-radius:14px!important;font-size:13.5px!important;color:rgba(255,255,255,.72)!important;overflow:hidden;transition:all .3s cubic-bezier(.22,1,.36,1)!important}
+    .nav-btn::before{content:'';position:absolute;left:0;top:20%;height:60%;width:3px;border-radius:99px;background:#38bdf8;transform:scaleY(0);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+    .nav-btn:hover{background:rgba(255,255,255,.08)!important;color:#fff!important;transform:translateX(4px)}
+    .nav-btn:hover svg{transform:scale(1.15) rotate(-4deg)}
+    .nav-btn:active{transform:translateX(4px) scale(.98)}
+    .nav-btn.active{background:linear-gradient(90deg,rgba(29,111,224,.45),rgba(56,189,248,.18))!important;color:#fff!important;font-weight:700!important;box-shadow:0 8px 24px rgba(29,111,224,.35)}
+    .nav-btn.active::before{transform:scaleY(1)}
+    .nav-btn-l svg{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+    .nav-badge{border-radius:999px!important;padding:2px 9px!important;font-weight:700}
+    #sbEquipeHoje{border-radius:18px!important;transition:all .3s cubic-bezier(.22,1,.36,1)}
+    #sbEquipeHoje:hover{background:rgba(255,255,255,.1)!important;transform:translateY(-2px)}
+    .brand img{transition:transform .4s cubic-bezier(.22,1,.36,1)}
+    .brand:hover img{transform:rotate(-6deg) scale(1.06)}
+    @media (prefers-reduced-motion:reduce){.nav-btn,.nav-btn-l svg{transition:none!important}}
   </style>
 </head>
 <body>
@@ -1059,7 +1078,7 @@
       }
       STATE = await api('api/state');
       const dt = STATE.meta?.updatedAt ? new Date(STATE.meta.updatedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
-      $('sbUpdated').innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px"></span>Atualizado em 29/12/2026 12:35';
+      $('sbUpdated').innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px"></span>Atualizado em 29/12/2026 12:38';
       render();
     }
 
