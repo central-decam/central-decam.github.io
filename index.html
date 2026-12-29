@@ -686,11 +686,20 @@
         </div>
       </div>
       <nav class="sb-nav" id="sbNav"></nav>
-      <div class="sb-truck"><div class="road"><div class="truck"><svg width="64" height="30" viewBox="0 0 64 30" fill="none"><rect x="2" y="4" width="34" height="16" rx="2" fill="#f26522"/><rect x="5" y="8" width="28" height="3" rx="1.5" fill="rgba(255,255,255,.85)"/><path d="M38 10h9l7 6v4H38z" fill="#0099cc"/><path d="M41 12h5l4 3.5H41z" fill="#dbeafe"/><rect x="2" y="20" width="52" height="2.5" fill="#e2e8f0"/><g class="wheel" style="transform-box:fill-box"><circle cx="12" cy="25" r="4" fill="#1e293b"/><circle cx="12" cy="25" r="1.6" fill="#cbd5e1"/></g><g class="wheel" style="transform-box:fill-box"><circle cx="28" cy="25" r="4" fill="#1e293b"/><circle cx="28" cy="25" r="1.6" fill="#cbd5e1"/></g><g class="wheel" style="transform-box:fill-box"><circle cx="47" cy="25" r="4" fill="#1e293b"/><circle cx="47" cy="25" r="1.6" fill="#cbd5e1"/></g></svg></div><div class="asphalt"></div></div><div class="cap">DECAM · Ensino · Controle · Assistência</div></div><div class="sb-foot">
-        <div class="sb-logos"><span style="color:#fff;font-weight:700;font-size:13px">Expresso Nepomuceno</span></div>
-        <div class="sb-meta" id="sbUpdated">Carregando...</div>
-        <div class="sb-meta" id="sbUser"></div>
-        <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="changePwBtn" style="flex:1;background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:7px 8px;font-size:12px;cursor:pointer">🔑 Trocar senha</button><button type="button" id="logoutBtn" style="flex:1;background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:7px 8px;font-size:12px;cursor:pointer">↩ Sair</button></div>
+      <div class="sb-truck"><div class="road"><div class="truck"><svg width="64" height="30" viewBox="0 0 64 30" fill="none"><rect x="2" y="4" width="34" height="16" rx="2" fill="#f26522"/><rect x="5" y="8" width="28" height="3" rx="1.5" fill="rgba(255,255,255,.85)"/><path d="M38 10h9l7 6v4H38z" fill="#0099cc"/><path d="M41 12h5l4 3.5H41z" fill="#dbeafe"/><rect x="2" y="20" width="52" height="2.5" fill="#e2e8f0"/><g class="wheel" style="transform-box:fill-box"><circle cx="12" cy="25" r="4" fill="#1e293b"/><circle cx="12" cy="25" r="1.6" fill="#cbd5e1"/></g><g class="wheel" style="transform-box:fill-box"><circle cx="28" cy="25" r="4" fill="#1e293b"/><circle cx="28" cy="25" r="1.6" fill="#cbd5e1"/></g><g class="wheel" style="transform-box:fill-box"><circle cx="47" cy="25" r="4" fill="#1e293b"/><circle cx="47" cy="25" r="1.6" fill="#cbd5e1"/></g></svg></div><div class="asphalt"></div></div><div class="cap">DECAM · Ensino · Controle · Assistência</div></div><div class="sb-foot" style="padding:14px">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:12px">
+          <span id="sbAvatar" style="width:34px;height:34px;flex:none;border-radius:10px;background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px">PF</span>
+          <div style="min-width:0;flex:1">
+            <div id="sbName" style="color:#fff;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+            <div class="sb-meta" id="sbUser" style="font-size:11px"></div>
+          </div>
+          <button type="button" id="logoutBtn" title="Sair" style="flex:none;width:30px;height:30px;border-radius:9px;background:transparent;border:1px solid rgba(255,255,255,.14);color:#cbd5e1;cursor:pointer;font-size:14px">↩</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:0 2px">
+          <span class="sb-meta" id="sbUpdated" style="font-size:11px">Carregando...</span>
+          <button type="button" id="changePwBtn" style="background:none;border:none;color:#93c5fd;font-size:11.5px;font-weight:600;cursor:pointer;padding:2px">Trocar senha</button>
+        </div>
+        <div style="text-align:center;color:rgba(255,255,255,.35);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-top:8px">Expresso Nepomuceno</div>
       </div>
     </aside>
 
@@ -980,7 +989,9 @@
       if (!CURRENT_USER) {
         const me = await api('api/auth/me');
         CURRENT_USER = me.user;
-        $('sbUser').textContent = `${CURRENT_USER.name} · ${CURRENT_USER.role === 'admin' ? 'acesso total' : 'acesso restrito'}`;
+        $('sbUser').textContent = CURRENT_USER.role === 'admin' ? 'Acesso total' : 'Acesso restrito';
+        $('sbName').textContent = CURRENT_USER.name;
+        $('sbAvatar').textContent = initials(CURRENT_USER.name);
         const allowed = CURRENT_USER.tabs || [];
         if (!allowed.includes('*') && !allowed.includes(TAB)) TAB = allowed[0] || 'overview';
       }
