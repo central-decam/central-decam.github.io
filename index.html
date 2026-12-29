@@ -1782,17 +1782,19 @@
       try {
         if (modalCtx.col==='teamDays' && payload.endDate && payload.endDate>payload.date) {
           const start=new Date(payload.date+'T12:00:00'), end=new Date(payload.endDate+'T12:00:00');
+          const state=await readState(); state.teamDays=Array.isArray(state.teamDays)?state.teamDays:[];
           let count=0;
           for(let d=new Date(start); d<=end; d.setDate(d.getDate()+1)){
             const wd=d.getDay(); if(wd===0||wd===6) continue;
-            const iso=d.toISOString().slice(0,10);
+            const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
             if(HOLIDAYS_2027[iso]) continue;
-            const existing=(STATE.teamDays||[]).find(x=>x.instructor===payload.instructor && x.date===iso);
             const rec={instructor:payload.instructor,date:iso,activity:payload.activity,car:payload.car,paytrack:payload.paytrack,notes:payload.notes||''};
-            if(existing) await api('api/teamDays/'+existing.id,{method:'PATCH',body:JSON.stringify(rec)});
-            else await api('api/teamDays',{method:'POST',body:JSON.stringify(rec)});
+            const existing=state.teamDays.find(x=>x.instructor===payload.instructor && x.date===iso);
+            if(existing) Object.assign(existing,rec);
+            else state.teamDays.push({id:'TEA-'+Date.now().toString(36).toUpperCase()+'-'+count,createdAt:new Date().toISOString(),...rec});
             count++;
           }
+          await writeState(state);
           toast(count+' dia(s) lançado(s) — fim de semana e feriado preservados!');
           closeModal(); await loadState(); return;
         }
