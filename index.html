@@ -671,6 +671,7 @@
       { group: 'Principal', id: 'overview', label: 'Visão Geral', sub: 'Indicadores mínimos e saúde do plano 2027' },
       { group: 'Principal', id: 'demands', label: 'Demandas e Chamados', sub: 'Fila única — nenhum item sem próxima ação e data de revisão' },
       { group: 'Principal', id: 'equipe', label: 'Equipe e Agenda', sub: 'Instrutores, atividade do dia, carro e Paytrack' },
+      { group: 'Principal', id: 'ferias', label: 'Férias dos Instrutores', sub: 'Quem sai em cada mês — programar apoio do matriz' },
       { group: 'Gestão & Projetos', id: 'projects', label: 'Projetos 2027', sub: 'Frentes do Plano Integrado 2027' },
       { group: 'Gestão & Projetos', id: 'governance', label: 'Decisões e Atas', sub: 'Decisões, atas e rituais de governança' },
       { group: 'Gestão & Projetos', id: 'rdi', label: 'Indicadores / RDI', sub: 'Indicadores e registro de atividades' },
@@ -681,6 +682,7 @@
       routine: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
       demands: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
       equipe: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c3 .3 5 2.2 5 5"/>',
+      ferias: '<path d="M12 21v-8"/><path d="M12 13c-3 0-6-2-7-6 3 0 6 2 7 6z"/><path d="M12 13c3 0 6-2 7-6-3 0-6 2-7 6z"/><path d="M5 21h14"/>',
       agenda: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
       book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
       efficiency: '<path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/>',
@@ -1199,6 +1201,26 @@
     function countByYear(year,pred){ const out={}; (STATE.teamDays||[]).forEach(d=>{ if(String(d.date||'').slice(0,4)!==String(year)) return; const a=String(d.activity||'').trim().toUpperCase(); if(pred(a)) out[d.instructor]=(out[d.instructor]||0)+1; }); return out; }
     function countDecamByYear(year){ return countByYear(year,a=>a==='DECAM'); }
     function countFolgasByYear(year){ return countByYear(year,a=>a==='FOLGA'||a==='FOLGAS'); } let equipeAgendaOpen = true; let cadFilter={q:'',type:'',branch:'',segment:''}; let cadOpen=false;
+    function renderFerias() {
+      const instructors = (STATE.instructors||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+      const meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+            const porMes={}; const semData=[];
+            instructors.filter(i=>i.vacation).forEach(i=>{
+              const v=String(i.vacation); const achou=new Set();
+              (v.match(/\d{2}\/(\d{2})\/\d{4}/g)||[]).forEach(d=>achou.add(+d.slice(3,5)));
+              meses.forEach((mn,idx)=>{ if(new RegExp(mn,'i').test(v)) achou.add(idx+1); });
+              if(/ENTRESAFRA/i.test(v)) achou.add(0);
+              if(!achou.size){ semData.push(i); return; }
+              achou.forEach(m=>{ (porMes[m]=porMes[m]||[]).push(i); });
+            });
+            const linha=i=>'<tr><td style="padding:7px 10px;font-weight:600;color:#1e293b">'+esc(i.name)+'</td><td style="padding:7px 10px"><span class="pill '+(i.type==='Especialista DECAM'?'amber':'blue')+'">'+esc(i.type||'')+'</span></td><td style="padding:7px 10px;color:#475569">'+esc(i.branch||'')+'</td><td style="padding:7px 10px;color:#9a3412;font-weight:600">🏝️ '+esc(i.vacation)+(i.vacationConfirmed==='Sim'?' <span class="pill green">✅ Confirmada</span>':' <span class="pill gray">incerta</span>')+'</td><td style="padding:7px 10px;text-align:right"><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">✏️ Editar</button></td></tr>';
+            const bloco=(titulo,lista)=>lista&&lista.length?'<div style="margin-top:14px"><div style="font-weight:800;color:#9a3412;text-transform:uppercase;font-size:12px;letter-spacing:.6px;margin-bottom:6px">'+titulo+' ('+lista.length+')</div><div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff"><thead><tr><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Instrutor</th><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Tipo</th><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Filial</th><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Férias</th><th style="background:#2a0a4a"></th></tr></thead><tbody>'+lista.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(linha).join('')+'</tbody></table></div></div>':'';
+            let h='<div class="card"><div class="card-head"><h3>🏝️ Férias dos instrutores — por mês</h3></div><p class="small muted" style="margin:0">Gerais e especialistas juntos, mês a mês, para programar o apoio do instrutor matriz. Clique em Editar para adicionar/modificar e marcar como confirmada.</p>';
+            h+=bloco('Entressafra (Sucro)',porMes[0]);
+            meses.forEach((mn,idx)=>{ h+=bloco(mn,porMes[idx+1]); });
+            h+=bloco('Sem data definida',semData);
+            return h+'</div>';
+    }
     function renderEquipe() {
       const instructors = (STATE.instructors||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
       const specialists = instructors.filter(i=>i.type==='Especialista DECAM' && i.status!=='Inativo');
@@ -1294,23 +1316,6 @@
         + '<details class="card" '+(equipeAgendaOpen?'open ':'')+'ontoggle="equipeAgendaOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">Agenda do mês — '+monthName+'</summary>'
         + '<div style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0"><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,-1);render()">‹ Mês anterior</button><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,1);render()">Próximo mês ›</button></div>'
         + '<div class="small muted" style="margin-bottom:8px">Clique numa célula para lançar/editar. 🚗 carro agendado · 📍 Paytrack · 🎉 feriado (passe o mouse para ver qual) · DSR sábado/domingo.</div>'+grid+'</details>'
-        + (()=>{ const meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-            const porMes={}; const semData=[];
-            instructors.filter(i=>i.vacation).forEach(i=>{
-              const v=String(i.vacation); const achou=new Set();
-              (v.match(/\d{2}\/(\d{2})\/\d{4}/g)||[]).forEach(d=>achou.add(+d.slice(3,5)));
-              meses.forEach((mn,idx)=>{ if(new RegExp(mn,'i').test(v)) achou.add(idx+1); });
-              if(/ENTRESAFRA/i.test(v)) achou.add(0);
-              if(!achou.size){ semData.push(i); return; }
-              achou.forEach(m=>{ (porMes[m]=porMes[m]||[]).push(i); });
-            });
-            const linha=i=>'<tr><td style="padding:7px 10px;font-weight:600;color:#1e293b">'+esc(i.name)+'</td><td style="padding:7px 10px"><span class="pill '+(i.type==='Especialista DECAM'?'amber':'blue')+'">'+esc(i.type||'')+'</span></td><td style="padding:7px 10px;color:#475569">'+esc(i.branch||'')+'</td><td style="padding:7px 10px;color:#9a3412;font-weight:600">🏝️ '+esc(i.vacation)+(i.vacationConfirmed==='Sim'?' <span class="pill green">✅ Confirmada</span>':' <span class="pill gray">incerta</span>')+'</td><td style="padding:7px 10px;text-align:right"><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">✏️ Editar</button></td></tr>';
-            const bloco=(titulo,lista)=>lista&&lista.length?'<div style="margin-top:14px"><div style="font-weight:800;color:#9a3412;text-transform:uppercase;font-size:12px;letter-spacing:.6px;margin-bottom:6px">'+titulo+' ('+lista.length+')</div><div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff"><thead><tr><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Instrutor</th><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Tipo</th><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Filial</th><th style="text-align:left;padding:8px 10px;background:#2a0a4a;color:#fff">Férias</th><th style="background:#2a0a4a"></th></tr></thead><tbody>'+lista.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(linha).join('')+'</tbody></table></div></div>':'';
-            let h='<details class="card" open><summary style="cursor:pointer;font-weight:700;font-size:16px">🏝️ Férias dos instrutores — por mês</summary><p class="small muted" style="margin:8px 0 0">Gerais e especialistas juntos, mês a mês, para programar o apoio do instrutor matriz.</p>';
-            h+=bloco('Entressafra (Sucro)',porMes[0]);
-            meses.forEach((mn,idx)=>{ h+=bloco(mn,porMes[idx+1]); });
-            h+=bloco('Sem data definida',semData);
-            return h+'</details>'; })()
         + '<details class="card" '+(cadOpen?'open ':'')+'ontoggle="cadOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">📁 Cadastro de instrutores — consulta ('+instructors.length+')</summary><div class="card-head" style="margin-top:10px"><h3>Todos os instrutores</h3><button class="btn primary sm" onclick="editEquipe(\'instructors\',\'\')">+ Novo instrutor</button></div>'
         + filterBar+rows+'</details>'
         + '</div>';
@@ -1658,6 +1663,7 @@
       else if (TAB === 'routine') html = renderRoutine(m);
       else if (TAB === 'demands') html = renderDemands();
       else if (TAB === 'equipe') { html = renderEquipe(); setTimeout(scrollAgendaHoje,60); }
+      else if (TAB === 'ferias') html = renderFerias();
       else if (TAB === 'agenda') html = renderAgenda();
       else if (TAB === 'book') html = renderBook();
       else if (TAB === 'efficiency') html = renderEfficiency();
