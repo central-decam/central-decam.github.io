@@ -1338,7 +1338,7 @@
             </div>
             <div class="span4" style="display:grid;gap:20px">
               <div class="card" style="padding:20px;cursor:pointer" data-goto="demands"><div class="micro">Demandas abertas</div><div style="font-size:38px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1">${m.openD.length}</div><div class="small muted">${plural(m.overdueD.length,'vencida','vencidas')} · ${m.waitingD.length} aguardando terceiros</div><div class="bar" style="margin-top:12px"><i style="width:${pct}%;background:#2563eb"></i></div><div class="small muted" style="margin-top:6px">${pct}% concluídas (${m.closedD.length} de ${STATE.demands.length})</div></div>
-              <div class="card" style="padding:20px;cursor:pointer" data-goto="equipe"><div class="micro">Instrutores cadastrados</div><div style="font-size:38px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1">${(STATE.instructors||[]).length}</div><div class="small muted">${specs.length} especialistas DECAM · ${(STATE.instructors||[]).length-specs.length} gerais/multiplicadores</div></div>
+              <div class="card" style="padding:20px;cursor:pointer" data-goto="equipe-cadastro"><div class="micro">Instrutores cadastrados</div><div style="font-size:38px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1">${(STATE.instructors||[]).length}</div><div class="small muted">${specs.length} especialistas DECAM · ${(STATE.instructors||[]).length-specs.length} gerais/multiplicadores</div></div>
               ${CURRENT_USER?.role==='admin'?'<div class="card" style="padding:20px;cursor:pointer;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #86efac" data-goto="remuneracao"><div class="micro" style="color:#15803d">RV registrada no relatório · mês anterior</div><div style="font-size:34px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1;color:#16a34a">'+(_rvPrev&&!_rvPrev.errors?_brl(_rvPrev.total):'—')+'</div><div class="small" style="color:#166534">'+esc(_nomePrev)+' · '+(_rvPrev?(_rvPrev.errors?'Revisar erros nas fórmulas':_rvPrev.count+' registros calculados'+(_rvPrev.missing?' · '+_rvPrev.missing+' incompletos':'')+' · clique para detalhar'):'nenhuma competência confirmada · clique para importar')+'</div></div>':''}
             </div>
             <div class="card span7" style="padding:20px"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="micro">Fila</div><h3 style="margin:4px 0 0;font-size:16px">Próximos prazos</h3></div><button type="button" class="btn sm" data-goto="demands">Abrir fila →</button></div>
@@ -1687,7 +1687,7 @@
         + '<details class="card" '+(equipeAgendaOpen?'open ':'')+'ontoggle="equipeAgendaOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">Agenda do mês — '+monthName+'</summary>'
         + '<div style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0"><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,-1);render()">‹ Mês anterior</button><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,1);render()">Próximo mês ›</button></div>'
         + '<div class="small muted" style="margin-bottom:8px">Clique numa célula para lançar/editar. 🚗 carro agendado · 📍 Paytrack · 🎉 feriado (passe o mouse para ver qual) · DSR sábado/domingo.</div>'+grid+'</details>'
-        + '<details class="card" '+(cadOpen?'open ':'')+'ontoggle="cadOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">📁 Cadastro de instrutores — consulta ('+instructors.length+')</summary><div class="card-head" style="margin-top:10px"><h3>Todos os instrutores</h3><button class="btn primary sm" onclick="editEquipe(\'instructors\',\'\')">+ Novo instrutor</button></div>'
+        + '<details class="card" id="cadastroInstrutores" '+(cadOpen?'open ':'')+'ontoggle="cadOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">📁 Cadastro de instrutores — consulta ('+instructors.length+')</summary><div class="card-head" style="margin-top:10px"><h3>Todos os instrutores</h3><button class="btn primary sm" onclick="editEquipe(\'instructors\',\'\')">+ Novo instrutor</button></div>'
         + filterBar+rows+'</details>'
         + '</div>';
     }
@@ -1944,7 +1944,7 @@
 
     function bindEvents() {
       const app = $('app');
-      app.querySelectorAll('[data-goto]').forEach((el) => { el.onclick = () => { TAB = el.dataset.goto; render(); }; });
+      app.querySelectorAll('[data-goto]').forEach((el) => { el.onclick = () => { if(el.dataset.goto==='equipe-cadastro'){ cadOpen=true; equipeAgendaOpen=false; TAB='equipe'; render(); setTimeout(()=>{const d=document.getElementById('cadastroInstrutores'); if(d) d.scrollIntoView({behavior:'smooth',block:'start'});},60); } else { TAB = el.dataset.goto; render(); } }; });
       app.querySelectorAll('[data-add]').forEach((el) => { el.onclick = () => openModal(el.dataset.add, null); });
       app.querySelectorAll('[data-edit]').forEach((el) => {
         el.onclick = () => {
