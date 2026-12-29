@@ -1187,7 +1187,7 @@
         +chip('🚗 Carro','#ffffff','#334155','#e2e8f0')+chip('📍 Paytrack','#ffffff','#334155','#e2e8f0')+chip('🎉 Feriado','#fff7ed','#9a3412','#fed7aa')+'</div>';
       let grid = '<div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:12px"><table style="border-collapse:separate;border-spacing:0"><thead><tr><th style="background:#2a0a4a;color:#fff;position:sticky;left:0;z-index:3;min-width:150px;text-align:left;padding:8px 10px;border-radius:12px 0 0 0">Instrutor</th>';
       for(let d=1;d<=days;d++){ const iso=equipeMonth+'-'+String(d).padStart(2,'0'); const wd=new Date(y,m-1,d).getDay(); const hol=HOLIDAYS_2027[iso];
-        grid += '<th title="'+(hol?esc(hol):'')+'" style="background:'+(hol?'#9a3412':([0,6].includes(wd)?'#475569':'#2a0a4a'))+';color:#fff;min-width:52px;padding:6px 2px;font-size:11px;'+(iso===today?'box-shadow:inset 0 0 0 2px #38bdf8;':'')+'">'+wdNames[wd]+' '+d+(hol?' 🎉':'')+'</th>'; }
+        grid += '<th title="'+(hol?esc(hol):'')+'" style="background:'+(hol?'#9a3412':([0,6].includes(wd)?'#475569':'#2a0a4a'))+';color:#fff;min-width:52px;padding:5px 2px;text-align:center;border-left:1px solid rgba(255,255,255,.18);'+(iso===today?'box-shadow:inset 0 0 0 2px #38bdf8;':'')+'"><div style="font-size:10px;opacity:.85">'+wdNames[wd]+'</div><div style="font-size:14px;font-weight:800;line-height:1.1">'+d+(hol?' 🎉':'')+'</div></th>'; }
       grid += '</tr></thead><tbody>';
       specialists.forEach((ins,idx)=>{
         let cCampo=0,cDecam=0,cFolga=0;
@@ -1204,10 +1204,10 @@
           const bg = hol ? '#fff7ed' : (wk ? '#f8fafc' : (idx%2 ? '#fafaff' : '#ffffff'));
           let cell='';
           if(rec){ const c=catOf(rec.activity); const icons=(rec.car==='Sim'?'<span title="Carro agendado">🚗</span>':'')+(rec.paytrack==='Sim'?'<span title="Paytrack">📍</span>':'');
-            cell='<span title="'+esc(rec.activity)+(rec.car==='Sim'?' · carro agendado':'')+(rec.paytrack==='Sim'?' · Paytrack':'')+'" style="display:block;background:'+c[0]+';color:'+c[1]+';border:1px solid '+c[2]+';border-radius:8px;padding:3px 5px;font-size:10.5px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:86px">'+esc(rec.activity)+(icons?' '+icons:'')+'</span>'; }
+            cell='<span title="'+esc(rec.activity)+(rec.notes?' — '+esc(rec.notes):'')+(rec.car==='Sim'?' · carro agendado':'')+(rec.paytrack==='Sim'?' · Paytrack':'')+'" style="display:block;background:'+c[0]+';color:'+c[1]+';border:1px solid '+c[2]+';border-radius:8px;padding:3px 5px;font-size:10.5px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:86px">'+esc(rec.activity)+(rec.notes?' 💬':'')+(icons?' '+icons:'')+'</span>'; }
           else if(hol) cell='<span title="'+esc(hol)+'" style="font-size:10.5px;color:#9a3412;font-weight:700">🎉 Feriado</span>';
           else if(wk) cell='<span style="font-size:10.5px;color:#94a3b8;font-weight:600">DSR</span>';
-          grid += '<td style="cursor:pointer;min-width:52px;background:'+bg+';padding:4px;'+(iso===today?'box-shadow:inset 0 0 0 2px #38bdf8;':'')+'" onclick="editEquipe(\'teamDays\',\''+(rec?rec.id:'')+'\',\''+esc(ins.name)+'\',\''+iso+'\')">'+cell+'</td>';
+          grid += '<td style="cursor:pointer;min-width:52px;background:'+bg+';padding:4px;border-left:1px solid #eef2f7;border-top:1px solid #eef2f7;'+(iso===today?'box-shadow:inset 0 0 0 2px #38bdf8;':'')+'" onclick="editEquipe(\'teamDays\',\''+(rec?rec.id:'')+'\',\''+esc(ins.name)+'\',\''+iso+'\')">'+cell+'</td>';
         }
         grid += '</tr>';
       });
@@ -1653,6 +1653,7 @@
           { k: 'activity', l: 'Atividade (ex.: BRACELL, DECAM, DSR, FOLGA, FÉRIAS)', req: true, full: true },
           { k: 'car', l: 'Carro agendado', opts: ['Não','Sim'] },
           { k: 'paytrack', l: 'Paytrack', opts: ['Não','Sim'] },
+          { k: 'notes', l: 'Observações (aparecem ao passar o mouse na agenda)', type: 'textarea', full: true },
         ],
       },
       book: {
