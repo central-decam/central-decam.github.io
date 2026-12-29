@@ -720,7 +720,7 @@
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:0 2px">
           <span class="sb-meta" id="sbUpdated" style="font-size:11px">Carregando...</span>
-          <button type="button" id="changePwBtn" style="background:none;border:none;color:#93c5fd;font-size:11.5px;font-weight:600;cursor:pointer;padding:2px">Trocar senha</button>
+          <button type="button" id="changePwBtn" style="background:none;border:none;color:#93c5fd;font-size:11.5px;font-weight:600;cursor:pointer;padding:2px;white-space:nowrap">Trocar senha</button>
         </div>
         <div style="text-align:center;color:rgba(255,255,255,.35);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-top:8px">Expresso Nepomuceno</div>
       </div>
@@ -1000,7 +1000,7 @@
       const wd=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
       const mes=dias[1].toLocaleDateString('pt-BR',{month:'long'}).toUpperCase();
       let h='<div style="max-width:1100px;margin:24px auto;font-family:Arial,sans-serif;padding:0 12px"><h2 style="color:#0a2540">Agenda semanal de viagens — Instrutores DECAM</h2><p style="color:#475569">Semana de <b>'+fmt(dias[1])+'</b> a <b>'+fmt(dias[5])+'</b></p>';
-      h+='<table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(25,14,54,.12)"><thead><tr><th colspan="9" style="background:#0a2540;color:#fff;padding:14px;font-size:18px;letter-spacing:2px">'+mes+' · '+dias[1].getFullYear()+'</th></tr><tr><th style="background:#24304d;color:#fff;padding:10px;text-align:left">INSTRUTOR</th>'
+      h+='<table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(11,42,82,.12)"><thead><tr><th colspan="9" style="background:#0a2540;color:#fff;padding:14px;font-size:18px;letter-spacing:2px">'+mes+' · '+dias[1].getFullYear()+'</th></tr><tr><th style="background:#24304d;color:#fff;padding:10px;text-align:left">INSTRUTOR</th>'
         +dias.map(d=>'<th style="background:#24304d;color:#fff;padding:8px 4px;font-size:12px">'+d.getDate()+'<br>'+wd[d.getDay()]+'</th>').join('')+'</tr></thead><tbody>';
       specs.forEach((ins,idx)=>{ h+='<tr style="background:'+(idx%2?'#ffffff':'#f7f3ea')+'"><td style="padding:14px 12px;font-weight:700;color:#24304d;text-transform:uppercase;font-size:13px">'+esc(ins.name)+'</td>';
         dias.forEach(d=>{ const r=dm[ins.name+'|'+iso(d)]; const wk=[0,6].includes(d.getDay());
@@ -1086,7 +1086,7 @@
       html += '<div class="nav-group">Acesso rápido</div><button type="button" class="nav-btn" id="sbNovaDemanda" style="border:1px solid rgba(255,255,255,.25)"><span class="nav-btn-l"><span style="font-weight:800">+ Nova demanda</span></span></button>';
       const td=todayStr(); const dm={}; (STATE.teamDays||[]).forEach(d=>{dm[d.instructor+'|'+d.date]=d;});
       const specs=(STATE.instructors||[]).filter(i=>i.type==='Especialista DECAM'&&i.status!=='Inativo').sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-      html += '<div style="margin:14px 10px 4px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;cursor:pointer" id="sbEquipeHoje" title="Abrir Equipe e Agenda"><div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#c4b5fd;text-transform:uppercase;margin-bottom:8px">Equipe hoje</div>'
+      html += '<div style="margin:14px 10px 4px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;cursor:pointer" id="sbEquipeHoje" title="Abrir Equipe e Agenda"><div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#93c5fd;text-transform:uppercase;margin-bottom:8px">Equipe hoje</div>'
         + specs.map(ins=>{ const r=dm[ins.name+'|'+td]; const a=r?String(r.activity):(HOLIDAYS_2027[td]?'Feriado':([0,6].includes(new Date().getDay())?'DSR':'—'));
             const cor=/FOLGA|DSR|F[ÉE]RIAS/i.test(a)?'#94a3b8':(/DECAM/i.test(a)?'#7db4f2':'#38bdf8');
             return '<div style="display:flex;align-items:center;gap:7px;font-size:12px;color:#fff;padding:2.5px 0"><span style="width:8px;height:8px;border-radius:50%;background:'+cor+';flex:none"></span><b>'+esc(ins.name.split(' ')[0])+'</b><span style="color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(a)+'</span></div>'; }).join('')
