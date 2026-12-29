@@ -813,6 +813,7 @@
       { group: 'Principal', id: 'demands', label: 'Demandas e Chamados', sub: 'Fila única — nenhum item sem próxima ação e data de revisão' },
       { group: 'Principal', id: 'equipe', label: 'Equipe e Agenda', sub: 'Instrutores, atividade do dia, carro e Paytrack' },
       { group: 'Principal', id: 'ferias', label: 'Férias dos Instrutores', sub: 'Quem sai em cada mês — programar apoio do matriz' },
+      { group: 'Gestão & Projetos', id: 'remuneracao', label: 'Remuneração Variável', sub: 'Cálculo da RV dos instrutores — acesso restrito' },
       { group: 'Gestão & Projetos', id: 'projects', label: 'Projetos 2027', sub: 'Frentes do Plano Integrado 2027' },
       { group: 'Gestão & Projetos', id: 'governance', label: 'Decisões e Atas', sub: 'Decisões, atas e rituais de governança' },
       { group: 'Gestão & Projetos', id: 'rdi', label: 'Indicadores / RDI', sub: 'Indicadores e registro de atividades' },
@@ -830,6 +831,7 @@
       rdi: '<path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/>',
       projects: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
       governance: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+      remuneracao: '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15.5 9.5c-.7-1-2-1.5-3.5-1.5-2 0-3.5 1-3.5 2.5 0 3.5 7 1.8 7 4.5 0 1.5-1.6 2.5-3.5 2.5-1.6 0-3-.6-3.7-1.6"/>',
     };
 
     const $ = (id) => document.getElementById(id);
@@ -953,6 +955,7 @@
       await ensureUser();
       let state=await readState();
       if(path==='api/state') return state;
+      if(path==='api/rvMes'){state.rv=state.rv||{};state.rv[body.mes]=state.rv[body.mes]||{};state.rv[body.mes][body.grupo]=state.rv[body.mes][body.grupo]||{};state.rv[body.mes][body.grupo][body.campo]=body.valor;await writeState(state);return {ok:true}}
       if(path==='api/clear-demo'||path==='api/reset-demo'){state=seedLocal();return writeState(state)}
       const m=path.match(/^api\/(\w+)(?:\/(.+))?$/);
       if(!m) throw new Error('Rota não encontrada');
@@ -1381,6 +1384,44 @@
     function countByYear(year,pred){ const out={}; (STATE.teamDays||[]).forEach(d=>{ if(String(d.date||'').slice(0,4)!==String(year)) return; const a=String(d.activity||'').trim().toUpperCase(); if(pred(a)) out[d.instructor]=(out[d.instructor]||0)+1; }); return out; }
     function countDecamByYear(year){ return countByYear(year,a=>a==='DECAM'); }
     function countFolgasByYear(year){ return countByYear(year,a=>a==='FOLGA'||a==='FOLGAS'); } let equipeAgendaOpen = true; let cadFilter={q:'',type:'',branch:'',segment:''}; let cadOpen=false;
+
+    let rvMes = new Date().toISOString().slice(0,7);
+    const RV_REGRAS = {
+      mmi: { nome:'MMI — São Joaquim de Bicas', teto:2000, indicadores:[
+        {key:'prod', label:'Produtividade', peso:60, unidade:'%', faixas:[[105,110],[100,100],[95,70],[90,50]]},
+        {key:'gobrax', label:'Nota Gobrax', peso:40, unidade:'pts', faixas:[[96,110],[91,100],[86,70],[80,50]]}],
+        detratores:[{key:'trein',label:'Treinamentos obrigatórios abaixo da meta 95%',valor:200},{key:'vist',label:'Vistorias da frota abaixo da meta 90%',valor:150},{key:'idt',label:'Estourou tolerância do IDT',valor:200}] }
+    };
+    function rvFator(faixas,v){ for(const [lim,f] of faixas){ if(v>=lim) return f; } return 0; }
+    function rvCalc(regra, dados){
+      let total=0; const det=[];
+      regra.indicadores.forEach(ind=>{ const v=parseFloat(String((dados||{})[ind.key]||'').replace(',','.'))||0; const f=rvFator(ind.faixas,v); const pct=ind.peso*f/100; const val=regra.teto*pct/100; total+=val; det.push({label:ind.label,valor:v,unidade:ind.unidade,fator:f,pct:Math.round(pct*10)/10,val}); });
+      let desconto=0; (regra.detratores||[]).forEach(d=>{ if((dados||{})[d.key]==='Sim'){ desconto+=d.valor; } });
+      return {det,desconto,total:total-desconto};
+    }
+    function rvDados(mes,grupo){ return ((STATE.rv||{})[mes]||{})[grupo]||{}; }
+    async function rvSalvar(campo,valor){
+      STATE.rv=STATE.rv||{}; STATE.rv[rvMes]=STATE.rv[rvMes]||{}; STATE.rv[rvMes].mmi=STATE.rv[rvMes].mmi||{};
+      STATE.rv[rvMes].mmi[campo]=valor;
+      await api('api/rvMes',{method:'POST',body:JSON.stringify({mes:rvMes,grupo:'mmi',campo,valor})}).catch(()=>{});
+      render();
+    }
+    function renderRemuneracao(){
+      const regra=RV_REGRAS.mmi; const dados=rvDados(rvMes,'mmi'); const c=rvCalc(regra,dados);
+      const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+      const inp=(campo,val,ph)=>'<input type="text" inputmode="decimal" value="'+esc(val||'')+'" placeholder="'+ph+'" onchange="rvSalvar(\''+campo+'\',this.value)" style="width:110px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;text-align:right">';
+      let h='<div class="card"><div class="card-head"><h3>💰 Remuneração Variável</h3><input type="month" value="'+rvMes+'" onchange="rvMes=this.value;render()" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px"></div>';
+      h+='<p class="small muted" style="margin:0 0 12px">🔒 Área restrita — perfis de acesso serão ajustados. Cálculo automático pelas faixas, super meta incluída.</p>';
+      h+='<div style="font-weight:800;color:#0b1f3a;margin-bottom:8px">'+regra.nome+' · teto '+brl(regra.teto)+' · Elton e Alef (resultado compartilhado)</div>';
+      h+='<div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:13.5px;background:#fff"><thead><tr>'+['Indicador','Lançamento','Fator','% do prêmio','Valor'].map(x=>'<th style="text-align:left;padding:9px 12px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">'+x+'</th>').join('')+'</tr></thead><tbody>';
+      regra.indicadores.forEach((ind,i)=>{ const d=c.det[i];
+        h+='<tr><td style="padding:10px 12px;border-bottom:1px solid #eef2f7;font-weight:600">'+ind.label+' <span class="muted small">(peso '+ind.peso+'%)</span></td><td style="padding:10px 12px;border-bottom:1px solid #eef2f7">'+inp(ind.key,dados[ind.key],ind.unidade==='%'?'ex.: 101':'ex.: 93')+' <span class="muted">'+ind.unidade+'</span></td><td style="padding:10px 12px;border-bottom:1px solid #eef2f7">'+(d.fator===110?'<span class="pill amber">⭐ super meta 110%</span>':d.fator+'%')+'</td><td style="padding:10px 12px;border-bottom:1px solid #eef2f7;font-variant-numeric:tabular-nums">'+d.pct+'%</td><td style="padding:10px 12px;border-bottom:1px solid #eef2f7;font-weight:700;font-variant-numeric:tabular-nums">'+brl(d.val)+'</td></tr>'; });
+      regra.detratores.forEach(d=>{ const on=dados[d.key]==='Sim';
+        h+='<tr><td style="padding:10px 12px;border-bottom:1px solid #eef2f7;color:#991b1b">⚠️ '+d.label+'</td><td style="padding:10px 12px;border-bottom:1px solid #eef2f7"><select onchange="rvSalvar(\''+d.key+'\',this.value)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px"><option'+(!on?' selected':'')+'>Não</option><option'+(on?' selected':'')+'>Sim</option></select></td><td colspan="2" style="padding:10px 12px;border-bottom:1px solid #eef2f7" class="muted small">detrator</td><td style="padding:10px 12px;border-bottom:1px solid #eef2f7;font-weight:700;color:#991b1b;font-variant-numeric:tabular-nums">'+(on?'− '+brl(d.valor):brl(0))+'</td></tr>'; });
+      h+='<tr style="background:#f8fafc"><td colspan="4" style="padding:12px;font-weight:800;color:#0b1f3a">Total por instrutor (Elton e Alef)</td><td style="padding:12px;font-weight:800;font-size:16px;color:#0b1f3a;font-variant-numeric:tabular-nums">'+brl(c.total)+'</td></tr>';
+      h+='</tbody></table></div><p class="small muted" style="margin-top:10px">Faixas produtividade: ≥105% super meta · ≥100% · ≥95% · ≥90%. Gobrax: ≥96 super meta · ≥91 · ≥86 · ≥80.</p></div>';
+      return h;
+    }
     function renderFerias() {
       const instructors = (STATE.instructors||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
       const meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
@@ -1844,6 +1885,7 @@
       else if (TAB === 'demands') html = renderDemands();
       else if (TAB === 'equipe') { html = renderEquipe(); setTimeout(scrollAgendaHoje,60); }
       else if (TAB === 'ferias') html = renderFerias();
+      else if (TAB === 'remuneracao') html = renderRemuneracao();
       else if (TAB === 'agenda') html = renderAgenda();
       else if (TAB === 'book') html = renderBook();
       else if (TAB === 'efficiency') html = renderEfficiency();
