@@ -973,7 +973,7 @@
             <div class="ritual-item" style="justify-content:space-between;align-items:center;margin-top:8px;">
               <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
-                  <span class="mono small muted">${esc(d.id)}</span>
+                  <span></span>
                   <span class="pill ${prioTone(d.priority)}">${esc(d.priority)}</span>
                   <span class="pill ${statusTone(d.status)}">${esc(d.status)}</span>
                 </div>
@@ -1080,7 +1080,7 @@
                   ${items.map((d) => `
                     <div class="k-card ${isOverdue(d)?'overdue':''}">
                       <div class="k-foot">
-                        <span class="mono small muted">${esc(d.id)}</span>
+                        <span></span>
                         <div class="row-actions">
                           <span class="pill ${prioTone(d.priority)}">${esc(d.priority)}</span>
                           <button type="button" class="icon-btn ${d.top3?'active':''}" data-top3="${d.id}" title="Top 3">★</button>
@@ -1106,17 +1106,12 @@
         : `<div class="tbl-wrap">
             <table>
               <thead>
-                <tr><th>ID</th><th>Assunto / Origem</th><th>Unidade / Seg.</th><th>Responsável</th><th>Status</th><th>Prazo / Revisão</th><th>Próxima Ação</th><th>Ações</th></tr>
+                <tr><th>Assunto / Origem</th><th>Unidade / Seg.</th><th>Responsável</th><th>Status</th><th>Inserida · Prazo · Revisão</th><th>Próxima Ação</th><th>Ações</th></tr>
               </thead>
               <tbody>
                 ${rows.length ? rows.map((d) => `
                   <tr>
-                    <td class="mono" style="white-space:nowrap;">
-                      <div style="display:flex;align-items:center;gap:6px;">
-                        <button type="button" class="icon-btn ${d.top3?'active':''}" data-top3="${d.id}" title="Top 3">★</button>
-                        <span>${esc(d.id)}</span>
-                      </div>
-                    </td>
+                    <td style="width:34px"><button type="button" class="icon-btn ${d.top3?'active':''}" data-top3="${d.id}" title="Top 3">★</button></td>
                     <td>
                       <div style="font-weight:600;color:#17194d;">${esc(d.subject||d.title||'')}</div>
                       <div class="small dim">${esc(d.origin)} · <span class="pill ${prioTone(d.priority)}" style="padding:0 6px;font-size:10px;">${esc(d.priority)}</span></div>
@@ -1129,8 +1124,9 @@
                       </select>
                     </td>
                     <td style="white-space:nowrap;">
-                      <div style="${isOverdue(d)?'color:#fda4af;font-weight:600;':''}">${fmtDate(d.dueDate)}${isOverdue(d)?' (atras.)':''}</div>
-                      <div class="small dim">Rev. ${fmtDate(d.reviewDate)}</div>
+                      <div class="small dim">Inserida: ${fmtDate((d.createdAt||'').slice(0,10))}</div>
+                      <div style="${isOverdue(d)?'color:#be123c;font-weight:700;':''}">Prazo: ${d.dueDate?fmtDate(d.dueDate):'—'}${isOverdue(d)?' (atrasada)':''}</div>
+                      <div class="small dim">Revisão: ${fmtDate(d.reviewDate)}</div>
                     </td>
                     <td style="max-width:240px;">
                       <div>${esc(d.nextAction)}</div>
@@ -1147,7 +1143,7 @@
             </table>
           </div>`;
 
-      const doneSection = (demandView==='table' && filters.status!=='Concluído' && doneRows.length) ? `<details class="card"><summary style="cursor:pointer;font-weight:700">✅ Concluídas (${doneRows.length})</summary><div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>ID</th><th>Assunto</th><th>Responsável</th><th>Status</th><th>Ações</th></tr></thead><tbody>${doneRows.map(d=>`<tr><td class="mono">${esc(d.id)}</td><td><b>${esc(d.subject||d.title||'')}</b><div class="small dim">${esc(d.origin||'')}</div></td><td>${esc(d.owner)}</td><td><select class="select" style="padding:4px 7px;font-size:11.5px" data-status="${d.id}">${STATUSES.map(s=>`<option ${d.status===s?'selected':''}>${esc(s)}</option>`).join('')}</select></td><td><button type="button" class="btn sm" data-edit="demands" data-id="${d.id}">Editar</button></td></tr>`).join('')}</tbody></table></div></details>` : '';
+      const doneSection = (demandView==='table' && filters.status!=='Concluído' && doneRows.length) ? `<details class="card"><summary style="cursor:pointer;font-weight:700">✅ Concluídas (${doneRows.length})</summary><div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>Assunto</th><th>Responsável</th><th>Status</th><th>Ações</th></tr></thead><tbody>${doneRows.map(d=>`<tr><td><b>${esc(d.subject||d.title||'')}</b><div class="small dim">${esc(d.origin||'')}</div></td><td>${esc(d.owner)}</td><td><select class="select" style="padding:4px 7px;font-size:11.5px" data-status="${d.id}">${STATUSES.map(s=>`<option ${d.status===s?'selected':''}>${esc(s)}</option>`).join('')}</select></td><td><button type="button" class="btn sm" data-edit="demands" data-id="${d.id}">Editar</button></td></tr>`).join('')}</tbody></table></div></details>` : '';
       return `<div class="space-y">${demoBanner()}${toolbar}${body}${doneSection}<div class="small dim">Fluxo oficial: Novo → Em análise → Programado → Em execução → Aguardando operação / Aguardando outra área → Em verificação → Concluído / Cancelado. Nenhum item pode ser salvo sem próxima ação e data de revisão.</div></div>`;
     }
 
@@ -1597,7 +1593,7 @@
           { k: 'subject', l: 'Assunto', req: true, full: true },
           { k: 'origin', l: 'Origem' },
           { k: 'unit', l: 'Unidade' },
-          { k: 'segment', l: 'Segmento', opts: SEGMENTS },
+          { k: 'segment', l: 'Segmento (digite ou escolha)' },
           { k: 'owner', l: 'Responsável' },
           { k: 'priority', l: 'Prioridade', opts: PRIORITIES },
           { k: 'status', l: 'Status', opts: STATUSES },
