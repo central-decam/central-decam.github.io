@@ -376,15 +376,18 @@
     }
     td {
       padding: 11px 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.05);
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #eef2f7;
       vertical-align: top;
       color: var(--text-soft);
     }
     table.compact { font-size: 12px; min-width: 0; }
     table.compact th { padding: 9px 9px; }
     table.compact td { padding: 10px 9px; }
-    tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: rgba(255,255,255,0.025); }
+
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr:nth-child(even) td { background: #fbfcfe; }
+    th { border-right: 1px solid #e2e8f0; }
 
     /* Kanban */
     .kanban {
@@ -1213,7 +1216,7 @@
               if(!achou.size){ semData.push(i); return; }
               achou.forEach(m=>{ (porMes[m]=porMes[m]||[]).push(i); });
             });
-            const linha=i=>'<tr><td style="padding:7px 10px;font-weight:600;color:#1e293b">'+esc(i.name)+'</td><td style="padding:7px 10px"><span class="pill '+(i.type==='Especialista DECAM'?'amber':'blue')+'">'+esc(i.type||'')+'</span></td><td style="padding:7px 10px;color:#475569">'+esc(i.branch||'')+'</td><td style="padding:7px 10px;color:#9a3412;font-weight:600">🏝️ '+esc(i.vacation)+(i.vacationConfirmed==='Sim'?' <span class="pill green">✅ Confirmada</span>':' <span class="pill gray">incerta</span>')+'</td><td style="padding:7px 10px;text-align:right"><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">✏️ Editar</button></td></tr>';
+            const linha=i=>'<tr><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0;border-right:1px solid #eef2f7;font-weight:600;color:#1e293b">'+esc(i.name)+'</td><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0;border-right:1px solid #eef2f7"><span class="pill '+(i.type==='Especialista DECAM'?'amber':'blue')+'">'+esc(i.type||'')+'</span></td><td style="padding:7px 10px;color:#475569">'+esc(i.branch||'')+'</td><td style="padding:7px 10px;color:#9a3412;font-weight:600">🏝️ '+esc(i.vacation)+(i.vacationConfirmed==='Sim'?' <span class="pill green">✅ Confirmada</span>':' <span class="pill gray">incerta</span>')+'</td><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0;text-align:right"><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">✏️ Editar</button></td></tr>';
             const bloco=(titulo,lista)=>lista&&lista.length?'<div style="margin-top:14px"><div style="font-weight:800;color:#9a3412;text-transform:uppercase;font-size:12px;letter-spacing:.6px;margin-bottom:6px">'+titulo+' ('+lista.length+')</div><div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff"><thead><tr><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Instrutor</th><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Tipo</th><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Filial</th><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Férias</th><th style="background:#f1f5f9;border-bottom:1px solid #e2e8f0"></th></tr></thead><tbody>'+lista.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(linha).join('')+'</tbody></table></div></div>':'';
             let h='<div class="card"><div class="card-head"><h3>🏝️ Férias dos instrutores — por mês</h3></div><p class="small muted" style="margin:0">Gerais e especialistas juntos, mês a mês, para programar o apoio do instrutor matriz. Clique em Editar para adicionar/modificar e marcar como confirmada.</p>';
             h+=bloco('Entressafra (Sucro)',porMes[0]);
