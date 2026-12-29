@@ -1109,7 +1109,7 @@
                   <tr>
                     <td style="width:34px"><button type="button" class="icon-btn ${d.top3?'active':''}" data-top3="${d.id}" title="Top 3">★</button></td>
                     <td>
-                      <div style="font-weight:600;color:#17194d;">${esc(d.subject||d.title||'')}</div>
+                      <div style="font-weight:600;color:#17194d;">${d.emailUrl?`<a href="${esc(d.emailUrl)}" target="_blank" rel="noopener" style="color:#17194d;text-decoration:underline;text-decoration-color:#009BD8" title="Abrir e-mail original no Outlook">${esc(d.subject||d.title||'')} ↗</a>`:esc(d.subject||d.title||'')}</div>
                       <div class="small dim">${esc(d.origin)} · <span class="pill ${prioTone(d.priority)}" style="padding:0 6px;font-size:10px;">${esc(d.priority)}</span></div>
                     </td>
                     <td><input class="input" style="padding:4px 7px;font-size:12px;min-width:110px" value="${esc(d.unit||'')}" placeholder="Unidade" data-field="unit" data-id="${d.id}"><input class="input" style="padding:4px 7px;font-size:12px;min-width:110px;margin-top:4px" value="${esc(d.segment||'')}" placeholder="Segmento" data-field="segment" data-id="${d.id}"></td>
