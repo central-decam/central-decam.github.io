@@ -1599,7 +1599,7 @@
           await loadState();
         };
       });
-      app.querySelectorAll('[data-field]').forEach((inp) => { inp.onchange = async () => { try { await api('api/demands/' + encodeURIComponent(inp.dataset.id), { method:'PATCH', body: JSON.stringify({ [inp.dataset.field]: inp.value.trim() }) }); toast('Demanda atualizada.'); await loadState(); } catch (err) { toast(err.message); } }; });
+      app.querySelectorAll('[data-field]').forEach((inp) => { inp.onchange = async () => { if(inp.dataset.salvando) return; inp.dataset.salvando='1'; inp.disabled=true; try { await api('api/demands/' + encodeURIComponent(inp.dataset.id), { method:'PATCH', body: JSON.stringify({ [inp.dataset.field]: inp.value.trim() }) }); toast('Demanda atualizada.'); await loadState(); } catch (err) { toast(err.message); inp.disabled=false; delete inp.dataset.salvando; } }; });
       app.querySelectorAll('[data-status]').forEach((el) => {
         el.onchange = async () => {
           try {
@@ -1845,8 +1845,14 @@
     };
     $('modalBg').onclick = (e) => { if (e.target === $('modalBg')) closeModal(); };
 
+    let salvando=false;
     $('modalForm').onsubmit = async (e) => {
       e.preventDefault();
+      if (!modalCtx || salvando) return;
+      salvando=true; const sb=$('modalSave'); sb.disabled=true; sb.textContent='Salvando…';
+      try{ await salvarModal(e); } finally { salvando=false; sb.disabled=false; sb.textContent='Salvar'; }
+    };
+    async function salvarModal(e) {
       if (!modalCtx) return;
       const fd = new FormData($('modalForm'));
       const payload = {};
