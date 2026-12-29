@@ -1160,7 +1160,10 @@
       '2027-11-20':'Consciência Negra (nacional)',
       '2027-12-25':'Natal (nacional)'
     };
-    let equipeMonth = new Date().toISOString().slice(0,7); let equipeAgendaOpen = false; let cadFilter={q:'',type:'',branch:'',segment:''}; let cadOpen=false;
+    let equipeMonth = (()=>{ const n=new Date(); const y=(n.getMonth()===11&&n.getDate()>=31)?n.getFullYear()+1:n.getFullYear(); return y+'-'+String(n.getMonth()+1).padStart(2,'0'); })();
+    function countByYear(year,pred){ const out={}; (STATE.teamDays||[]).forEach(d=>{ if(String(d.date||'').slice(0,4)!==String(year)) return; const a=String(d.activity||'').trim().toUpperCase(); if(pred(a)) out[d.instructor]=(out[d.instructor]||0)+1; }); return out; }
+    function countDecamByYear(year){ return countByYear(year,a=>a==='DECAM'); }
+    function countFolgasByYear(year){ return countByYear(year,a=>a==='FOLGA'||a==='FOLGAS'); } let equipeAgendaOpen = false; let cadFilter={q:'',type:'',branch:'',segment:''}; let cadOpen=false;
     function renderEquipe() {
       const instructors = (STATE.instructors||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
       const specialists = instructors.filter(i=>i.type==='Especialista DECAM' && i.status!=='Inativo');
@@ -1235,6 +1238,17 @@
         +(i.type==='Especialista DECAM' ? '<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #f1e9dd"><span style="min-width:118px;font-weight:700;color:#334155;font-size:12.5px">FABET / Validade</span><span style="font-size:12.5px"><span class="pill '+(String(i.fabet||'').toUpperCase().startsWith('SIM')?'green':'rose')+'" style="padding:1px 8px">'+esc(i.fabet||'—')+'</span></span></div>'+field('TPP (MOP) Validade',i.tpp) : '')
         +'</div></div>'
         +'<div style="background:#14163f;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:800;letter-spacing:.4px;text-transform:uppercase;font-size:14px">'+esc(i.name)+'</div><div style="color:#f5a623;font-size:11px;font-weight:700;text-transform:uppercase">'+esc(i.type||'')+' · '+esc(i.status||'Ativo')+'</div></div><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">✏️ Editar</button></div></div>').join('')+'</div>';
+      const curYear=new Date().getFullYear(); const selYear=+equipeMonth.slice(0,4);
+      const years=[...new Set([2026,2027,curYear,selYear])].sort();
+      const yearSel='<select class="select" style="width:110px" onchange="equipeMonth=this.value+equipeMonth.slice(4);render()">'+years.map(yy=>'<option value="'+yy+'" '+(yy===selYear?'selected':'')+'>'+yy+'</option>').join('')+'</select>';
+      const yearMode = selYear===curYear ? 'Ano atual (auto)' : (selYear<curYear?'Histórico / Consulta':'Planejamento');
+      const dec26=countDecamByYear(2026),dec27=countDecamByYear(2027),fol26=countFolgasByYear(2026),fol27=countFolgasByYear(2027);
+      const tot=o=>Object.values(o).reduce((a,b)=>a+b,0);
+      const kpi=(label,v26,v27)=>'<div style="flex:1;min-width:180px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:12px 14px"><div style="font-size:11px;font-weight:800;color:#3b1470;text-transform:uppercase;letter-spacing:.5px">'+label+'</div><div style="display:flex;gap:18px;margin-top:6px"><div><div style="font-size:22px;font-weight:800;color:#2a0a4a">'+v26+'</div><div class="small muted">2026</div></div><div><div style="font-size:22px;font-weight:800;color:#2a0a4a">'+v27+'</div><div class="small muted">2027</div></div></div></div>';
+      const rank=specialists.map(i=>({name:i.name.split(' ')[0],d26:dec26[i.name]||0,d27:dec27[i.name]||0,f26:fol26[i.name]||0,f27:fol27[i.name]||0})).sort((a,b)=>(b.d26+b.d27)-(a.d26+a.d27));
+      const maxD=Math.max(1,...rank.map(r=>r.d26+r.d27));
+      const detail='<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:#3b1470">Detalhamento por instrutor</summary><div style="margin-top:8px;display:grid;gap:6px">'+rank.map(r=>'<div style="display:flex;align-items:center;gap:10px;font-size:12.5px"><span style="min-width:80px;font-weight:700">'+esc(r.name)+'</span><span style="flex:1;background:#ede9fe;border-radius:999px;height:10px;overflow:hidden"><span style="display:block;height:100%;width:'+Math.round((r.d26+r.d27)/maxD*100)+'%;background:#5b21b6"></span></span><span>DECAM '+r.d26+' (2026) · '+r.d27+' (2027)</span><span class="muted">Folgas '+r.f26+' · '+r.f27+'</span></div>').join('')+'</div></details>';
+      const kpiBar='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">'+kpi('Total DECAM — equipe',tot(dec26),tot(dec27))+kpi('Total Folgas — equipe',tot(fol26),tot(fol27))+'</div>'+detail;
       return '<div class="space-y">'
         + '<div class="card"><div class="card-head"><h3>Hoje — '+fmtDate(today)+'</h3><button class="btn primary sm" onclick="editEquipe(\'teamDays\',\'\')">+ Atividade</button></div>'
         + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+todayCards+'</div></div>'
