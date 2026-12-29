@@ -1070,7 +1070,7 @@
           </div>
         </div>`;
 
-      const body = demandView === 'kanban'
+      const body = false
         ? `<div class="kanban">
             ${STATUSES.map((st) => {
               const items = rows.filter((d) => d.status === st);
