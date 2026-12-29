@@ -2088,7 +2088,7 @@
       teamDays: {
         title: 'Atividade do dia',
         fields: [
-          { k: 'instructor', l: 'Instrutor', req: true },
+          { k: 'instructor', l: 'Instrutor', req: true, opts: () => ['', ...((STATE&&STATE.instructors)||[]).filter(i=>i.type==='Especialista DECAM').map(i=>i.name)] },
           { k: 'date', l: 'Data início', type: 'date', req: true },
           { k: 'endDate', l: 'Data fim (pula fim de semana e feriado)', type: 'date' },
           { k: 'activity', l: 'Atividade (ex.: BRACELL, DECAM, DSR, FOLGA, FÉRIAS)', req: true, full: true },
@@ -2191,7 +2191,7 @@
         const val = item ? (item[f.k] ?? (f.k==='endDate' ? (item.date||'') : '')) : (f.k === 'reviewDate' || f.k === 'date' || f.k==='endDate' ? todayStr() : '');
         const req = f.req ? ' <span class="req">*</span>' : '';
         if (f.opts) {
-          return `<div class="field ${f.full?'full':''}"><label>${esc(f.l)}${req}</label><select class="select" name="${f.k}">${f.opts.map((o) => `<option value="${esc(o)}" ${val===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+          const _opts = typeof f.opts==='function' ? f.opts() : f.opts; return `<div class="field ${f.full?'full':''}"><label>${esc(f.l)}${req}</label><select class="select" name="${f.k}" ${f.req?'required':''}>${_opts.map((o) => `<option value="${esc(o)}" ${val===o?'selected':''}>${o?esc(o):'Selecione...'}</option>`).join('')}</select></div>`;
         }
         if (f.type === 'textarea') {
           return `<div class="field ${f.full?'full':''}"><label>${esc(f.l)}${req}</label><textarea class="textarea" name="${f.k}">${esc(val)}</textarea></div>`;
