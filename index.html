@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Central DECAM — Plano Integrado de Gestão 2027</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#17194d">
+  <meta name="theme-color" content="#1e293b">
   <link rel="icon" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,8 +22,8 @@
       --card-hover: #f8fbff;
       --border: rgba(23, 25, 77, 0.12);
       --border-strong: rgba(23, 25, 77, 0.22);
-      --text: #17194d;
-      --text-soft: #2f3566;
+      --text: #1e293b;
+      --text-soft: #334155;
       --muted: #52607a;
       --dim: #6b7690;
       --blue: #009bd8;
@@ -320,7 +320,7 @@
     .pill.green { background:#dcfce7; color:#166534; border-color: rgba(16,185,129,0.26); }
     .pill.amber { background:#fef3c7; color:#92400e; border-color: rgba(245,158,11,0.26); }
     .pill.rose { background:#ffe4e6; color:#9f1239; border-color: rgba(244,63,94,0.28); }
-    .pill.violet { background:#ede9fe; color:#3b1470; border-color: rgba(167,139,250,0.28); }
+    .pill.violet { background:#e0f2fe; color:#0b3d91; border-color: rgba(167,139,250,0.28); }
 
     /* Toolbars & Filters */
     .toolbar {
@@ -549,7 +549,7 @@
     .divider { height: 1px; background: var(--border); margin: 14px 0; }
 
     /* Identidade Expresso Nepomuceno */
-    .sidebar { background: linear-gradient(180deg,#190E36 0%,#120A28 100%); border-right:0; color:#fff; }
+    .sidebar { background: linear-gradient(180deg,#0a2540 0%,#061a2e 100%); border-right:0; color:#fff; }
     .sb-head { border-bottom-color:rgba(255,255,255,.14); }
     .brand-mark { background:#009bd8; }
     .brand-text b { color:#fff; } .brand-text span { color:#bcd9ea; }
@@ -558,44 +558,44 @@
     .nav-btn.active { background:#009bd8; color:#fff; }
     .nav-badge { background:rgba(255,255,255,.16); color:#fff; } .nav-badge.warn { background:#f26522; color:#fff; }
     .sb-foot { border-top-color:rgba(255,255,255,.14); } .sb-meta { color:#bcd9ea; }
-    .topbar { background:#fff; border-bottom:1px solid var(--border); }
-    .tb-title { color:#17194d; } .tb-sub { color:var(--muted); }
+    .topbar { background:rgba(255,255,255,.86); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:30; }
+    .tb-title { color:#1e293b; } .tb-sub { color:var(--muted); }
     .card,.kpi { background:#fff; border-color:var(--border); box-shadow:0 8px 24px rgba(23,25,77,.06); }
-    .btn { background:#fff; color:#17194d; border-color:var(--border-strong); }
+    .btn { background:#fff; color:#1e293b; border-color:var(--border-strong); }
     .btn:hover { border-color:#009bd8; color:#0077a8; }
     .btn.primary { background:#009bd8; border-color:#009bd8; color:#fff; }
     .btn.primary:hover { background:#007fb3; color:#fff; }
     .banner.amber { background:#fff3eb; border-color:#f5b38d; color:#7a2e0d; }
     .banner.blue { background:#e8f6fc; border-color:#9fd8f0; color:#173a5e; }
     .banner.rose { background:#fff1f2; border-color:#fecdd3; color:#881337; }
-    .input,.select,.textarea { background:#fff; color:#17194d; border-color:var(--border-strong); }
-    .modal { background:#fff; color:#17194d; }
-    table th { color:#52607a; } table td { color:#23265c; }
+    .input,.select,.textarea { background:#fff; color:#1e293b; border-color:var(--border-strong); }
+    .modal { background:#fff; color:#1e293b; }
+    table th { color:#52607a; } table td { color:#1e293b; }
     .banner strong { color:inherit; }
     .banner.green { background:#ecfdf5; border-color:#a7f3d0; color:#065f46; }
-    .pill { color:#23265c; }
+    .pill { color:#1e293b; }
     .empty { color:#52607a; }
-    .card h3,.kpi-val { color:#17194d; }
+    .card h3,.kpi-val { color:#1e293b; }
 
     /* ===== Cockpit DECAM — camada visual SaaS (29/12/2026) ===== */
     :root{
       --bg:#f4f6f9; --text:#1e293b; --text-soft:#334155; --muted:#64748b; --dim:#94a3b8;
       --border:#e2e8f0; --border-strong:#cbd5e1;
-      --brand:#3b1470; --brand-soft:#f3e8ff; --accent:#0284c7;
+      --brand:#0b3d91; --brand-soft:#e0f2fe; --accent:#0284c7;
       --radius:14px;
       --shadow-sm:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.06);
       --shadow-md:0 6px 20px rgba(15,23,42,.08),0 2px 6px rgba(15,23,42,.05);
       --shadow-lg:0 18px 44px rgba(15,23,42,.16);
       --ease:cubic-bezier(.22,1,.36,1);
     }
-    body{background:radial-gradient(1100px 480px at 85% -10%,rgba(59,20,112,.055),transparent 60%),radial-gradient(900px 420px at -10% 0%,rgba(2,132,199,.05),transparent 55%),var(--bg)}
+    body{background:radial-gradient(1100px 480px at 85% -10%,rgba(11,61,145,.05),transparent 60%),radial-gradient(900px 420px at -10% 0%,rgba(2,132,199,.05),transparent 55%),var(--bg)}
     .card{border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);transition:box-shadow .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease)}
     .card:hover{box-shadow:var(--shadow-md)}
     .btn{transition:all .18s var(--ease);border-radius:10px}
     .btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm)}
     .btn:active{transform:translateY(0) scale(.98)}
-    .btn.primary{background:linear-gradient(135deg,#3b1470,#5b21b6);border-color:transparent;box-shadow:0 4px 14px rgba(59,20,112,.28)}
-    .btn.primary:hover{box-shadow:0 8px 22px rgba(59,20,112,.34)}
+    .btn.primary{background:linear-gradient(135deg,#0b3d91,#1256b0);border-color:transparent;box-shadow:0 4px 14px rgba(11,61,145,.28)}
+    .btn.primary:hover{box-shadow:0 8px 22px rgba(11,61,145,.34)}
     .nav-item{transition:all .18s var(--ease);border-radius:10px}
     .nav-item:hover{transform:translateX(2px)}
     .nav-item.active{background:linear-gradient(90deg,rgba(0,153,204,.22),rgba(0,153,204,.06));box-shadow:inset 2px 0 0 #0099cc}
@@ -680,7 +680,11 @@
             <div class="tb-sub" id="pageSub">Norte 2027: segurança, eficiência, produtividade e custos</div>
           </div>
         </div>
-        <div class="tb-actions" id="topActions"></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span id="saveStatus" class="small muted" title="Sincronização com a nuvem"><span class="live-dot"></span> Salvo na nuvem</span>
+          <button type="button" class="btn" id="cmdkBtn" title="Busca rápida (Ctrl+K)" style="color:#475569">🔍 Buscar <span class="pill gray">Ctrl K</span></button>
+          <div class="tb-actions" id="topActions"></div>
+        </div>
       </header>
       <main class="content" id="app"></main>
     </div>
@@ -744,6 +748,7 @@
       input.oninput=desenha;
       input.onkeydown=e=>{if(e.key==='Enter'){const first=list.querySelector('.cmdk-item');if(first)first.click();}};
       box.onclick=e=>{if(e.target===box)fecha();};
+      const cb=document.getElementById('cmdkBtn'); if(cb) cb.onclick=()=>box.classList.contains('open')?fecha():abre();
       document.addEventListener('keydown',e=>{
         if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();box.classList.contains('open')?fecha():abre();}
         if(e.key==='Escape')fecha();
@@ -875,9 +880,9 @@
     function showLogin(resolve){
       if(document.getElementById('loginOverlay')) return;
       const o=document.createElement('div');o.id='loginOverlay';
-      o.style.cssText='position:fixed;inset:0;background:#17194d;display:grid;place-items:center;z-index:9999;padding:16px';
+      o.style.cssText='position:fixed;inset:0;background:#1e293b;display:grid;place-items:center;z-index:9999;padding:16px';
       o.innerHTML=`<form id="loginForm" style="background:#fff;border-radius:16px;padding:28px;max-width:360px;width:100%;display:grid;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.35)">
-        <div style="font-size:22px;font-weight:800;color:#17194d">Central DECAM</div>
+        <div style="font-size:22px;font-weight:800;color:#1e293b">Central DECAM</div>
         <div style="color:#64748b;font-size:14px">Acesso restrito à equipe autorizada.</div>
         <label style="display:grid;gap:6px;font-size:14px">E-mail<input id="loginEmail" type="email" required autocomplete="username" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label>
         <label style="display:grid;gap:6px;font-size:14px">Senha<input id="loginPass" type="password" required autocomplete="current-password" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label>
@@ -930,8 +935,8 @@
       const fmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
       const wd=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
       const mes=dias[1].toLocaleDateString('pt-BR',{month:'long'}).toUpperCase();
-      let h='<div style="max-width:1100px;margin:24px auto;font-family:Arial,sans-serif;padding:0 12px"><h2 style="color:#190E36">Agenda semanal de viagens — Instrutores DECAM</h2><p style="color:#475569">Semana de <b>'+fmt(dias[1])+'</b> a <b>'+fmt(dias[5])+'</b></p>';
-      h+='<table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(25,14,54,.12)"><thead><tr><th colspan="9" style="background:#190E36;color:#fff;padding:14px;font-size:18px;letter-spacing:2px">'+mes+' · '+dias[1].getFullYear()+'</th></tr><tr><th style="background:#24304d;color:#fff;padding:10px;text-align:left">INSTRUTOR</th>'
+      let h='<div style="max-width:1100px;margin:24px auto;font-family:Arial,sans-serif;padding:0 12px"><h2 style="color:#0a2540">Agenda semanal de viagens — Instrutores DECAM</h2><p style="color:#475569">Semana de <b>'+fmt(dias[1])+'</b> a <b>'+fmt(dias[5])+'</b></p>';
+      h+='<table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(25,14,54,.12)"><thead><tr><th colspan="9" style="background:#0a2540;color:#fff;padding:14px;font-size:18px;letter-spacing:2px">'+mes+' · '+dias[1].getFullYear()+'</th></tr><tr><th style="background:#24304d;color:#fff;padding:10px;text-align:left">INSTRUTOR</th>'
         +dias.map(d=>'<th style="background:#24304d;color:#fff;padding:8px 4px;font-size:12px">'+d.getDate()+'<br>'+wd[d.getDay()]+'</th>').join('')+'</tr></thead><tbody>';
       specs.forEach((ins,idx)=>{ h+='<tr style="background:'+(idx%2?'#ffffff':'#f7f3ea')+'"><td style="padding:14px 12px;font-weight:700;color:#24304d;text-transform:uppercase;font-size:13px">'+esc(ins.name)+'</td>';
         dias.forEach(d=>{ const r=dm[ins.name+'|'+iso(d)]; const wk=[0,6].includes(d.getDay());
@@ -1086,7 +1091,7 @@
           </div>
           <div class="grid-2">
             <div class="card"><div class="card-head"><div><h3>Próximos prazos</h3><p>Demandas abertas em ordem de vencimento</p></div><button type="button" class="btn sm" data-goto="demands">Abrir fila →</button></div>
-              ${upcoming.length ? upcoming.map((d)=>`<div class="ritual-item" style="justify-content:space-between;align-items:center;margin-top:8px;"><div style="min-width:0;"><div style="font-size:13.5px;font-weight:600;color:#17194d;">${esc(d.subject||d.title||'')}</div><div class="small muted">${esc(d.owner)} · ${esc(d.status)}</div></div><div style="white-space:nowrap;"><span class="pill ${d.dueDate&&isOverdue(d)?'rose':prioTone(d.priority)}">${d.dueDate?fmtDate(d.dueDate):'sem prazo'}</span></div></div>`).join('') : '<div class="empty">Nenhuma demanda aberta.</div>'}
+              ${upcoming.length ? upcoming.map((d)=>`<div class="ritual-item" style="justify-content:space-between;align-items:center;margin-top:8px;"><div style="min-width:0;"><div style="font-size:13.5px;font-weight:600;color:#1e293b;">${esc(d.subject||d.title||'')}</div><div class="small muted">${esc(d.owner)} · ${esc(d.status)}</div></div><div style="white-space:nowrap;"><span class="pill ${d.dueDate&&isOverdue(d)?'rose':prioTone(d.priority)}">${d.dueDate?fmtDate(d.dueDate):'sem prazo'}</span></div></div>`).join('') : '<div class="empty">Nenhuma demanda aberta.</div>'}
             </div>
             <div class="card"><div class="card-head"><div><h3>Ações rápidas</h3><p>Os caminhos que você mais usa</p></div></div>
               <div class="space-y" style="gap:8px;">
@@ -1112,7 +1117,7 @@
                   <span class="pill ${prioTone(d.priority)}">${esc(d.priority)}</span>
                   <span class="pill ${statusTone(d.status)}">${esc(d.status)}</span>
                 </div>
-                <div style="font-size:13px;font-weight:600;color:#17194d;">${esc(d.subject||d.title||'')}</div>
+                <div style="font-size:13px;font-weight:600;color:#1e293b;">${esc(d.subject||d.title||'')}</div>
                 <div class="small muted">${esc(d.owner)} · prazo ${fmtDate(d.dueDate)} · Próx.: ${esc(d.nextAction)}</div>
               </div>
               <div class="row-actions">
@@ -1244,7 +1249,7 @@
                   <tr>
                     <td style="width:34px"><button type="button" class="icon-btn ${d.top3?'active':''}" data-top3="${d.id}" title="Top 3">★</button></td>
                     <td>
-                      <div style="font-weight:600;color:#17194d;">${d.emailUrl?`<a href="${esc(d.emailUrl)}" target="_blank" rel="noopener" style="color:#17194d;text-decoration:underline;text-decoration-color:#009BD8" title="Abrir e-mail original no Outlook">${esc(d.subject||d.title||'')} ↗</a>`:esc(d.subject||d.title||'')}</div>
+                      <div style="font-weight:600;color:#1e293b;">${d.emailUrl?`<a href="${esc(d.emailUrl)}" target="_blank" rel="noopener" style="color:#1e293b;text-decoration:underline;text-decoration-color:#009BD8" title="Abrir e-mail original no Outlook">${esc(d.subject||d.title||'')} ↗</a>`:esc(d.subject||d.title||'')}</div>
                       <div class="small dim">${esc(d.origin)} · <span class="pill ${prioTone(d.priority)}" style="padding:0 6px;font-size:10px;">${esc(d.priority)}</span></div>
                     </td>
                     <td><input class="input" style="padding:4px 7px;font-size:12px;min-width:110px" value="${esc(d.unit||'')}" placeholder="Unidade" data-field="unit" data-id="${d.id}"><input class="input" style="padding:4px 7px;font-size:12px;min-width:110px;margin-top:4px" value="${esc(d.segment||'')}" placeholder="Segmento" data-field="segment" data-id="${d.id}"></td>
@@ -1329,9 +1334,9 @@
         const rec = dayMap[ins.name+'|'+today];
         const yr=today.slice(0,4); const decY=countDecamByYear(yr)[ins.name]||0; const folY=countFolgasByYear(yr)[ins.name]||0;
         const ini2=ins.name.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
-        return '<div class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:8px">'+(ins.photo?'<img src="'+ins.photo+'" style="width:34px;height:34px;border-radius:50%;object-fit:cover">':'<span style="width:34px;height:34px;border-radius:50%;background:#2a0a4a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">'+ini2+'</span>')+'<div style="font-weight:700;color:#1e293b">'+esc(ins.name.split(' ')[0])+'</div></div>'
+        return '<div class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:8px">'+(ins.photo?'<img src="'+ins.photo+'" style="width:34px;height:34px;border-radius:50%;object-fit:cover">':'<span style="width:34px;height:34px;border-radius:50%;background:#0a2540;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">'+ini2+'</span>')+'<div style="font-weight:700;color:#1e293b">'+esc(ins.name.split(' ')[0])+'</div></div>'
           +'<div class="small muted" style="margin-top:6px">'+(rec?(/F[ÉE]RIAS/i.test(rec.activity)?'🏝️ ':'')+esc(rec.activity)+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):(HOLIDAYS_2027[today]?'🎉 '+esc(HOLIDAYS_2027[today]):([0,6].includes(new Date().getDay())?'DSR':'Sem lançamento hoje')))+'</div>'
-          +'<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span style="background:#ede9fe;color:#3b1470;border:1px solid #c4b5fd;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">DECAM '+yr+': '+decY+'</span><span style="background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">Folgas '+yr+': '+folY+'</span></div></div>';
+          +'<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span style="background:#e0f2fe;color:#0b3d91;border:1px solid #c4b5fd;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">DECAM '+yr+': '+decY+'</span><span style="background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">Folgas '+yr+': '+folY+'</span></div></div>';
       }).join('');
       const [y,m] = equipeMonth.split('-').map(Number);
       const days = new Date(y,m,0).getDate();
@@ -1340,11 +1345,11 @@
       const catOf=a=>{ const s=String(a||'').toUpperCase();
         if(/DSR|FOLGA|F[ÉE]RIAS/.test(s)) return ['#f1f5f9','#64748b','#e2e8f0'];
         if(/MULTIPLICADOR|FORMA[ÇC][ÃA]O|TREINAMENTO|CURSO|SEST/.test(s)) return ['#fef3c7','#92400e','#fde68a'];
-        if(/DECAM|MATRIZ|LAVRAS/.test(s)) return ['#ede9fe','#3b1470','#c4b5fd'];
+        if(/DECAM|MATRIZ|LAVRAS/.test(s)) return ['#e0f2fe','#0b3d91','#c4b5fd'];
         return ['#e0f2fe','#075985','#bae6fd']; };
       const chip=(label,bg,fg,bd)=>'<span style="display:inline-flex;align-items:center;gap:4px;background:'+bg+';color:'+fg+';border:1px solid '+bd+';border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">'+label+'</span>';
       const legend='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'
-        +chip('DECAM','#ede9fe','#3b1470','#c4b5fd')+chip('Unidade / Cliente','#e0f2fe','#075985','#bae6fd')
+        +chip('DECAM','#e0f2fe','#0b3d91','#c4b5fd')+chip('Unidade / Cliente','#e0f2fe','#075985','#bae6fd')
         +chip('Treinamento / Multiplicador','#fef3c7','#92400e','#fde68a')+chip('DSR / Folga','#f1f5f9','#64748b','#e2e8f0')
         +chip('🚗 Carro','#ffffff','#334155','#e2e8f0')+chip('📍 Paytrack','#ffffff','#334155','#e2e8f0')+chip('🎉 Feriado','#fff7ed','#9a3412','#fed7aa')+'</div>';
       let grid = '<div id="agendaScroll" style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:12px"><table style="border-collapse:separate;border-spacing:0"><thead><tr><th style="background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;position:sticky;left:0;z-index:3;min-width:150px;text-align:left;padding:8px 10px;border-radius:12px 0 0 0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Instrutor</th>';
@@ -1357,7 +1362,7 @@
           if(/DSR|FOLGA|F[ÉE]RIAS/.test(s)) cFolga++; else if(/DECAM|MATRIZ|LAVRAS/.test(s)) cDecam++; else cCampo++; }
         const ini=ins.name.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
         grid += '<tr><td style="position:sticky;left:0;z-index:2;box-shadow:2px 0 6px rgba(42,10,74,.14);background:'+(idx%2?'#f5f3ff':'#ffffff')+';padding:8px 10px;min-width:150px">'
-          +'<div style="display:flex;align-items:center;gap:8px">'+(ins.photo?'<img src="'+ins.photo+'" style="width:30px;height:30px;border-radius:50%;object-fit:cover">':'<span style="width:30px;height:30px;border-radius:50%;background:#2a0a4a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">'+ini+'</span>')
+          +'<div style="display:flex;align-items:center;gap:8px">'+(ins.photo?'<img src="'+ins.photo+'" style="width:30px;height:30px;border-radius:50%;object-fit:cover">':'<span style="width:30px;height:30px;border-radius:50%;background:#0a2540;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">'+ini+'</span>')
           +'<div style="font-weight:700;color:#1e293b">'+esc(ins.name.split(' ')[0])+'</div></div></td>';
         for(let d=1;d<=days;d++){
           const iso = equipeMonth+'-'+String(d).padStart(2,'0');
@@ -1396,17 +1401,17 @@
         +field('Cargo',i.type)+field('Segmento Dedicado',Array.isArray(i.segments)?i.segments.join(', '):i.segments)+field('Data de Admissão',i.admission)+field('Tempo de Casa',tenure(i.admission))+field('Usuário O2P / Chapa',i.registration)+field('Celular',i.phone)+field('Email',i.email)+field('Filiais Dedicadas',i.branch)
         +(i.type==='Especialista DECAM' ? '<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #f1e9dd"><span style="min-width:118px;font-weight:700;color:#334155;font-size:12.5px">FABET / Validade</span><span style="font-size:12.5px"><span class="pill '+(String(i.fabet||'').toUpperCase().startsWith('SIM')?'green':'rose')+'" style="padding:1px 8px">'+esc(i.fabet||'—')+'</span></span></div>'+field('TPP (MOP) Validade',i.tpp) : '')
         +'</div></div>'
-        +'<div style="background:#14163f;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:800;letter-spacing:.4px;text-transform:uppercase;font-size:14px">'+esc(i.name)+'</div><div style="color:#f5a623;font-size:11px;font-weight:700;text-transform:uppercase">'+esc(i.type||'')+' · '+esc(i.status||'Ativo')+'</div></div><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">✏️ Editar</button></div></div>').join('')+'</div>';
+        +'<div style="background:#0a2540;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:800;letter-spacing:.4px;text-transform:uppercase;font-size:14px">'+esc(i.name)+'</div><div style="color:#f5a623;font-size:11px;font-weight:700;text-transform:uppercase">'+esc(i.type||'')+' · '+esc(i.status||'Ativo')+'</div></div><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">✏️ Editar</button></div></div>').join('')+'</div>';
       const curYear=new Date().getFullYear(); const selYear=+equipeMonth.slice(0,4);
       const years=[...new Set([2026,2027,curYear,selYear])].sort();
       const yearSel='<select class="select" style="width:110px" onchange="equipeMonth=this.value+equipeMonth.slice(4);render()">'+years.map(yy=>'<option value="'+yy+'" '+(yy===selYear?'selected':'')+'>'+yy+'</option>').join('')+'</select>';
       const yearMode = selYear===curYear ? 'Ano atual (auto)' : (selYear<curYear?'Histórico / Consulta':'Planejamento');
       const dec26=countDecamByYear(2026),dec27=countDecamByYear(2027),fol26=countFolgasByYear(2026),fol27=countFolgasByYear(2027);
       const tot=o=>Object.values(o).reduce((a,b)=>a+b,0);
-      const kpi=(label,v26,v27)=>'<div style="flex:1;min-width:180px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:12px 14px"><div style="font-size:11px;font-weight:800;color:#3b1470;text-transform:uppercase;letter-spacing:.5px">'+label+'</div><div style="display:flex;gap:18px;margin-top:6px"><div><div style="font-size:22px;font-weight:800;color:#2a0a4a">'+v26+'</div><div class="small muted">2026</div></div><div><div style="font-size:22px;font-weight:800;color:#2a0a4a">'+v27+'</div><div class="small muted">2027</div></div></div></div>';
+      const kpi=(label,v26,v27)=>'<div style="flex:1;min-width:180px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:12px 14px"><div style="font-size:11px;font-weight:800;color:#0b3d91;text-transform:uppercase;letter-spacing:.5px">'+label+'</div><div style="display:flex;gap:18px;margin-top:6px"><div><div style="font-size:22px;font-weight:800;color:#0a2540">'+v26+'</div><div class="small muted">2026</div></div><div><div style="font-size:22px;font-weight:800;color:#0a2540">'+v27+'</div><div class="small muted">2027</div></div></div></div>';
       const rank=specialists.map(i=>({name:i.name.split(' ')[0],d26:dec26[i.name]||0,d27:dec27[i.name]||0,f26:fol26[i.name]||0,f27:fol27[i.name]||0})).sort((a,b)=>(b.d26+b.d27)-(a.d26+a.d27));
       const maxD=Math.max(1,...rank.map(r=>r.d26+r.d27));
-      const detail='<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:#3b1470">Detalhamento por instrutor</summary><div style="margin-top:8px;display:grid;gap:6px">'+rank.map(r=>'<div style="display:flex;align-items:center;gap:10px;font-size:12.5px"><span style="min-width:80px;font-weight:700">'+esc(r.name)+'</span><span style="flex:1;background:#ede9fe;border-radius:999px;height:10px;overflow:hidden"><span style="display:block;height:100%;width:'+Math.round((r.d26+r.d27)/maxD*100)+'%;background:#5b21b6"></span></span><span>DECAM '+r.d26+' (2026) · '+r.d27+' (2027)</span><span class="muted">Folgas '+r.f26+' · '+r.f27+'</span></div>').join('')+'</div></details>';
+      const detail='<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:#0b3d91">Detalhamento por instrutor</summary><div style="margin-top:8px;display:grid;gap:6px">'+rank.map(r=>'<div style="display:flex;align-items:center;gap:10px;font-size:12.5px"><span style="min-width:80px;font-weight:700">'+esc(r.name)+'</span><span style="flex:1;background:#e0f2fe;border-radius:999px;height:10px;overflow:hidden"><span style="display:block;height:100%;width:'+Math.round((r.d26+r.d27)/maxD*100)+'%;background:#1256b0"></span></span><span>DECAM '+r.d26+' (2026) · '+r.d27+' (2027)</span><span class="muted">Folgas '+r.f26+' · '+r.f27+'</span></div>').join('')+'</div></details>';
       const kpiBar='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">'+kpi('Total DECAM — equipe',tot(dec26),tot(dec27))+kpi('Total Folgas — equipe',tot(fol26),tot(fol27))+'</div>'+detail;
       return '<div class="space-y">'
         + '<div class="card"><div class="card-head"><h3>Hoje — '+fmtDate(today)+'</h3><button class="btn primary sm" onclick="editEquipe(\'teamDays\',\'\')">+ Atividade</button></div>'
