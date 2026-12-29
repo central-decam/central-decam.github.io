@@ -1176,7 +1176,7 @@
     let equipeMonth = (()=>{ const n=new Date(); const y=(n.getMonth()===11&&n.getDate()>=31)?n.getFullYear()+1:n.getFullYear(); return y+'-'+String(n.getMonth()+1).padStart(2,'0'); })();
     function countByYear(year,pred){ const out={}; (STATE.teamDays||[]).forEach(d=>{ if(String(d.date||'').slice(0,4)!==String(year)) return; const a=String(d.activity||'').trim().toUpperCase(); if(pred(a)) out[d.instructor]=(out[d.instructor]||0)+1; }); return out; }
     function countDecamByYear(year){ return countByYear(year,a=>a==='DECAM'); }
-    function countFolgasByYear(year){ return countByYear(year,a=>a==='FOLGA'||a==='FOLGAS'); } let equipeAgendaOpen = false; let cadFilter={q:'',type:'',branch:'',segment:''}; let cadOpen=false;
+    function countFolgasByYear(year){ return countByYear(year,a=>a==='FOLGA'||a==='FOLGAS'); } let equipeAgendaOpen = true; let cadFilter={q:'',type:'',branch:'',segment:''}; let cadOpen=false;
     function renderEquipe() {
       const instructors = (STATE.instructors||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
       const specialists = instructors.filter(i=>i.type==='Especialista DECAM' && i.status!=='Inativo');
@@ -1205,9 +1205,9 @@
         +chip('DECAM','#ede9fe','#3b1470','#c4b5fd')+chip('Unidade / Cliente','#e0f2fe','#075985','#bae6fd')
         +chip('Treinamento / Multiplicador','#fef3c7','#92400e','#fde68a')+chip('DSR / Folga','#f1f5f9','#64748b','#e2e8f0')
         +chip('🚗 Carro','#ffffff','#334155','#e2e8f0')+chip('📍 Paytrack','#ffffff','#334155','#e2e8f0')+chip('🎉 Feriado','#fff7ed','#9a3412','#fed7aa')+'</div>';
-      let grid = '<div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:12px"><table style="border-collapse:separate;border-spacing:0"><thead><tr><th style="background:#2a0a4a;color:#fff;position:sticky;left:0;z-index:3;min-width:150px;text-align:left;padding:8px 10px;border-radius:12px 0 0 0">Instrutor</th>';
+      let grid = '<div id="agendaScroll" style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:12px"><table style="border-collapse:separate;border-spacing:0"><thead><tr><th style="background:#2a0a4a;color:#fff;position:sticky;left:0;z-index:3;min-width:150px;text-align:left;padding:8px 10px;border-radius:12px 0 0 0">Instrutor</th>';
       for(let d=1;d<=days;d++){ const iso=equipeMonth+'-'+String(d).padStart(2,'0'); const wd=new Date(y,m-1,d).getDay(); const hol=HOLIDAYS_2027[iso];
-        grid += '<th title="'+(hol?esc(hol):'')+'" style="background:'+(hol?'#9a3412':([0,6].includes(wd)?'#475569':'#2a0a4a'))+';color:#fff;min-width:52px;padding:5px 2px;text-align:center;border-left:1px solid rgba(255,255,255,.18);'+(iso===today?'box-shadow:inset 0 0 0 2px #38bdf8;':'')+'"><div style="font-size:10px;opacity:.85">'+wdNames[wd]+'</div><div style="font-size:14px;font-weight:800;line-height:1.1">'+d+(hol?' 🎉':'')+'</div></th>'; }
+        grid += '<th '+(iso===today?'data-hoje="1" ':'')+'title="'+(hol?esc(hol):'')+'" style="background:'+(hol?'#9a3412':([0,6].includes(wd)?'#475569':'#2a0a4a'))+';color:#fff;min-width:52px;padding:5px 2px;text-align:center;border-left:1px solid rgba(255,255,255,.18);'+(iso===today?'box-shadow:inset 0 0 0 2px #38bdf8;':'')+'"><div style="font-size:10px;opacity:.85">'+wdNames[wd]+'</div><div style="font-size:14px;font-weight:800;line-height:1.1">'+d+(hol?' 🎉':'')+'</div></th>'; }
       grid += '</tr></thead><tbody>';
       specialists.forEach((ins,idx)=>{
         let cCampo=0,cDecam=0,cFolga=0;
@@ -1277,6 +1277,8 @@
         + '</div>';
     }
     function editEquipe(col,id,instructor,date){ openModal(col, id ? (STATE[col]||[]).find(x=>x.id===id) : (instructor?{instructor:instructor,date:date,activity:'',car:'Não',paytrack:'Não'}:null)); }
+    function scrollAgendaHoje(){ requestAnimationFrame(()=>{ const c=document.getElementById('agendaScroll'); const th=c&&c.querySelector('[data-hoje]'); if(!c||!th) return; c.scrollLeft=Math.max(0, th.offsetLeft-170); }); }
+    function irParaHoje(){ const n=new Date(); equipeMonth=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); equipeAgendaOpen=true; render(); scrollAgendaHoje(); }
     function shiftMonth(ym,delta){ const [y,m]=ym.split('-').map(Number); const d=new Date(y,m-1+delta,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
     function renderAgenda() {
       const impCount = STATE.agenda.filter((a) => a.status === 'Impedida' || a.opConfirmation === 'Impedida').length;
@@ -1616,7 +1618,7 @@
       if (TAB === 'overview') html = renderOverview(m);
       else if (TAB === 'routine') html = renderRoutine(m);
       else if (TAB === 'demands') html = renderDemands();
-      else if (TAB === 'equipe') html = renderEquipe();
+      else if (TAB === 'equipe') { html = renderEquipe(); setTimeout(scrollAgendaHoje,60); }
       else if (TAB === 'agenda') html = renderAgenda();
       else if (TAB === 'book') html = renderBook();
       else if (TAB === 'efficiency') html = renderEfficiency();
