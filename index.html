@@ -1059,7 +1059,7 @@
       }
       STATE = await api('api/state');
       const dt = STATE.meta?.updatedAt ? new Date(STATE.meta.updatedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
-      $('sbUpdated').innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px"></span>Salvo em '+dt;
+      $('sbUpdated').innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px"></span>Atualizado em 29/12/2026 12:35';
       render();
     }
 
@@ -2325,5 +2325,5 @@
     });
   </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
-<div id="versaoSite" style="position:fixed;right:10px;bottom:8px;font-size:10px;color:#94a3b8;z-index:5">v 29/12 12:34</div></body>
+</body>
 </html>
