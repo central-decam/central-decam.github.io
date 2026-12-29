@@ -953,6 +953,7 @@
       await ensureUser();
       let state=await readState();
       if(path==='api/state') return state;
+      if(path==='api/rvRegras'){state.rvRegras=body.regras;await writeState(state);return {ok:true}}
       if(path==='api/rvMes'){state.rv=state.rv||{};state.rv[body.mes]=state.rv[body.mes]||{};state.rv[body.mes][body.grupo]=state.rv[body.mes][body.grupo]||{};state.rv[body.mes][body.grupo][body.campo]=body.valor;await writeState(state);return {ok:true}}
       if(path==='api/clear-demo'||path==='api/reset-demo'){state=seedLocal();return writeState(state)}
       const m=path.match(/^api\/(\w+)(?:\/(.+))?$/);
@@ -1425,6 +1426,15 @@
       return {det,desconto,total:total-desconto};
     }
     function rvDados(grupo){ return ((STATE.rv||{})[rvMes]||{})[grupo]||{}; }
+    function rvRegras(){ const salvas=STATE.rvRegras||{}; return RV_REGRAS.map(r=>{ const s=salvas[r.id]; if(!s) return r; const c=JSON.parse(JSON.stringify(r)); if(s.teto) c.teto=s.teto; (s.indicadores||[]).forEach((si,i)=>{ if(c.indicadores[i]){ if(si.peso!=null)c.indicadores[i].peso=si.peso; if(si.faixas)c.indicadores[i].faixas=si.faixas; } }); (s.detratores||[]).forEach((sd,i)=>{ if(c.detratores&&c.detratores[i]&&sd.valor!=null)c.detratores[i].valor=sd.valor; }); return c; }); }
+    async function rvSalvarRegra(grupo,campo,valor){
+      STATE.rvRegras=STATE.rvRegras||{}; STATE.rvRegras[grupo]=STATE.rvRegras[grupo]||{};
+      const partes=campo.split('.'); let alvo=STATE.rvRegras[grupo];
+      partes.slice(0,-1).forEach(k=>{ alvo[k]=alvo[k]||(isNaN(k)?{}:[]); alvo=alvo[k]; });
+      alvo[partes[partes.length-1]]=valor;
+      await api('api/rvRegras',{method:'POST',body:JSON.stringify({regras:STATE.rvRegras})}).catch(()=>{});
+      render();
+    }
     async function rvSalvar(grupo,campo,valor){
       STATE.rv=STATE.rv||{}; STATE.rv[rvMes]=STATE.rv[rvMes]||{}; STATE.rv[rvMes][grupo]=STATE.rv[rvMes][grupo]||{};
       STATE.rv[rvMes][grupo][campo]=valor;
@@ -1435,11 +1445,19 @@
       const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
       let h='<div class="card"><div class="card-head"><h3>💰 Remuneração Variável</h3><input type="month" value="'+rvMes+'" onchange="rvMes=this.value;render()" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px"></div>';
       h+='<p class="small muted" style="margin:0 0 6px">🔒 Área restrita — perfis de acesso serão ajustados. Lance os resultados do mês; fator, % e valor calculam sozinhos, super meta incluída.</p>';
-      RV_REGRAS.forEach(regra=>{
+      rvRegras().forEach(regra=>{
         const dados=rvDados(regra.id); if(regra.filiais){ const f=regra.filiais.find(x=>x[0]===dados.filial)||regra.filiais[0]; regra={...regra,teto:f[1]}; } const c=rvCalc(regra,dados);
         const inp=(campo,val,ph)=>'<input type="text" inputmode="decimal" value="'+esc(val||'')+'" placeholder="'+ph+'" onchange="rvSalvar(\''+regra.id+'\',\''+campo+'\',this.value)" style="width:100px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;text-align:right">';
         h+='<div style="margin-top:18px;font-weight:800;color:#0b1f3a">'+regra.nome+' <span class="muted small" style="font-weight:600">· teto '+brl(regra.teto)+(regra.instrutores.length?' · '+regra.instrutores.map(n=>n.split(' ')[0]).join(', '):'')+(regra.compartilhado?' (compartilhado)':'')+'</span></div>';
         if(regra.filiais){ h+='<div style="margin-top:6px"><select onchange="rvSalvar(\''+regra.id+'\',\'filial\',this.value)" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px">'+regra.filiais.map(f=>'<option'+(dados.filial===f[0]?' selected':'')+'>'+f[0]+'</option>').join('')+'</select> <span class="muted small">teto da filial: '+brl(regra.teto)+'</span></div>'; }
+        h+='<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#2563eb">📋 Regras desta operação (ver / editar)</summary><div style="margin-top:8px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13px">';
+        h+='<div style="margin-bottom:8px">Teto: R$ <input type="text" inputmode="decimal" value="'+regra.teto+'" onchange="rvSalvarRegra(\''+regra.id+'\',\'teto\',parseFloat(this.value.replace(\',\',\'.\'))||0)" style="width:100px;padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></div>';
+        regra.indicadores.forEach((ind,i)=>{
+          h+='<div style="margin-bottom:6px"><b>'+ind.label+'</b> · peso <input type="text" inputmode="decimal" value="'+ind.peso+'" onchange="rvSalvarRegra(\''+regra.id+'\',\'indicadores.'+i+'.peso\',parseFloat(this.value.replace(\',\',\'.\'))||0)" style="width:52px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:7px;text-align:right">% · faixas: ';
+          h+=ind.faixas.map((f,j)=>'≥<input type="text" inputmode="decimal" value="'+f[0]+'" onchange="rvSalvarRegra(\''+regra.id+'\',\'indicadores.'+i+'.faixas.'+j+'.0\',parseFloat(this.value.replace(\',\',\'.\'))||0)" style="width:52px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:7px;text-align:right">'+ind.unidade+' → <input type="text" inputmode="decimal" value="'+f[1]+'" onchange="rvSalvarRegra(\''+regra.id+'\',\'indicadores.'+i+'.faixas.'+j+'.1\',parseFloat(this.value.replace(\',\',\'.\'))||0)" style="width:52px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:7px;text-align:right">%').join(' · ');
+          h+='</div>'; });
+        (regra.detratores||[]).forEach((d,i)=>{ h+='<div style="margin-bottom:4px">⚠️ '+d.label+': −R$ <input type="text" inputmode="decimal" value="'+d.valor+'" onchange="rvSalvarRegra(\''+regra.id+'\',\'detratores.'+i+'.valor\',parseFloat(this.value.replace(\',\',\'.\'))||0)" style="width:70px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></div>'; });
+        h+='</div></details>';
         h+='<div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px;margin-top:6px"><table style="width:100%;border-collapse:collapse;font-size:13.5px;background:#fff"><thead><tr>'+['Indicador','Lançamento','Fator','% do prêmio','Valor'].map(x=>'<th style="text-align:left;padding:8px 12px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">'+x+'</th>').join('')+'</tr></thead><tbody>';
         regra.indicadores.forEach((ind,i)=>{ const d=c.det[i];
           h+='<tr><td style="padding:9px 12px;border-bottom:1px solid #eef2f7;font-weight:600">'+ind.label+' <span class="muted small">(peso '+ind.peso+'%)</span></td><td style="padding:9px 12px;border-bottom:1px solid #eef2f7">'+inp(ind.key,dados[ind.key],ind.unidade==='%'?'ex.: 101':'ex.: 93')+' <span class="muted">'+ind.unidade+'</span></td><td style="padding:9px 12px;border-bottom:1px solid #eef2f7">'+(d.fator===110?'<span class="pill amber">⭐ super meta 110%</span>':d.fator+'%')+'</td><td style="padding:9px 12px;border-bottom:1px solid #eef2f7;font-variant-numeric:tabular-nums">'+d.pct+'%</td><td style="padding:9px 12px;border-bottom:1px solid #eef2f7;font-weight:700;font-variant-numeric:tabular-nums">'+brl(d.val)+'</td></tr>'; });
