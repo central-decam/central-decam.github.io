@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda Semanal — Instrutores DECAM</title>
+<style>
+  body{margin:0;background:#f4f6fb;font-family:Arial,Helvetica,sans-serif;color:#1e293b}
+  .wrap{max-width:1100px;margin:24px auto;padding:0 12px}
+  h2{color:#190E36;margin:0 0 4px}
+  .sub{color:#475569;margin:0 0 16px}
+  .scroll{overflow-x:auto;border-radius:12px;box-shadow:0 4px 18px rgba(25,14,54,.12)}
+  table{width:100%;border-collapse:collapse;background:#fff;min-width:760px}
+  .mes{background:#190E36;color:#fff;padding:14px;font-size:18px;letter-spacing:2px;text-align:center}
+  th.dia{background:#24304d;color:#fff;padding:8px 4px;font-size:12px}
+  th.inst{background:#24304d;color:#fff;padding:10px;text-align:left;font-size:12px}
+  td{padding:12px 6px;text-align:center;border-left:1px solid #eee;font-size:13px;color:#334155;text-transform:uppercase}
+  td.nome{padding:14px 12px;font-weight:700;color:#24304d;text-align:left}
+  tr:nth-child(even) td{background:#f7f3ea}
+  .dots{margin-top:4px;font-size:11px}
+  .leg{color:#64748b;font-size:13px;margin-top:12px}
+  .rod{color:#94a3b8;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p>Carregando agenda…</p></div>
+<script>
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function dec(v){
+  if(!v||typeof v!=='object') return v;
+  if('stringValue' in v) return v.stringValue;
+  if('booleanValue' in v) return v.booleanValue;
+  if('integerValue' in v) return +v.integerValue;
+  if('doubleValue' in v) return v.doubleValue;
+  if('nullValue' in v) return null;
+  if('arrayValue' in v) return (v.arrayValue.values||[]).map(dec);
+  if('mapValue' in v){const o={};for(const k in (v.mapValue.fields||{}))o[k]=dec(v.mapValue.fields[k]);return o;}
+  return v;
+}
+(async()=>{
+  const app=document.getElementById('app');
+  try{
+    const r=await fetch('https://firestore.googleapis.com/v1/projects/central-decam/databases/(default)/documents/central/state');
+    if(!r.ok) throw new Error(r.status);
+    const doc=await r.json(); const st={};
+    for(const k in (doc.fields||{})) st[k]=dec(doc.fields[k]);
+    const specs=(st.instructors||[]).filter(i=>i.type==='Especialista DECAM'&&i.status!=='Inativo').sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+    const dm={}; (st.teamDays||[]).forEach(d=>{dm[d.instructor+'|'+d.date]=d;});
+    const hoje=new Date(); const dom=new Date(hoje); dom.setDate(hoje.getDate()-hoje.getDay()+7);
+    const dias=[...Array(8)].map((_,i)=>{const d=new Date(dom);d.setDate(dom.getDate()+i);return d;});
+    const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const fmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+    const wd=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
+    const mes=dias[1].toLocaleDateString('pt-BR',{month:'long'}).toUpperCase();
+    let h='<h2>Agenda semanal de viagens — Instrutores DECAM</h2><p class="sub">Semana de <b>'+fmt(dias[1])+'</b> a <b>'+fmt(dias[5])+'</b></p>';
+    h+='<div class="scroll"><table><thead><tr><th class="mes" colspan="9">'+mes+' · '+dias[1].getFullYear()+'</th></tr><tr><th class="inst">INSTRUTOR</th>'
+      +dias.map(d=>'<th class="dia">'+d.getDate()+'<br>'+wd[d.getDay()]+'</th>').join('')+'</tr></thead><tbody>';
+    specs.forEach(ins=>{
+      h+='<tr><td class="nome">'+esc(ins.name)+'</td>';
+      dias.forEach(d=>{
+        const r=dm[ins.name+'|'+iso(d)]; const wk=[0,6].includes(d.getDay());
+        const act=r?r.activity:(wk?'DSR':'—');
+        const dots='<div class="dots">'+(r&&r.car==='Sim'?'<span style="color:#0099CC">●</span> ':'<span style="color:#d6d6d6">●</span> ')+(r&&r.paytrack==='Sim'?'<span style="color:#F26522">●</span>':'<span style="color:#d6d6d6">●</span>')+'</div>';
+        h+='<td>'+(/F[ÉE]RIAS/i.test(act)?'🏝️ ':'')+esc(act)+dots+'</td>';
+      });
+      h+='</tr>';
+    });
+    h+='</tbody></table></div><p class="leg"><span style="color:#0099CC">●</span> Carro agendado &nbsp; <span style="color:#F26522">●</span> Paytrack</p><p class="rod">Central DECAM — agenda atualizada automaticamente.</p>';
+    app.innerHTML=h;
+  }catch(e){
+    app.innerHTML='<p>Não foi possível carregar a agenda agora. Tente novamente em alguns minutos.</p>';
+  }
+})();
+</script>
+</body>
+</html>
