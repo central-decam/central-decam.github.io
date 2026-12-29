@@ -1397,18 +1397,18 @@
           {key:'prod',label:'Produtividade',peso:40,unidade:'%',faixas:RV_FAIXAS_PROD},
           {key:'app',label:'App Condução',peso:30,unidade:'pts',faixas:[[80,100],[70,50]]},
           {key:'vist',label:'Vistorias',peso:20,unidade:'%',faixas:[[80,100],[70,50]]},
-          {key:'trein',label:'Treinamento',peso:10,unidade:'%',faixas:[[100,100]]}] },
+          {key:'trein',label:'Treinamento',peso:10,unidade:'%',faixas:[[95,100]]}] },
       { id:'aracruz', nome:'Aracruz', teto:1650, instrutores:[['231089','TONIEL DE ASSIS ALMEIDA','Aracruz','Motorista instrutor'],['231074','LUCIMAR APARECIDO DIMAS DOS SANTOS','Aracruz','Motorista instrutor']],
         indicadores:[
           {key:'prod',label:'Produtividade',peso:70,unidade:'%',faixas:RV_FAIXAS_PROD},
           {key:'vist',label:'Vistorias',peso:20,unidade:'%',faixas:[[80,100],[70,50]]},
-          {key:'trein',label:'Treinamento',peso:10,unidade:'%',faixas:[[100,100]]}] },
+          {key:'trein',label:'Treinamento',peso:10,unidade:'%',faixas:[[95,100]]}] },
       { id:'meli', nome:'Mercado Livre — Score Card', teto:850, instrutores:[['1400074','CHARLES BRENER RODRIGUES DOS SANTOS','Mercado Livre','Motorista instrutor']],
         indicadores:[
           {key:'score',label:'Score Card',peso:50,unidade:'pts',faixas:[[95,100],[90,80]]},
           {key:'comb',label:'Combustível',peso:30,unidade:'pts',faixas:[[80,100],[70,50]]},
           {key:'vist',label:'Vistorias',peso:10,unidade:'%',faixas:[[80,100],[70,50]]},
-          {key:'trein',label:'Treinamento',peso:10,unidade:'%',faixas:[[100,100]]}] },
+          {key:'trein',label:'Treinamento',peso:10,unidade:'%',faixas:[[95,100]]}] },
       { id:'geral', nome:'Padrão Geral — demais filiais', teto:800, instrutores:[],
         filiais:[['Alto Taquari',1002.75],['Cenibra',698.17],['Cenibra Máquinas',1178.95],['CMOC',1557.03],['Costa Rica',367.20],['Jataí',400],['Matriz',1500],['Suzano Ribas',1500]],
         instrutores:[['711683','ERONALDO NEVES VICENTE DA SILVA','Alto Taquari','Motorista instrutor'],['50822','ELIONARDO EFIGÊNIO FERREIRA','Cenibra','Motorista instrutor'],['60152','JOSÉ PEREIRA DE OLIVEIRA','Cenibra','Motorista instrutor'],['60307','MARCELO MAGALHÃES DE MELO','Cenibra','Motorista instrutor'],['60273','EDMIRSON DE ALMEIDA ANICIO','Cenibra Máquinas','Operador instrutor'],['1420064','IDELBRANDO LEANDRO DOS SANTOS JUNIOR','CMOC','Motorista instrutor'],['1420076','ANTONIO GUANADY DE LIMA','CMOC','Motorista instrutor'],['711684','CRISTIANE SORIANO DE CASTRO','Costa Rica','Motorista instrutor'],['591165','ALEXSANDRO FERREIRA DA SILVA','Jataí','Motorista instrutor'],['591939','LAIS RAQUEL GOMES CABRAL','Jataí','Motorista instrutor'],['14646','WALLISON TEIXEIRA DA SILVA LEONARDO','Matriz','Motorista instrutor'],['18929','MARCOS BATISTA FREIRE','Matriz','Motorista instrutor'],['711638','GIOVANE OLIVEIRA GOMES','Suzano Ribas','Motorista instrutor']],
@@ -1417,7 +1417,7 @@
           {key:'efic',label:'Eficiência',peso:25,unidade:'%',faixas:[[98,100],[95,50]]},
           {key:'tele',label:'Telemetria',peso:15,unidade:'pts',faixas:[[80,100],[70,50]]},
           {key:'vist',label:'Vistorias',peso:10,unidade:'%',faixas:[[80,100],[70,50]]},
-          {key:'trein',label:'Treinamento',peso:10,unidade:'%',faixas:[[100,100]]}] }
+          {key:'trein',label:'Treinamento',peso:10,unidade:'%',faixas:[[95,100]]}] }
     ];
     function rvFator(faixas,v){ for(const [lim,f] of faixas){ if(v>=lim) return f; } return 0; }
     function rvCalc(regra, dados){
