@@ -32,6 +32,22 @@ service cloud.firestore {
       allow create, update: if administradorRV() && arquivoRV(month)
         && request.resource.data.uploadedAt == request.time;
       allow delete: if false;
+      // Lançamentos editáveis são separados do XLSX original e vinculados ao SHA da base.
+      match /edits/{digest} {
+        allow get, list: if administradorRV();
+        allow create, update: if administradorRV()
+          && month.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+          && digest.matches('^[0-9a-f]{64}$')
+          && request.resource.data.keys().hasAll(['sourceHash', 'changes', 'revision', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['sourceHash', 'changes', 'revision', 'updatedAt'])
+          && request.resource.data.sourceHash == digest
+          && request.resource.data.changes is map
+          && request.resource.data.changes.size() <= 500
+          && request.resource.data.revision is int
+          && request.resource.data.revision > 0
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if false;
+      }
       match /versions/{digest} {
         allow get, list: if administradorRV();
         allow create, update: if administradorRV() && arquivoRV(month)
