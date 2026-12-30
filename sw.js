@@ -1,5 +1,5 @@
-const CACHE='central-decam-v4';
-const ESTATICOS=['./','./index.html','./agenda-semanal.html','./icon.svg','./manifest.webmanifest','./rv-workbook.css?v=2027-2','./rv-workbook.js?v=2027-2','./decam-design.css?v=2027-3','./assets/decam-operacao.webp','./assets/decam-frota.webp','./assets/logo-decam.webp','./assets/logo-decam-transparente.webp','./assets/logo-expresso-negativo.webp','./assets/logo-expresso-positivo.webp'];
+const CACHE='central-decam-v5';
+const ESTATICOS=['./','./index.html','./agenda-semanal.html','./icon.svg','./manifest.webmanifest','./rv-workbook.css?v=2027-2','./rv-workbook.js?v=2027-2','./decam-design.css?v=2027-4','./assets/decam-operacao.webp','./assets/decam-frota.webp','./assets/logo-decam.webp','./assets/logo-decam-transparente.webp','./assets/logo-expresso-negativo.webp','./assets/logo-expresso-positivo.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ESTATICOS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k.startsWith('central-decam-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

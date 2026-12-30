@@ -887,6 +887,7 @@
       { group: 'Principal', id: 'ferias', label: 'Férias dos Instrutores', sub: 'Quem sai em cada mês — programar apoio do matriz' },
       { group: 'Gestão & Projetos', id: 'remuneracao', label: 'Remuneração Variável', sub: 'Cálculo da RV dos instrutores — acesso restrito' },
       { group: 'Gestão & Projetos', id: 'projects', label: 'Projetos 2027', sub: 'Frentes do Plano Integrado 2027' },
+      { group: 'Gestão & Projetos', id: 'cio', label: 'CIO — Comitê', sub: 'Comitê de Inteligência Operacional — ações, casos e atas' },
     ];
 
     const ICONS = {
@@ -901,6 +902,7 @@
       rdi: '<path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/>',
       projects: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
       governance: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+      cio: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><path d="M16 4l2 2 4-4"/><path d="M16 11h5M16 15h5"/>',
       remuneracao: '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15.5 9.5c-.7-1-2-1.5-3.5-1.5-2 0-3.5 1-3.5 2.5 0 3.5 7 1.8 7 4.5 0 1.5-1.6 2.5-3.5 2.5-1.6 0-3-.6-3.7-1.6"/>',
     };
 
@@ -939,10 +941,10 @@
       return d.dueDate === todayStr();
     }
     function statusTone(st) {
-      if (st === 'Concluído' || st === 'Realizada' || st === 'Válido' || st === 'Evoluiu' || st === 'Encerrada' || st === 'Definido') return 'green';
-      if (st === 'Em execução' || st === 'Programado' || st === 'Programada' || st === 'Confirmada') return 'blue';
+      if (st === 'Concluído' || st === 'Concluída' || st === 'Realizada' || st === 'Válido' || st === 'Evoluiu' || st === 'Encerrada' || st === 'Definido') return 'green';
+      if (st === 'Em execução' || st === 'Em andamento' || st === 'Agendada' || st === 'Programado' || st === 'Programada' || st === 'Confirmada') return 'blue';
       if (st === 'Em análise' || st === 'Em verificação' || st === 'Reprogramada' || st === 'Em revisão') return 'blue';
-      if (st === 'Aguardando operação' || st === 'Aguardando outra área' || st === 'Pendente' || st === 'Vencendo' || st === 'Aguardando' || st === 'Aguardando prazo' || st === 'Aberta' || st === 'Em aberto') return 'amber';
+      if (st === 'Aguardando operação' || st === 'Aguardando outra área' || st === 'Pendente' || st === 'Vencendo' || st === 'Aguardando' || st === 'Aguardando prazo' || st === 'A formalizar' || st === 'Aberta' || st === 'Em aberto') return 'amber';
       if (st === 'Impedida' || st === 'Crítica' || st === 'Sem evolução' || st === 'Bloqueada') return 'rose';
       return 'gray';
     }
@@ -1038,10 +1040,26 @@
       await publicarAgenda(novo);
       return out;
     }
+
+    const CIO_AREAS=['Combustível','Dirigibilidade','Telemetria','DECAM Instrutores','Treinamento de Motoristas','Governança do comitê'];
+    const CIO_MEMBROS=[['Wemerson Drumond Gregório','Preside o comitê'],['Jhonatan Batista da Silva','Combustível'],['Alexandre Pereira Brito','Dirigibilidade'],['Lucas Henrique Ferreira','Telemetria'],['Pablo Henrique Fidelis','DECAM Instrutores'],['Alexandre (a confirmar)','Treinamento de Motoristas']];
+    function ensureCio(st){
+      st.cio=(st.cio&&typeof st.cio==='object')?st.cio:{};
+      for(const k of ['actions','cases','meetings']) if(!Array.isArray(st.cio[k])) st.cio[k]=[];
+      if(!st.cio.seeded){
+        const pend=['Validar e aprovar o procedimento do CIO (POP REV00)','Aprovar o calendário quinzenal de 2027','Designar o responsável pela ata e pela carteira de ações','Confirmar composição do comitê e substitutos','Definir a fonte oficial de cada indicador','Validar metas por plataforma e metodologia financeira','Estabelecer critérios de recuperação e reincidência','Formalizar a ata/decisões da reunião de 15/12/2026'];
+        pend.forEach((t,i)=>{ if(!st.cio.actions.some(a=>a.id==='CIO-PEND-'+(i+1))) st.cio.actions.push({id:'CIO-PEND-'+(i+1),title:t,area:'Governança do comitê',owner:'A definir',dueDate:'',status:'Aberta',efficacy:'Não avaliada',notes:'Pendência de implantação do POP — responsável e prazo a definir na reunião.'}); });
+        if(!st.cio.meetings.some(m=>m.id==='CIO-2026-12-15')) st.cio.meetings.push({id:'CIO-2026-12-15',date:'2026-12-15',place:'Sala de Reunião Amazonas, Lavras/MG · 9h às 11h',agenda:'Pauta não identificada nos e-mails — a formalizar.',decisions:'Decisões não identificadas — a formalizar.',participants:'Wemerson, Alexandre Brito, Pablo Fidelis, Lucas Henrique, Jhonatan Batista (convidados)',status:'A formalizar'});
+        if(!st.cio.meetings.some(m=>m.id==='CIO-2027-01-15')) st.cio.meetings.push({id:'CIO-2027-01-15',date:'2027-01-15',place:'Local/horário a confirmar',agenda:'Primeira reunião oficial de 2027: validar POP e calendário, designar responsável pela ata, selecionar os primeiros casos priorizados.',decisions:'',participants:'Membros do comitê',status:'Agendada'});
+        st.cio.seeded=true;
+      }
+      return st.cio;
+    }
+    function colecaoCio(st,col){ const cio=ensureCio(st); return col==='cioActions'?cio.actions:col==='cioCases'?cio.cases:col==='cioMeetings'?cio.meetings:null; }
     async function api(path, opts={}) {
       const method=(opts.method||'GET').toUpperCase();
       const body=opts.body?JSON.parse(opts.body):{};
-      if(path==='api/auth/me'){const u=await ensureUser();const admins=['pablofidelis@expressonepomuceno.com.br'];const admin=admins.includes(String(u.email||'').toLowerCase());return {user:{username:u.email,name:u.displayName||u.email,role:admin?'admin':'comum',tabs:admin?['*']:['overview','demands','equipe','ferias','projects']}}}
+      if(path==='api/auth/me'){const u=await ensureUser();const admins=['pablofidelis@expressonepomuceno.com.br'];const admin=admins.includes(String(u.email||'').toLowerCase());return {user:{username:u.email,name:u.displayName||u.email,role:admin?'admin':'comum',tabs:admin?['*']:['overview','demands','equipe','ferias','projects','cio']}}}
       if(path==='api/auth/logout'){await fbAuth.signOut();return {ok:true}}
       if(path==='api/auth/change-password'){const u=fbAuth.currentUser;const cred=firebase.auth.EmailAuthProvider.credential(u.email,body.currentPassword);await u.reauthenticateWithCredential(cred);await u.updatePassword(body.newPassword);return {ok:true}}
       const _u=await ensureUser();
@@ -1052,10 +1070,10 @@
       const m=path.match(/^api\/(\w+)(?:\/(.+))?$/);
       if(!m) throw new Error('Rota não encontrada');
       const col=m[1], id=m[2]&&decodeURIComponent(m[2]);
-      const lista=st=>st[col]=Array.isArray(st[col])?st[col]:[];
+      const lista=st=>{const c=colecaoCio(st,col); if(c) return c; return st[col]=Array.isArray(st[col])?st[col]:[];};
       if(method==='POST') return mudarState(st=>{const quem=(fbAuth.currentUser&&fbAuth.currentUser.email)||'desconhecido';const item={id:col.slice(0,3).toUpperCase()+'-'+Date.now().toString(36).toUpperCase(),createdAt:new Date().toISOString(),createdBy:quem,...body};lista(st).push(item);return item});
       if(method==='PATCH') return mudarState(st=>{const item=lista(st).find(x=>x.id===id);if(!item)throw new Error('Registro não encontrado');Object.assign(item,body);item.updatedAt=new Date().toISOString();item.updatedBy=(fbAuth.currentUser&&fbAuth.currentUser.email)||'desconhecido';return item});
-      if(method==='DELETE') return mudarState(st=>{const removido=lista(st).find(x=>x.id===id);st.auditLog=Array.isArray(st.auditLog)?st.auditLog:[];st.auditLog.push({acao:'exclusao',colecao:col,id,titulo:(removido&&(removido.subject||removido.title||removido.name))||'',por:(fbAuth.currentUser&&fbAuth.currentUser.email)||'desconhecido',em:new Date().toISOString()});st.auditLog=st.auditLog.slice(-200);st[col]=lista(st).filter(x=>x.id!==id);return {ok:true}});
+      if(method==='DELETE') return mudarState(st=>{const removido=lista(st).find(x=>x.id===id);st.auditLog=Array.isArray(st.auditLog)?st.auditLog:[];st.auditLog.push({acao:'exclusao',colecao:col,id,titulo:(removido&&(removido.subject||removido.title||removido.name))||'',por:(fbAuth.currentUser&&fbAuth.currentUser.email)||'desconhecido',em:new Date().toISOString()});st.auditLog=st.auditLog.slice(-200);const arr=lista(st);const ix=arr.findIndex(x=>x.id===id);if(ix>=0)arr.splice(ix,1);return {ok:true}});
       return lista(await readState());
     }
 
@@ -1943,6 +1961,62 @@
         </div>`;
     }
 
+
+    let cioFiltro='abertas';
+    function renderCio(){
+      const cio=ensureCio(STATE);
+      const hoje=todayStr();
+      const acoes=cio.actions, casos=cio.cases, reunioes=[...cio.meetings].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+      const abertas=acoes.filter(a=>a.status!=='Concluída'&&a.status!=='Cancelada');
+      const vencidas=abertas.filter(a=>a.dueDate&&a.dueDate<hoje);
+      const comPrazo=acoes.filter(a=>a.dueDate&&a.status!=='Cancelada');
+      const noPrazo=comPrazo.length?Math.round(100*comPrazo.filter(a=>!(a.dueDate<hoje&&a.status!=='Concluída')).length/comPrazo.length):null;
+      const concluidas=acoes.filter(a=>a.status==='Concluída');
+      const avaliadas=concluidas.filter(a=>a.efficacy&&a.efficacy!=='Não avaliada');
+      const pctEficacia=concluidas.length?Math.round(100*avaliadas.length/concluidas.length):null;
+      const pctRecuperacao=avaliadas.length?Math.round(100*avaliadas.filter(a=>a.efficacy==='Recuperado').length/avaliadas.length):null;
+      const pctReincidencia=avaliadas.length?Math.round(100*avaliadas.filter(a=>a.efficacy==='Reincidência').length/avaliadas.length):null;
+      const fmtPct=v=>v===null?'—':v+'%';
+      const kpi=(label,valor,meta,cor)=>`<div class="card" style="padding:16px"><div class="small muted" style="text-transform:uppercase;letter-spacing:.04em">${label}</div><div style="font-size:28px;font-weight:800;color:${cor||'#0a2540'};margin:4px 0">${valor}</div><div class="small dim">${meta}</div></div>`;
+      const listaAcoes=(cioFiltro==='concluidas'?concluidas:cioFiltro==='todas'?acoes:abertas);
+      const linhaAcao=a=>{const venc=a.dueDate&&a.dueDate<hoje&&a.status!=='Concluída'&&a.status!=='Cancelada';return `<tr${venc?' style="background:#fff1f2"':''}>
+        <td style="min-width:220px"><div style="font-weight:700;color:#0a2540">${esc(a.title)}</div>${a.notes?`<div class="small dim">${esc(a.notes)}</div>`:''}</td>
+        <td>${esc(a.area||'—')}</td><td>${esc(a.owner||'A definir')}</td>
+        <td class="mono" style="white-space:nowrap;${venc?'color:#be123c;font-weight:800':''}">${a.dueDate?fmtDate(a.dueDate):'A definir'}${venc?' · vencida':''}</td>
+        <td><select class="select" data-cio-field="status" data-cio-col="cioActions" data-id="${a.id}" style="min-width:130px">${['Aberta','Em andamento','Concluída','Cancelada'].map(o=>`<option ${a.status===o?'selected':''}>${o}</option>`).join('')}</select></td>
+        <td><select class="select" data-cio-field="efficacy" data-cio-col="cioActions" data-id="${a.id}" style="min-width:130px">${['Não avaliada','Recuperado','Parcial','Reincidência'].map(o=>`<option ${a.efficacy===o?'selected':''}>${o}</option>`).join('')}</select></td>
+        <td><div class="row-actions"><button type="button" class="btn sm" data-edit="cioActions" data-id="${a.id}">Editar</button><button type="button" class="icon-btn del" data-del="cioActions" data-id="${a.id}">×</button></div></td></tr>`;};
+      return `<div class="space-y">
+        <div class="banner blue"><div><strong>CIO — Comitê de Inteligência Operacional:</strong> encontros quinzenais de 90 min integrando Combustível, Dirigibilidade, Telemetria, DECAM Instrutores e Treinamento. Próxima reunião: <strong>15/01/2027</strong>. Segurança e conformidade prevalecem sobre metas de economia.</div></div>
+        <div class="grid-4">
+          ${kpi('Ações abertas',abertas.length,'Carteira única do comitê')}
+          ${kpi('Vencidas',vencidas.length,'Prazo passado e não concluídas',vencidas.length?'#be123c':'#0a2540')}
+          ${kpi('Ações no prazo',fmtPct(noPrazo),'Meta ≥ 95%')}
+          ${kpi('Eficácia avaliada',fmtPct(pctEficacia),'Meta 100% das concluídas')}
+          ${kpi('Recuperação',fmtPct(pctRecuperacao),'Meta ≥ 80% dos avaliados')}
+          ${kpi('Reincidência',fmtPct(pctReincidencia),'Meta ≤ 15% dos avaliados',pctReincidencia!==null&&pctReincidencia>15?'#be123c':'#0a2540')}
+          ${kpi('Casos priorizados',casos.filter(c=>c.status!=='Encerrado').length,'Meta: 10–15 novos por reunião')}
+          ${kpi('Próxima reunião','15/01/2027','Primeira oficial de 2027')}
+        </div>
+        <div class="card"><div class="card-head"><div><h3>Membros e áreas</h3><p>Composição do procedimento (REV00, em validação)</p></div></div>
+          <div class="grid-4">${CIO_MEMBROS.map(m=>`<div style="padding:10px 0;border-bottom:1px solid #e2e8f0"><div style="font-weight:700;color:#0a2540">${esc(m[0])}</div><div class="small dim">${esc(m[1])}</div></div>`).join('')}</div>
+        </div>
+        <div class="card"><div class="card-head"><div><h3>Carteira única de ações</h3><p>Responsável, prazo, status e eficácia de cada ação do comitê</p></div>
+          <div class="row-actions"><button type="button" class="btn sm ${cioFiltro==='abertas'?'primary':''}" data-cio-filtro="abertas">Abertas</button><button type="button" class="btn sm ${cioFiltro==='concluidas'?'primary':''}" data-cio-filtro="concluidas">Concluídas</button><button type="button" class="btn sm ${cioFiltro==='todas'?'primary':''}" data-cio-filtro="todas">Todas</button><button type="button" class="btn sm primary" data-add="cioActions">+ Nova ação</button></div></div>
+          <div class="tbl-wrap"><table class="compact"><thead><tr><th>Ação</th><th>Área</th><th>Responsável</th><th>Prazo</th><th>Status</th><th>Eficácia</th><th>Ações</th></tr></thead>
+          <tbody>${listaAcoes.length?listaAcoes.map(linhaAcao).join(''):'<tr><td colspan="7"><div class="empty">Nenhuma ação neste filtro.</div></td></tr>'}</tbody></table></div>
+        </div>
+        <div class="card"><div class="card-head"><div><h3>Casos priorizados</h3><p>Ofensores selecionados para diagnóstico integrado e intervenção</p></div><button type="button" class="btn sm primary" data-add="cioCases">+ Novo caso</button></div>
+          <div class="tbl-wrap"><table class="compact"><thead><tr><th>Operação</th><th>Placa / Motorista</th><th>Indicador ofensor</th><th>Diagnóstico</th><th>Intervenção</th><th>Instrutor</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody>${casos.length?casos.map(c=>`<tr><td>${esc(c.operation||'—')}</td><td>${esc(c.subject||'—')}</td><td>${esc(c.indicator||'—')}</td><td style="max-width:220px">${esc(c.diagnosis||'—')}</td><td style="max-width:220px">${esc(c.intervention||'—')}</td><td>${esc(c.instructor||'—')}</td><td><span class="pill ${statusTone(c.status)}">${esc(c.status||'Aberta')}</span></td><td><div class="row-actions"><button type="button" class="btn sm" data-edit="cioCases" data-id="${c.id}">Editar</button><button type="button" class="icon-btn del" data-del="cioCases" data-id="${c.id}">×</button></div></td></tr>`).join(''):'<tr><td colspan="8"><div class="empty">Nenhum caso priorizado ainda — selecionar os primeiros na reunião de 15/01/2027.</div></td></tr>'}</tbody></table></div>
+        </div>
+        <div class="card"><div class="card-head"><div><h3>Reuniões e atas</h3><p>Pauta padrão: ações anteriores 20min · indicadores 10min · diagnóstico 30min · intervenções 20min · responsáveis e prazos 10min</p></div><button type="button" class="btn sm primary" data-add="cioMeetings">+ Nova reunião</button></div>
+          <div class="tbl-wrap"><table class="compact"><thead><tr><th>Data</th><th>Local</th><th>Pauta</th><th>Decisões</th><th>Presença</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody>${reunioes.map(m=>`<tr><td class="mono" style="white-space:nowrap">${fmtDate(m.date)}</td><td>${esc(m.place||'—')}</td><td style="max-width:260px">${esc(m.agenda||'—')}</td><td style="max-width:260px">${esc(m.decisions||'—')}</td><td style="max-width:200px">${esc(m.participants||'—')}</td><td><span class="pill ${statusTone(m.status)}">${esc(m.status||'Agendada')}</span></td><td><div class="row-actions"><button type="button" class="btn sm" data-edit="cioMeetings" data-id="${m.id}">Editar</button><button type="button" class="icon-btn del" data-del="cioMeetings" data-id="${m.id}">×</button></div></td></tr>`).join('')}</tbody></table></div>
+        </div>
+      </div>`;
+    }
+
     function bindEvents() {
       const app = $('app');
       app.querySelectorAll('[data-goto]').forEach((el) => { el.onclick = () => { if(el.dataset.goto==='equipe-cadastro'){ cadOpen=true; equipeAgendaOpen=false; TAB='equipe'; render(); setTimeout(()=>{const d=document.getElementById('cadastroInstrutores'); if(d) d.scrollIntoView({behavior:'smooth',block:'start'});},60); } else { TAB = el.dataset.goto; render(); } }; });
@@ -1950,7 +2024,7 @@
       app.querySelectorAll('[data-edit]').forEach((el) => {
         el.onclick = () => {
           const col = el.dataset.edit;
-          const item = STATE[col].find((x) => x.id === el.dataset.id);
+          const arr = colecaoCio(STATE,col) || STATE[col] || []; const item = arr.find((x) => x.id === el.dataset.id);
           if (item) openModal(col, item);
         };
       });
@@ -1999,6 +2073,8 @@
           await loadState();
         };
       });
+      app.querySelectorAll('[data-cio-filtro]').forEach((el)=>{ el.onclick=()=>{ cioFiltro=el.dataset.cioFiltro; render(); }; });
+      app.querySelectorAll('[data-cio-field]').forEach((el)=>{ el.onchange=async()=>{ el.disabled=true; try{ await api('api/'+el.dataset.cioCol+'/'+encodeURIComponent(el.dataset.id),{method:'PATCH',body:JSON.stringify({[el.dataset.cioField]:el.value})}); toast('Ação do CIO atualizada.'); await loadState(); }catch(err){ toast(err.message); el.disabled=false; } }; });
       app.querySelectorAll('[data-dview]').forEach((el) => { el.onclick = () => { demandView = el.dataset.dview; render(); }; });
 
       const fQ = $('fQ');
@@ -2029,6 +2105,7 @@
       else if (TAB === 'rdi') html = renderRdi();
       else if (TAB === 'projects') html = renderProjects();
       else if (TAB === 'governance') html = renderGovernance();
+      else if (TAB === 'cio') html = renderCio();
       const appView=$('app'),previousView=appView.dataset.currentView;
       appView.innerHTML = html;
       if(previousView!==TAB){appView.dataset.currentView=TAB;appView.classList.remove('decam-view-enter');void appView.offsetWidth;appView.classList.add('decam-view-enter');appView.addEventListener('animationend',()=>appView.classList.remove('decam-view-enter'),{once:true});}
@@ -2168,6 +2245,42 @@
           { k: 'dueDate', l: 'Prazo', type: 'date' },
           { k: 'status', l: 'Status', opts: ['Aberta', 'Em execução', 'Encerrada'] },
           { k: 'evidenceUrl', l: 'Link ata / evidência (https://...)' },
+        ],
+      },
+
+      cioActions: {
+        title: 'Ação do CIO',
+        fields: [
+          { k: 'title', l: 'Ação', req: true, full: true },
+          { k: 'area', l: 'Área', opts: CIO_AREAS },
+          { k: 'owner', l: 'Responsável' },
+          { k: 'dueDate', l: 'Prazo', type: 'date' },
+          { k: 'status', l: 'Status', opts: ['Aberta','Em andamento','Concluída','Cancelada'] },
+          { k: 'efficacy', l: 'Eficácia', opts: ['Não avaliada','Recuperado','Parcial','Reincidência'] },
+          { k: 'notes', l: 'Observações / evidência', type: 'textarea', full: true },
+        ],
+      },
+      cioCases: {
+        title: 'Caso priorizado do CIO',
+        fields: [
+          { k: 'operation', l: 'Operação', req: true },
+          { k: 'subject', l: 'Placa / Motorista' },
+          { k: 'indicator', l: 'Indicador ofensor', full: true },
+          { k: 'diagnosis', l: 'Diagnóstico integrado', type: 'textarea', full: true },
+          { k: 'intervention', l: 'Intervenção', type: 'textarea', full: true },
+          { k: 'instructor', l: 'Instrutor' },
+          { k: 'status', l: 'Status', opts: ['Aberta','Em andamento','Encerrada'] },
+        ],
+      },
+      cioMeetings: {
+        title: 'Reunião / Ata do CIO',
+        fields: [
+          { k: 'date', l: 'Data', type: 'date', req: true },
+          { k: 'place', l: 'Local / horário' },
+          { k: 'status', l: 'Status', opts: ['Agendada','Realizada','A formalizar','Cancelada'] },
+          { k: 'participants', l: 'Presença', full: true },
+          { k: 'agenda', l: 'Pauta', type: 'textarea', full: true },
+          { k: 'decisions', l: 'Decisões', type: 'textarea', full: true },
         ],
       },
       decisions: {
@@ -2320,7 +2433,7 @@
       document.addEventListener('keydown',e=>{
         if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();box.classList.contains('open')?fecha():abre();}
         if(e.key==='Escape')fecha();
-        if(e.altKey&&/^[1-7]$/.test(e.key)){const n=NAV.filter(n=>CURRENT_USER&&(CURRENT_USER.tabs.includes('*')||CURRENT_USER.tabs.includes(n.id)))[+e.key-1];if(n){TAB=n.id;render();}}
+        if(e.altKey&&/^[1-8]$/.test(e.key)){const n=NAV.filter(n=>CURRENT_USER&&(CURRENT_USER.tabs.includes('*')||CURRENT_USER.tabs.includes(n.id)))[+e.key-1];if(n){TAB=n.id;render();}}
       });
     })();
 
