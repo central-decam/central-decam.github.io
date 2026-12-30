@@ -1042,13 +1042,17 @@
     }
 
     const CIO_AREAS=['Combustível','Dirigibilidade','Telemetria','DECAM Instrutores','Treinamento de Motoristas','Governança do comitê'];
+    const CIO_PDCA=[{v:'1-Plan (Planejar)',letra:'P',nome:'Plan · Planejar',cor:'#1256b0',bg:'#e0f2fe'},{v:'2-Do (Executar)',letra:'D',nome:'Do · Executar',cor:'#c2410c',bg:'#ffedd5'},{v:'3-Check (Verificar)',letra:'C',nome:'Check · Verificar',cor:'#0f766e',bg:'#ccfbf1'},{v:'4-Act (Agir)',letra:'A',nome:'Act · Agir',cor:'#15803d',bg:'#dcfce7'}];
+    const fasePdca=r=>{const f=CIO_PDCA.find(x=>x.v===(r&&r.pdca));return f||CIO_PDCA[0];};
+    const seloPdca=r=>{const f=fasePdca(r);return '<span title="Fase PDCA: '+f.nome+'" style="display:inline-flex;align-items:center;gap:5px;background:'+f.bg+';color:'+f.cor+';border:1px solid '+f.cor+'55;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;white-space:nowrap"><span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:'+f.cor+';color:#fff;font-size:10px">'+f.letra+'</span>'+f.nome.split('· ')[1]+'</span>';};
+    const selectPdca=(col,r)=>'<div style="display:grid;gap:4px;justify-items:start">'+seloPdca(r)+'<select class="select" data-cio-field="pdca" data-cio-col="'+col+'" data-id="'+r.id+'" style="min-width:150px" title="Fase PDCA">'+CIO_PDCA.map(f=>'<option value="'+f.v+'" '+(fasePdca(r).v===f.v?'selected':'')+'>'+f.v+'</option>').join('')+'</select></div>';
     const CIO_MEMBROS=[['Wemerson Drumond Gregório','Preside o comitê'],['Jhonatan Batista da Silva','Combustível'],['Alexandre Pereira Brito','Dirigibilidade e Treinamento de Motoristas'],['Lucas Henrique Ferreira','Telemetria'],['Pablo Henrique Fidelis','DECAM Instrutores']];
     function ensureCio(st){
       st.cio=(st.cio&&typeof st.cio==='object')?st.cio:{};
       for(const k of ['actions','cases','meetings']) if(!Array.isArray(st.cio[k])) st.cio[k]=[];
       if(!st.cio.seeded){
         const pend=['Validar e aprovar o procedimento do CIO (POP REV00)','Aprovar o calendário quinzenal de 2027','Designar o responsável pela ata e pela carteira de ações','Confirmar composição do comitê e substitutos','Definir a fonte oficial de cada indicador','Validar metas por plataforma e metodologia financeira','Estabelecer critérios de recuperação e reincidência','Formalizar a ata/decisões da reunião de 15/12/2026'];
-        pend.forEach((t,i)=>{ if(!st.cio.actions.some(a=>a.id==='CIO-PEND-'+(i+1))) st.cio.actions.push({id:'CIO-PEND-'+(i+1),title:t,area:'Governança do comitê',owner:'A definir',dueDate:'',status:'Aberta',efficacy:'Não avaliada',notes:'Pendência de implantação do POP — responsável e prazo a definir na reunião.'}); });
+        pend.forEach((t,i)=>{ if(!st.cio.actions.some(a=>a.id==='CIO-PEND-'+(i+1))) st.cio.actions.push({id:'CIO-PEND-'+(i+1),title:t,area:'Governança do comitê',owner:'A definir',dueDate:'',status:'Aberta',efficacy:'Não avaliada',pdca:'1-Plan (Planejar)',notes:'Pendência de implantação do POP — responsável e prazo a definir na reunião.'}); });
         if(!st.cio.meetings.some(m=>m.id==='CIO-2026-12-15')) st.cio.meetings.push({id:'CIO-2026-12-15',date:'2026-12-15',place:'Sala de Reunião Amazonas, Lavras/MG · 9h às 11h',agenda:'Pauta não identificada nos e-mails — a formalizar.',decisions:'Decisões não identificadas — a formalizar.',participants:'Wemerson, Alexandre Brito, Pablo Fidelis, Lucas Henrique, Jhonatan Batista (convidados)',status:'A formalizar'});
         if(!st.cio.meetings.some(m=>m.id==='CIO-2027-01-15')) st.cio.meetings.push({id:'CIO-2027-01-15',date:'2027-01-15',place:'Local/horário a confirmar',agenda:'Primeira reunião oficial de 2027: validar POP e calendário, designar responsável pela ata, selecionar os primeiros casos priorizados.',decisions:'',participants:'Membros do comitê',status:'Agendada'});
         st.cio.seeded=true;
@@ -1963,6 +1967,7 @@
 
 
     let cioFiltro='abertas';
+    let cioFiltroPdca='todas';
     function renderCio(){
       const cio=ensureCio(STATE);
       const hoje=todayStr();
@@ -1978,12 +1983,16 @@
       const pctReincidencia=avaliadas.length?Math.round(100*avaliadas.filter(a=>a.efficacy==='Reincidência').length/avaliadas.length):null;
       const fmtPct=v=>v===null?'—':v+'%';
       const kpi=(label,valor,meta,cor)=>`<div class="card" style="padding:16px"><div class="small muted" style="text-transform:uppercase;letter-spacing:.04em">${label}</div><div style="font-size:28px;font-weight:800;color:${cor||'#0a2540'};margin:4px 0">${valor}</div><div class="small dim">${meta}</div></div>`;
-      const listaAcoes=(cioFiltro==='concluidas'?concluidas:cioFiltro==='todas'?acoes:abertas);
+      const porFase=CIO_PDCA.map(f=>({f,casos:casos.filter(c=>fasePdca(c).v===f.v).length,acoes:acoes.filter(a=>fasePdca(a).v===f.v).length}));
+      const passaPdca=r=>cioFiltroPdca==='todas'||fasePdca(r).v===cioFiltroPdca;
+      const listaAcoes=(cioFiltro==='concluidas'?concluidas:cioFiltro==='todas'?acoes:abertas).filter(passaPdca);
+      const listaCasos=casos.filter(passaPdca);
       const linhaAcao=a=>{const venc=a.dueDate&&a.dueDate<hoje&&a.status!=='Concluída'&&a.status!=='Cancelada';return `<tr${venc?' style="background:#fff1f2"':''}>
         <td style="min-width:220px"><div style="font-weight:700;color:#0a2540">${esc(a.title)}</div>${a.notes?`<div class="small dim">${esc(a.notes)}</div>`:''}</td>
         <td>${esc(a.area||'—')}</td><td>${esc(a.owner||'A definir')}</td>
         <td class="mono" style="white-space:nowrap;${venc?'color:#be123c;font-weight:800':''}">${a.dueDate?fmtDate(a.dueDate):'A definir'}${venc?' · vencida':''}</td>
         <td><select class="select" data-cio-field="status" data-cio-col="cioActions" data-id="${a.id}" style="min-width:130px">${['Aberta','Em andamento','Concluída','Cancelada'].map(o=>`<option ${a.status===o?'selected':''}>${o}</option>`).join('')}</select></td>
+        <td>${selectPdca('cioActions',a)}</td>
         <td><select class="select" data-cio-field="efficacy" data-cio-col="cioActions" data-id="${a.id}" style="min-width:130px">${['Não avaliada','Recuperado','Parcial','Reincidência'].map(o=>`<option ${a.efficacy===o?'selected':''}>${o}</option>`).join('')}</select></td>
         <td><div class="row-actions"><button type="button" class="btn sm" data-edit="cioActions" data-id="${a.id}">Editar</button><button type="button" class="icon-btn del" data-del="cioActions" data-id="${a.id}">×</button></div></td></tr>`;};
       return `<div class="space-y">
@@ -1998,17 +2007,24 @@
           ${kpi('Casos priorizados',casos.filter(c=>c.status!=='Encerrado').length,'Meta: 10–15 novos por reunião')}
           ${kpi('Próxima reunião','15/01/2027','Primeira oficial de 2027')}
         </div>
+        <div class="card"><div class="card-head"><div><h3>Ciclo PDCA do comitê</h3><p>PDCA: Planejar o caso → Executar a intervenção → Verificar eficácia na reunião seguinte → Agir: padronizar ou corrigir e reabrir o ciclo.</p></div>
+          <div class="row-actions"><button type="button" class="btn sm ${cioFiltroPdca==='todas'?'primary':''}" data-cio-pdca-filtro="todas">Todas as fases</button></div></div>
+          <div style="display:flex;align-items:stretch;gap:8px;flex-wrap:wrap">${porFase.map((x,i)=>`${i?'<div style="align-self:center;font-size:20px;font-weight:800;color:#94a3b8">→</div>':''}<button type="button" data-cio-pdca-filtro="${x.f.v}" title="Filtrar casos e ações em ${x.f.nome}" style="flex:1;min-width:150px;text-align:left;cursor:pointer;background:${cioFiltroPdca===x.f.v?x.f.bg:'#ffffff'};border:2px solid ${cioFiltroPdca===x.f.v?x.f.cor:'#e2e8f0'};border-radius:14px;padding:12px 14px">
+            <div style="display:flex;align-items:center;gap:8px"><span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:${x.f.cor};color:#fff;font-weight:800">${x.f.letra}</span><strong style="color:#0a2540">${x.f.nome}</strong></div>
+            <div class="small dim" style="margin-top:8px">${x.casos} caso(s) · ${x.acoes} ação(ões)</div></button>`).join('')}<div style="align-self:center;font-size:20px;font-weight:800;color:#94a3b8" title="O ciclo recomeça">↻</div></div>
+          ${cioFiltroPdca!=='todas'?`<p class="small" style="margin:10px 0 0">Filtro ativo: <strong>${esc(cioFiltroPdca)}</strong> — as listas de ações e casos abaixo mostram só esta fase. Clique em “Todas as fases” para limpar.</p>`:''}
+        </div>
         <div class="card"><div class="card-head"><div><h3>Membros e áreas</h3><p>Composição do procedimento (REV00, em validação)</p></div></div>
           <div class="grid-4">${CIO_MEMBROS.map(m=>`<div style="padding:10px 0;border-bottom:1px solid #e2e8f0"><div style="font-weight:700;color:#0a2540">${esc(m[0])}</div><div class="small dim">${esc(m[1])}</div></div>`).join('')}</div>
         </div>
         <div class="card"><div class="card-head"><div><h3>Carteira única de ações</h3><p>Responsável, prazo, status e eficácia de cada ação do comitê</p></div>
           <div class="row-actions"><button type="button" class="btn sm ${cioFiltro==='abertas'?'primary':''}" data-cio-filtro="abertas">Abertas</button><button type="button" class="btn sm ${cioFiltro==='concluidas'?'primary':''}" data-cio-filtro="concluidas">Concluídas</button><button type="button" class="btn sm ${cioFiltro==='todas'?'primary':''}" data-cio-filtro="todas">Todas</button><button type="button" class="btn sm primary" data-add="cioActions">+ Nova ação</button></div></div>
-          <div class="tbl-wrap"><table class="compact"><thead><tr><th>Ação</th><th>Área</th><th>Responsável</th><th>Prazo</th><th>Status</th><th>Eficácia</th><th>Ações</th></tr></thead>
-          <tbody>${listaAcoes.length?listaAcoes.map(linhaAcao).join(''):'<tr><td colspan="7"><div class="empty">Nenhuma ação neste filtro.</div></td></tr>'}</tbody></table></div>
+          <div class="tbl-wrap"><table class="compact"><thead><tr><th>Ação</th><th>Área</th><th>Responsável</th><th>Prazo</th><th>Status</th><th>Fase PDCA</th><th>Eficácia</th><th>Ações</th></tr></thead>
+          <tbody>${listaAcoes.length?listaAcoes.map(linhaAcao).join(''):'<tr><td colspan="8"><div class="empty">Nenhuma ação neste filtro.</div></td></tr>'}</tbody></table></div>
         </div>
         <div class="card"><div class="card-head"><div><h3>Casos priorizados</h3><p>Ofensores selecionados para diagnóstico integrado e intervenção</p></div><button type="button" class="btn sm primary" data-add="cioCases">+ Novo caso</button></div>
-          <div class="tbl-wrap"><table class="compact"><thead><tr><th>Operação</th><th>Placa / Motorista</th><th>Indicador ofensor</th><th>Diagnóstico</th><th>Intervenção</th><th>Instrutor</th><th>Status</th><th>Ações</th></tr></thead>
-          <tbody>${casos.length?casos.map(c=>`<tr><td>${esc(c.operation||'—')}</td><td>${esc(c.subject||'—')}</td><td>${esc(c.indicator||'—')}</td><td style="max-width:220px">${esc(c.diagnosis||'—')}</td><td style="max-width:220px">${esc(c.intervention||'—')}</td><td>${esc(c.instructor||'—')}</td><td><span class="pill ${statusTone(c.status)}">${esc(c.status||'Aberta')}</span></td><td><div class="row-actions"><button type="button" class="btn sm" data-edit="cioCases" data-id="${c.id}">Editar</button><button type="button" class="icon-btn del" data-del="cioCases" data-id="${c.id}">×</button></div></td></tr>`).join(''):'<tr><td colspan="8"><div class="empty">Nenhum caso priorizado ainda — selecionar os primeiros na reunião de 15/01/2027.</div></td></tr>'}</tbody></table></div>
+          <div class="tbl-wrap"><table class="compact"><thead><tr><th>Operação</th><th>Placa / Motorista</th><th>Indicador ofensor</th><th>Diagnóstico</th><th>Intervenção</th><th>Instrutor</th><th>Status</th><th>Fase PDCA</th><th>Ações</th></tr></thead>
+          <tbody>${listaCasos.length?listaCasos.map(c=>`<tr><td>${esc(c.operation||'—')}</td><td>${esc(c.subject||'—')}</td><td>${esc(c.indicator||'—')}</td><td style="max-width:220px">${esc(c.diagnosis||'—')}</td><td style="max-width:220px">${esc(c.intervention||'—')}</td><td>${esc(c.instructor||'—')}</td><td><span class="pill ${statusTone(c.status)}">${esc(c.status||'Aberta')}</span></td><td>${selectPdca('cioCases',c)}</td><td><div class="row-actions"><button type="button" class="btn sm" data-edit="cioCases" data-id="${c.id}">Editar</button><button type="button" class="icon-btn del" data-del="cioCases" data-id="${c.id}">×</button></div></td></tr>`).join(''):'<tr><td colspan="9"><div class="empty">Nenhum caso priorizado neste filtro — selecionar os primeiros na reunião de 15/01/2027.</div></td></tr>'}</tbody></table></div>
         </div>
         <div class="card"><div class="card-head"><div><h3>Reuniões e atas</h3><p>Pauta padrão: ações anteriores 20min · indicadores 10min · diagnóstico 30min · intervenções 20min · responsáveis e prazos 10min</p></div><button type="button" class="btn sm primary" data-add="cioMeetings">+ Nova reunião</button></div>
           <div class="tbl-wrap"><table class="compact"><thead><tr><th>Data</th><th>Local</th><th>Pauta</th><th>Decisões</th><th>Presença</th><th>Status</th><th>Ações</th></tr></thead>
@@ -2073,8 +2089,9 @@
           await loadState();
         };
       });
+      app.querySelectorAll('[data-cio-pdca-filtro]').forEach((el)=>{ el.onclick=()=>{ cioFiltroPdca=el.dataset.cioPdcaFiltro; render(); }; });
       app.querySelectorAll('[data-cio-filtro]').forEach((el)=>{ el.onclick=()=>{ cioFiltro=el.dataset.cioFiltro; render(); }; });
-      app.querySelectorAll('[data-cio-field]').forEach((el)=>{ el.onchange=async()=>{ el.disabled=true; try{ await api('api/'+el.dataset.cioCol+'/'+encodeURIComponent(el.dataset.id),{method:'PATCH',body:JSON.stringify({[el.dataset.cioField]:el.value})}); toast('Ação do CIO atualizada.'); await loadState(); }catch(err){ toast(err.message); el.disabled=false; } }; });
+      app.querySelectorAll('[data-cio-field]').forEach((el)=>{ el.onchange=async()=>{ el.disabled=true; try{ await api('api/'+el.dataset.cioCol+'/'+encodeURIComponent(el.dataset.id),{method:'PATCH',body:JSON.stringify({[el.dataset.cioField]:el.value})}); toast('Registro do CIO atualizado.'); await loadState(); }catch(err){ toast(err.message); el.disabled=false; } }; });
       app.querySelectorAll('[data-dview]').forEach((el) => { el.onclick = () => { demandView = el.dataset.dview; render(); }; });
 
       const fQ = $('fQ');
@@ -2256,6 +2273,7 @@
           { k: 'owner', l: 'Responsável' },
           { k: 'dueDate', l: 'Prazo', type: 'date' },
           { k: 'status', l: 'Status', opts: ['Aberta','Em andamento','Concluída','Cancelada'] },
+          { k: 'pdca', l: 'Fase PDCA', opts: CIO_PDCA.map(f=>f.v) },
           { k: 'efficacy', l: 'Eficácia', opts: ['Não avaliada','Recuperado','Parcial','Reincidência'] },
           { k: 'notes', l: 'Observações / evidência', type: 'textarea', full: true },
         ],
@@ -2270,6 +2288,7 @@
           { k: 'intervention', l: 'Intervenção', type: 'textarea', full: true },
           { k: 'instructor', l: 'Instrutor' },
           { k: 'status', l: 'Status', opts: ['Aberta','Em andamento','Encerrada'] },
+          { k: 'pdca', l: 'Fase PDCA', opts: CIO_PDCA.map(f=>f.v) },
         ],
       },
       cioMeetings: {
