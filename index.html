@@ -1042,7 +1042,7 @@
     }
 
     const CIO_AREAS=['Combustível','Dirigibilidade','Telemetria','DECAM Instrutores','Treinamento de Motoristas','Governança do comitê'];
-    const CIO_MEMBROS=[['Wemerson Drumond Gregório','Preside o comitê'],['Jhonatan Batista da Silva','Combustível'],['Alexandre Pereira Brito','Dirigibilidade'],['Lucas Henrique Ferreira','Telemetria'],['Pablo Henrique Fidelis','DECAM Instrutores'],['Alexandre (a confirmar)','Treinamento de Motoristas']];
+    const CIO_MEMBROS=[['Wemerson Drumond Gregório','Preside o comitê'],['Jhonatan Batista da Silva','Combustível'],['Alexandre Pereira Brito','Dirigibilidade e Treinamento de Motoristas'],['Lucas Henrique Ferreira','Telemetria'],['Pablo Henrique Fidelis','DECAM Instrutores']];
     function ensureCio(st){
       st.cio=(st.cio&&typeof st.cio==='object')?st.cio:{};
       for(const k of ['actions','cases','meetings']) if(!Array.isArray(st.cio[k])) st.cio[k]=[];
