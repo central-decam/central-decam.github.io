@@ -772,6 +772,7 @@
   </style>
   <link rel="stylesheet" href="decam-design.css?v=2027-4">
   <link rel="stylesheet" href="cio-pdca.css?v=2027-2">
+  <link rel="stylesheet" href="decam-experience.css?v=2027-1">
 </head>
 <body>
   <div class="sb-bg" id="sbBg"></div>
@@ -870,6 +871,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="rv-workbook.js?v=2027-2"></script>
   <script src="cio-pdca.js?v=2027-1"></script>
+  <script src="decam-experience.js?v=2027-1"></script>
 <script>
     'use strict';
 
@@ -1340,38 +1342,27 @@
       const _rvPrev=rvOverview.month===_mesPrev?rvOverview.data:null;
       const _brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
       return `
-        <div class="space-y">
+        <div class="dx-overview">
           ${demoBanner()}
-          <section class="decam-hero" aria-label="Gestão da operação DECAM">
-            <div class="decam-hero-content">
-              <div class="decam-hero-kicker">Plano Integrado 2027</div>
-              <h2>Gestão da operação DECAM</h2>
-              <p>Equipe, demandas e planejamento em um só lugar. Acompanhe as atividades de ${esc(fmtDate(td))}.</p>
-              <div class="decam-hero-actions">
-                <button type="button" class="decam-hero-main" data-goto="equipe">Abrir agenda da equipe</button>
-                <button type="button" class="decam-hero-secondary" data-goto="demands">Ver demandas</button>
-                <button type="button" class="decam-hero-secondary" data-goto="cio">Painel PDCA ↗</button>
-              </div>
-            </div>
-          </section>
+          ${DecamExperience.overview(STATE,m,id=>!CURRENT_USER||CURRENT_USER.tabs.includes('*')||CURRENT_USER.tabs.includes(id),td)}
           <div class="banner ${attention.length ? 'amber' : 'blue'}">
             <div><strong>${attention.length ? 'Precisa de você hoje:' : 'Tudo sob controle hoje.'}</strong> ${attention.length ? esc(attention.join(', ')) + '.' : 'Nenhuma demanda vencida ou decisão pendente.'}</div>
             <button type="button" class="btn sm" data-goto="demands">Ver demandas →</button>
           </div>
-          <div class="bento">
-            <div class="card span8" style="padding:20px">
+          <div class="dx-overview-grid">
+            <div class="card dx-overview-team" style="padding:20px">
               <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="micro">Operação hoje</div><h3 style="margin:4px 0 0;font-size:18px;letter-spacing:-.01em">Especialistas em campo — ${fmtDate(td)}</h3></div><button type="button" class="btn sm" data-goto="equipe">Agenda completa →</button></div>
               <div style="margin-top:10px">${specHtml}</div>
             </div>
-            <div class="span4" style="display:grid;gap:20px">
-              <div class="card" style="padding:20px;cursor:pointer" data-goto="demands"><div class="micro">Demandas abertas</div><div style="font-size:38px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1">${m.openD.length}</div><div class="small muted">${plural(m.overdueD.length,'vencida','vencidas')} · ${m.waitingD.length} aguardando terceiros</div><div class="bar" style="margin-top:12px"><i style="width:${pct}%;background:#2563eb"></i></div><div class="small muted" style="margin-top:6px">${pct}% concluídas (${m.closedD.length} de ${STATE.demands.length})</div></div>
-              <div class="card" style="padding:20px;cursor:pointer" data-goto="equipe-cadastro"><div class="micro">Instrutores cadastrados</div><div style="font-size:38px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1">${(STATE.instructors||[]).length}</div><div class="small muted">${specs.length} especialistas DECAM · ${(STATE.instructors||[]).length-specs.length} gerais/multiplicadores</div></div>
+            <div class="dx-overview-side">
+              <div class="card" style="padding:20px;cursor:pointer" data-goto="demands"><div class="micro">Andamento da carteira</div><div style="font-size:38px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1">${pct}%</div><div class="small muted">${plural(m.overdueD.length,'vencida','vencidas')} · ${m.waitingD.length} aguardando terceiros</div><div class="bar" style="margin-top:12px"><i style="width:${pct}%;background:#2563eb"></i></div><div class="small muted" style="margin-top:6px">${m.closedD.length} concluídas · ${m.openD.length} abertas (exclui canceladas)</div></div>
+              <div class="card" style="padding:20px;cursor:pointer" data-goto="equipe-cadastro"><div class="micro">Rede de especialistas</div><div style="font-size:38px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1">${specs.length}</div><div class="small muted">${specs.length} especialistas DECAM · ${(STATE.instructors||[]).length-specs.length} gerais/multiplicadores</div></div>
               ${CURRENT_USER?.role==='admin'?'<div class="card" style="padding:20px;cursor:pointer;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #86efac" data-goto="remuneracao"><div class="micro" style="color:#15803d">RV registrada no relatório · mês anterior</div><div style="font-size:34px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1;color:#16a34a">'+(_rvPrev&&!_rvPrev.errors?_brl(_rvPrev.total):'—')+'</div><div class="small" style="color:#166534">'+esc(_nomePrev)+' · '+(_rvPrev?(_rvPrev.errors?'Revisar erros nas fórmulas':_rvPrev.count+' registros calculados'+(_rvPrev.missing?' · '+_rvPrev.missing+' incompletos':'')+' · clique para detalhar'):'nenhuma competência confirmada · clique para importar')+'</div></div>':''}
             </div>
-            <div class="card span7" style="padding:20px"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="micro">Fila</div><h3 style="margin:4px 0 0;font-size:16px">Próximos prazos</h3></div><button type="button" class="btn sm" data-goto="demands">Abrir fila →</button></div>
+            <div class="card dx-overview-queue" style="padding:20px"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="micro">Fila</div><h3 style="margin:4px 0 0;font-size:16px">Próximos prazos</h3></div><button type="button" class="btn sm" data-goto="demands">Abrir fila →</button></div>
               <div style="margin-top:8px">${upcoming.length ? upcoming.map((d)=>`<div class="spec-row" data-goto="demands"><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.subject||d.title||'')}</div><div class="small muted">${esc(d.owner)} · ${esc(d.status)}</div></div><span class="pill ${d.dueDate&&isOverdue(d)?'rose':prioTone(d.priority)}">${d.dueDate?fmtDate(d.dueDate):'sem prazo'}</span></div>`).join('') : '<div class="empty">Nenhuma demanda aberta.</div>'}</div>
             </div>
-            <div class="card span5" style="padding:20px"><div class="micro">Atalhos</div><h3 style="margin:4px 0 12px;font-size:16px">Ações rápidas</h3>
+            <div class="card dx-overview-shortcuts" style="padding:20px"><div class="micro">Atalhos</div><h3 style="margin:4px 0 12px;font-size:16px">Ações rápidas</h3>
               <div class="space-y" style="gap:8px;">
                 <button type="button" class="btn primary" data-add="demands" style="justify-content:flex-start;">+ Nova demanda</button>
                 <button type="button" class="btn" data-goto="ferias" style="justify-content:flex-start;">🏝️ Férias dos instrutores</button>
@@ -1475,6 +1466,7 @@
 
       const toolbar = `
         <div class="toolbar">
+          <div class="dx-demand-toolbar"><div><h3>Carteira de demandas</h3><small>${allRows.length} registros no filtro atual</small></div><div class="dx-switch" role="group" aria-label="Visualização das demandas"><button type="button" data-dview="table" aria-pressed="${demandView==='table'}">Lista editável</button><button type="button" data-dview="kanban" aria-pressed="${demandView==='kanban'}">Kanban</button></div></div>
           <div class="filters">
             <input class="input" id="fQ" placeholder="Buscar ID, assunto, unidade, responsável..." value="${esc(filters.q)}" style="min-width:220px;" />
             <select class="select" id="fStatus"><option value="ALL">Todos os status</option>${STATUSES.map((s) => `<option ${filters.status===s?'selected':''}>${esc(s)}</option>`).join('')}</select>
@@ -1484,10 +1476,10 @@
           </div>
         </div>`;
 
-      const body = false
+      const body = demandView==='kanban'
         ? `<div class="kanban">
             ${STATUSES.map((st) => {
-              const items = rows.filter((d) => d.status === st);
+              const items = allRows.filter((d) => d.status === st);
               return `
                 <div class="k-col">
                   <div class="k-head"><span>${esc(st)}</span><span class="pill gray">${items.length}</span></div>
@@ -1597,7 +1589,7 @@
       const instructors = (STATE.instructors||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
       const meses=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
             const porMes={}; const semData=[];
-            instructors.filter(i=>i.vacation).forEach(i=>{
+            instructors.filter(i=>String(i.vacation||'').trim()).forEach(i=>{
               const v=String(i.vacation); const achou=new Set();
               (v.match(/\d{2}\/(\d{2})\/\d{4}/g)||[]).forEach(d=>achou.add(+d.slice(3,5)));
               meses.forEach((mn,idx)=>{ if(new RegExp(mn,'i').test(v)) achou.add(idx+1); });
@@ -1605,12 +1597,13 @@
               if(!achou.size){ semData.push(i); return; }
               achou.forEach(m=>{ (porMes[m]=porMes[m]||[]).push(i); });
             });
-            const linha=i=>'<tr><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0;border-right:1px solid #eef2f7;font-weight:600;color:#1e293b">'+esc(i.name)+'</td><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0;border-right:1px solid #eef2f7"><span class="pill '+(i.type==='Especialista DECAM'?'amber':'blue')+'">'+esc(i.type||'')+'</span></td><td style="padding:7px 10px;color:#475569">'+esc(i.branch||'')+'</td><td style="padding:7px 10px;color:#9a3412;font-weight:600">🏝️ '+esc(i.vacation)+(i.vacationConfirmed==='Sim'?' <span class="pill green">✅ Confirmada</span>':' <span class="pill gray">incerta</span>')+'</td><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0;text-align:right"><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">✏️ Editar</button></td></tr>';
-            const bloco=(titulo,lista)=>lista&&lista.length?'<div style="margin-top:14px"><div style="font-weight:800;color:#9a3412;text-transform:uppercase;font-size:12px;letter-spacing:.6px;margin-bottom:6px">'+titulo+' ('+lista.length+')</div><div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff"><thead><tr><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Instrutor</th><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Tipo</th><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Filial</th><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Férias</th><th style="background:#f1f5f9;border-bottom:1px solid #e2e8f0"></th></tr></thead><tbody>'+lista.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(linha).join('')+'</tbody></table></div></div>':'';
-            let h='<div class="card"><div class="card-head"><h3>🏝️ Férias dos instrutores — por mês</h3></div><p class="small muted" style="margin:0">Gerais e especialistas juntos, mês a mês, para programar o apoio do instrutor matriz. Clique em Editar para adicionar/modificar e marcar como confirmada.</p>';
-            h+=bloco('Entressafra (Sucro)',porMes[0]);
-            meses.forEach((mn,idx)=>{ h+=bloco(mn,porMes[idx+1]); });
-            h+=bloco('Sem data definida',semData);
+            const unplanned=instructors.filter(i=>!String(i.vacation||'').trim());
+             const linha=i=>'<tr><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0;border-right:1px solid #eef2f7;font-weight:600;color:#1e293b">'+esc(i.name)+'</td><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0;border-right:1px solid #eef2f7"><span class="pill '+(i.type==='Especialista DECAM'?'amber':'blue')+'">'+esc(i.type||'')+'</span></td><td style="padding:7px 10px;color:#475569">'+esc(i.branch||'')+'</td><td style="padding:7px 10px;color:#9a3412;font-weight:600">🏝️ '+esc(i.vacation||'Sem programação')+(i.vacationConfirmed==='Sim'?' <span class="pill green">✅ Confirmada</span>':' <span class="pill gray">incerta</span>')+'</td><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0;text-align:right"><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">✏️ Editar</button></td></tr>';
+            const bloco=(titulo,lista,key)=>lista&&lista.length?'<div class="dx-vac-block" id="dx-vac-month-'+key+'" style="margin-top:18px"><div style="font-weight:800;color:#9a3412;text-transform:uppercase;font-size:12px;letter-spacing:.6px;margin-bottom:6px">'+titulo+' ('+lista.length+')</div><div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:13px;background:#fff"><thead><tr><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Instrutor</th><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Tipo</th><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Filial</th><th style="text-align:left;padding:8px 10px;background:#f1f5f9;color:#475569;border-bottom:1px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Férias</th><th style="background:#f1f5f9;border-bottom:1px solid #e2e8f0"></th></tr></thead><tbody>'+lista.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(linha).join('')+'</tbody></table></div></div>':'';
+            let h=DecamExperience.vacationCalendar(meses,porMes,semData,unplanned)+'<div class="card"><div class="card-head"><h3>🏝️ Férias dos instrutores — por mês</h3></div><p class="small muted" style="margin:0">Gerais e especialistas juntos, mês a mês, para programar o apoio do instrutor matriz. Clique em Editar para adicionar/modificar e marcar como confirmada.</p>';
+            h+=bloco('Entressafra (Sucro)',porMes[0],0);
+            meses.forEach((mn,idx)=>{ h+=bloco(mn,porMes[idx+1],idx+1); });
+            h+=bloco('Sem data definida',semData,'undated')+bloco('Sem programação registrada',unplanned,'unplanned');
             return h+'</div>';
     }
     function renderEquipe() {
@@ -1620,12 +1613,11 @@
       const dayMap = {};
       (STATE.teamDays||[]).forEach(d=>{ dayMap[d.instructor+'|'+d.date]=d; });
       const todayCards = specialists.map(ins=>{
-        const rec = dayMap[ins.name+'|'+today];
-        const yr=today.slice(0,4); const decY=countDecamByYear(yr)[ins.name]||0; const folY=countFolgasByYear(yr)[ins.name]||0;
-        const ini2=ins.name.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
-        return '<div class="card" style="padding:14px"><div style="display:flex;align-items:center;gap:8px">'+(ins.photo?'<img src="'+ins.photo+'" style="width:34px;height:34px;border-radius:50%;object-fit:cover">':'<span style="width:34px;height:34px;border-radius:50%;background:#0a2540;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">'+ini2+'</span>')+'<div style="font-weight:700;color:#1e293b">'+esc(ins.name.split(' ')[0])+'</div></div>'
-          +'<div class="small muted" style="margin-top:6px">'+(rec?(/F[ÉE]RIAS/i.test(rec.activity)?'🏝️ ':'')+esc(rec.activity)+(rec.car==='Sim'?' 🚗':'')+(rec.paytrack==='Sim'?' 📍':''):(HOLIDAYS_2027[today]?'🎉 '+esc(HOLIDAYS_2027[today]):([0,6].includes(new Date().getDay())?'DSR':'Sem lançamento hoje')))+'</div>'
-          +'<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span style="background:#e0f2fe;color:#0b3d91;border:1px solid #93c5fd;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">DECAM '+yr+': '+decY+'</span><span style="background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700">Folgas '+yr+': '+folY+'</span></div></div>';
+        const rec=dayMap[ins.name+'|'+today],yr=today.slice(0,4);
+        const decY=countDecamByYear(yr)[ins.name]||0,folY=countFolgasByYear(yr)[ins.name]||0;
+        const ini=ins.name.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+        const activity=rec?rec.activity:(HOLIDAYS_2027[today]?HOLIDAYS_2027[today]:([0,6].includes(new Date().getDay())?'DSR':'Sem lançamento hoje'));
+        return '<article class="dx-person-today"><div class="dx-person-identity"><span class="dx-person-avatar">'+(ins.photo?'<img src="'+esc(ins.photo)+'" alt="">':esc(ini))+'</span><div><b>'+esc(ins.name)+'</b><small>'+esc(ins.branch||ins.type||'')+'</small></div></div><div class="dx-person-activity">'+esc(activity)+(rec&&rec.car==='Sim'?' · 🚗 Carro':'')+(rec&&rec.paytrack==='Sim'?' · 📍 Paytrack':'')+'</div><div class="dx-card-metrics"><div><span>DECAM '+yr+'</span><strong>'+decY+'</strong></div><div><span>Folgas '+yr+'</span><strong>'+folY+'</strong></div></div><div class="dx-person-actions"><button type="button" class="btn sm" data-dx-activity="'+esc(ins.name)+'" data-dx-day="'+today+'">Editar atividade</button></div></article>';
       }).join('');
       const [y,m] = equipeMonth.split('-').map(Number);
       const days = new Date(y,m,0).getDate();
@@ -1689,14 +1681,11 @@
         +'<span class="small muted" style="align-self:center">'+filtered.length+' de '+instructors.length+'</span></div>';
       const initials=n=>n.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
       const tenure=a=>{ if(!a) return '—'; const p=String(a).split('/'); if(p.length!==3) return '—'; const d=new Date(+p[2],+p[1]-1,+p[0]); const now=new Date(); let m=(now.getFullYear()-d.getFullYear())*12+now.getMonth()-d.getMonth(); if(now.getDate()<d.getDate()) m--; const y=Math.floor(m/12), mm=m%12; return (y?y+' ano'+(y>1?'s':''):'')+(y&&mm?' e ':'')+(mm?mm+' '+(mm>1?'meses':'mês'):'')||'menos de 1 mês'; };
-      const field=(l,v)=>'<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #f1e9dd"><span style="min-width:118px;font-weight:700;color:#334155;font-size:12.5px">'+l+'</span><span style="font-size:12.5px;color:#475569;word-break:break-word">'+esc(v||'—')+'</span></div>';
-      const rows = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:16px;margin-top:12px">'+filtered.map(i=>'<div style="background:#fffaf2;border:1px solid #e8ddcb;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(23,25,77,.08);display:flex;flex-direction:column;height:100%">'
-        +'<div style="display:flex;flex:1"><div style="width:118px;flex:none;background:linear-gradient(180deg,#f58220,#e85d04);display:flex;align-items:center;justify-content:center;padding:14px 8px">'+(i.photo?'<img src="'+i.photo+'" alt="'+esc(i.name)+'" style="width:82px;height:82px;border-radius:14px;object-fit:cover;border:2px solid rgba(255,255,255,.55)">':'<div style="width:82px;height:82px;border-radius:14px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:800">'+initials(i.name)+'</div>')+'</div>'
-        +'<div style="flex:1;padding:12px 16px;min-width:0">'
+      const field=(l,v)=>'<div class="dx-instructor-field"><span>'+esc(l)+'</span><span>'+esc(v||'—')+'</span></div>';
+      const rows = '<div class="dx-instructor-grid">'+filtered.map(i=>'<article class="dx-instructor"><div class="dx-instructor-top"><span class="dx-person-avatar">'+(i.photo?'<img src="'+esc(i.photo)+'" alt="">':esc(initials(i.name)))+'</span><div><b>'+esc(i.name)+'</b><small>'+esc(i.type||'—')+' · '+esc(i.status||'Ativo')+'</small></div></div><div class="dx-instructor-body">'
         +field('Cargo',i.type)+field('Segmento Dedicado',Array.isArray(i.segments)?i.segments.join(', '):i.segments)+field('Data de Admissão',i.admission)+field('Tempo de Casa',tenure(i.admission))+field('Usuário O2P / Chapa',i.registration)+field('Celular',i.phone)+field('Email',i.email)+field('Filiais Dedicadas',i.branch)
-        +(i.type==='Especialista DECAM' ? '<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #f1e9dd"><span style="min-width:118px;font-weight:700;color:#334155;font-size:12.5px">FABET / Validade</span><span style="font-size:12.5px"><span class="pill '+(String(i.fabet||'').toUpperCase().startsWith('SIM')?'green':'rose')+'" style="padding:1px 8px">'+esc(i.fabet||'—')+'</span></span></div>'+field('TPP (MOP) Validade',i.tpp) : '')
-        +'</div></div>'
-        +'<div style="background:#0a2540;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:800;letter-spacing:.4px;text-transform:uppercase;font-size:14px">'+esc(i.name)+'</div><div style="color:#f5a623;font-size:11px;font-weight:700;text-transform:uppercase">'+esc(i.type||'')+' · '+esc(i.status||'Ativo')+'</div></div><button class="btn sm" onclick="editEquipe(\'instructors\',\''+i.id+'\')">✏️ Editar</button></div></div>').join('')+'</div>';
+        +(i.type==='Especialista DECAM'?field('FABET / Validade',i.fabet)+field('TPP (MOP) Validade',i.tpp):'')
+        +'</div><div class="dx-instructor-footer"><span class="pill '+(i.status==='Inativo'?'gray':'blue')+'">'+esc(i.status||'Ativo')+'</span><button type="button" class="btn sm primary" data-edit="instructors" data-id="'+esc(i.id)+'">Editar cadastro</button></div></article>').join('')+'</div>';
       const curYear=new Date().getFullYear(); const selYear=+equipeMonth.slice(0,4);
       const years=[...new Set([2026,2027,curYear,selYear])].sort();
       const yearSel='<select class="select" style="width:110px" onchange="equipeMonth=this.value+equipeMonth.slice(4);render()">'+years.map(yy=>'<option value="'+yy+'" '+(yy===selYear?'selected':'')+'>'+yy+'</option>').join('')+'</select>';
@@ -1710,10 +1699,10 @@
       const kpiBar='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">'+kpi('Total DECAM — equipe',tot(dec26),tot(dec27))+kpi('Total Folgas — equipe',tot(fol26),tot(fol27))+'</div>'+detail;
       return '<div class="space-y">'
         + '<div class="card"><div class="card-head"><h3>Hoje — '+fmtDate(today)+'</h3><button class="btn primary sm" onclick="editEquipe(\'teamDays\',\'\')">+ Atividade</button></div>'
-        + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+todayCards+'</div></div>'
-        + '<details class="card" '+(equipeAgendaOpen?'open ':'')+'ontoggle="equipeAgendaOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">Agenda do mês — '+monthName+'</summary>'
-        + '<div style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0"><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,-1);render()">‹ Mês anterior</button><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,1);render()">Próximo mês ›</button></div>'
-        + '<div class="small muted" style="margin-bottom:8px">Clique numa célula para lançar/editar. 🚗 carro agendado · 📍 Paytrack · 🎉 feriado (passe o mouse para ver qual) · DSR sábado/domingo.</div>'+grid+'</details>'
+        + '<div class="dx-today-grid">'+todayCards+'</div></div>'
+        + '<details class="card" id="dxAgendaMensal" '+(equipeAgendaOpen?'open ':'')+'ontoggle="equipeAgendaOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">Agenda do mês — '+monthName+'</summary>'
+        + '<div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin:10px 0">'+yearSel+'<span class="small muted">'+esc(yearMode)+'</span><button class="btn sm" onclick="irParaHoje()">Hoje</button><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,-1);render()">‹ Mês anterior</button><button class="btn sm" onclick="equipeMonth=shiftMonth(equipeMonth,1);render()">Próximo mês ›</button></div>'
+        + '<div class="small muted" style="margin-bottom:8px">Clique numa célula para lançar/editar. 🚗 carro agendado · 📍 Paytrack · 🎉 feriado (passe o mouse para ver qual) · DSR sábado/domingo.</div>'+legend+grid+kpiBar+'</details>'
         + '<details class="card" id="cadastroInstrutores" '+(cadOpen?'open ':'')+'ontoggle="cadOpen=this.open"><summary style="cursor:pointer;font-weight:700;font-size:16px">📁 Cadastro de instrutores — consulta ('+instructors.length+')</summary><div class="card-head" style="margin-top:10px"><h3>Todos os instrutores</h3><button class="btn primary sm" onclick="editEquipe(\'instructors\',\'\')">+ Novo instrutor</button></div>'
         + filterBar+rows+'</details>'
         + '</div>';
@@ -1867,6 +1856,8 @@
     function renderProjects() {
       return `
         <div class="space-y">
+          ${DecamExperience.projectCards(STATE.projects,todayStr(),safeHref,statusTone)}
+          <details class="card"><summary>Visão tabular do portfólio</summary>
           <div class="banner blue">
             <div><strong>Portfólio Consolidado 2027 (Seção 3):</strong> as 11 frentes extraídas diretamente do plano de 22/12/2026. Atualize donos, dependências, aprovação, data-alvo e link Fluig conforme o alinhamento avançar.</div>
           </div>
@@ -1886,6 +1877,7 @@
               </tbody>
             </table>
           </div>
+          </details>
         </div>`;
     }
 
@@ -2062,10 +2054,25 @@
       else if (TAB === 'governance') html = renderGovernance();
       else if (TAB === 'cio') html = renderCio();
       const appView=$('app'),previousView=appView.dataset.currentView;
-      appView.innerHTML = html;
+       if(['demands','equipe','ferias','projects','remuneracao'].includes(TAB)){
+         const section=DecamExperience.page(TAB,STATE,m,todayStr(),CURRENT_USER?.role==='admin',TAB==='equipe'?equipeMonth:'');
+         html='<div class="dx-screen" data-dx-tab="'+TAB+'">'+section+html+'</div>';
+       }
+       appView.innerHTML = html;
       if(previousView!==TAB){appView.dataset.currentView=TAB;appView.classList.remove('decam-view-enter');void appView.offsetWidth;appView.classList.add('decam-view-enter');appView.addEventListener('animationend',()=>appView.classList.remove('decam-view-enter'),{once:true});}
-      bindEvents();
-      if(TAB==='remuneracao'&&$('rv-workbook')&&window.DecamRV){DecamRV.attach(fbDb,CURRENT_USER,(month,result)=>{if(month===rvPreviousMonth())rvOverview={month,data:result};});DecamRV.mount($('rv-workbook'));}
+       bindEvents();
+       if(TAB==='equipe'){
+         appView.querySelectorAll('[data-dx-equipe]').forEach(el=>el.onclick=()=>{
+           const isAgenda=el.dataset.dxEquipe==='agenda';
+           if(isAgenda)equipeAgendaOpen=true;else cadOpen=true;
+           render();requestAnimationFrame(()=>document.getElementById(isAgenda?'dxAgendaMensal':'cadastroInstrutores')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+         });
+         appView.querySelectorAll('[data-dx-activity]').forEach(el=>el.onclick=()=>{
+           const nome=el.dataset.dxActivity,dia=el.dataset.dxDay,rec=(STATE.teamDays||[]).find(d=>d.instructor===nome&&d.date===dia);
+           editEquipe('teamDays',rec?.id||'',nome,dia);
+         });
+       }
+       if(TAB==='remuneracao'&&$('rv-workbook')&&window.DecamRV){DecamRV.attach(fbDb,CURRENT_USER,(month,result)=>{if(month===rvPreviousMonth())rvOverview={month,data:result};});DecamRV.mount($('rv-workbook'));}
     }
 
     // Modal schemas
